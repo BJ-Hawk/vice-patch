@@ -27,6 +27,8 @@
 
 [docs/FEATURES.md](FEATURES.md) 介绍了每一项功能。
 
+Vice Patch 在添加 Mods 和退出游戏之前，会先确认暂停菜单里有设置这一行。这样，当由 Vice Patch 自己添加这些行时，商店里的说明和物品计数器不会重复出现。
+
 Vice Patch 支持 Xbox 和 PlayStation（DualSense）手柄，也支持键盘和鼠标。PlayStation 手柄无需 Steam 即可在 Mods 和退出游戏两行之间移动：Vice Patch 直接从游戏读取的输入中获取。
 
 ## 日志

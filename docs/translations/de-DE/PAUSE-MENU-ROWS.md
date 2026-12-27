@@ -10,6 +10,8 @@ Die Adressen und Offsets dieser Spielversion stehen in [`src/shared/pausehook.cp
 
 Jedes Mal, wenn sich das Pausenmenü öffnet, liest das Spiel eine Layoutbeschreibung: sechs Zeilen (Karte bis Einstellungen), jede mit eigenen Kindelementen, und zuletzt ein verborgenes Stapelfeld. Eine Parser-Funktion liest die Beschreibung, und kurz darauf werden die Widgets angehängt. Die Liste enthält für jede Zeile der Beschreibung ein Zeilen-Widget.
 
+Der Parser sieht auch Ladenfelder mit derselben Form. Prüfe vor dem Anfordern oder Kopieren von Zeilen, ob das Elternelement ein Stapelfeld ist und der interne Name des sechsten Kindes `PREFAB_List_Item_Settings` lautet. In einem Laden kann dieses Kind die Beschreibung und den Zähler enthalten. Wenn die Widgets Beschriftungen zum Prüfen haben, stecken die Kopien schon im Layout.
+
 Eine Zeile wird hinzugefügt, indem man die Beschreibung der Einstellungen-Zeile mit der Kopierfunktion des Spiels kopiert und die Kopie in die Beschreibung einhängt, bevor der Parser sie liest. Das Spiel baut, platziert und animiert die Kopie dann wie seine eigenen Zeilen. Eine Kopie beginnt mit drei Dingen, die zu den Einstellungen gehören und geändert werden müssen: einem Namen, einer Beschriftung und einem Symbol.
 
 ## Regeln
