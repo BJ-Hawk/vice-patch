@@ -60,7 +60,8 @@ static void effects() {
 
     CHECK(code(Effect().ms(35).left(16)) == "Effect().ms(35).left(16)");
     CHECK(code(Effect().ms(150).both(60).fadeOut().along(Curve::Decelerate)) == "Effect().ms(150).both(60).fadeOut().along(Curve::Decelerate)");
-    CHECK(code(effect(Pulse::Done)) == "Effect().ms(35).right(14).then(Effect().after(70).ms(35).sides(14, 24)).urgent()");
+    CHECK(code(Effect().ms(35).right(14).then(Effect().after(70).ms(35).sides(14, 24)).urgent()) ==
+          "Effect().ms(35).right(14).then(Effect().after(70).ms(35).sides(14, 24)).urgent()");
     CHECK(code(Effect().ms(80).sides(10, 0).endingAt(0, 20).tremolo(8, 40).repeat(3, 25)) ==
           "Effect().ms(80).left(10).endingAt(0, 20).tremolo(8, 40).repeat(3, 25)");
 }
@@ -93,31 +94,43 @@ static std::vector<Told> felt() {
     return told;
 }
 
+// The mod's own effects are shaped by hand in Voltz, so what they feel like is not checked: the player is, with effects made here.
 static void pads() {
+    const Effect press = Effect().ms(35).sides(6, 18), heavy = Effect().ms(35).left(16), light = Effect().ms(35).right(14);
+    const Effect alarm = Effect().ms(105).sides(27, 16).urgent(), twice = Effect().ms(35).sides(8, 18).repeat(2, 90);
+
     // Only a pad in use shakes: not before any pad, and not while the keyboard or mouse is what the player uses.
-    play(Pulse::Confirm);
+    play(press);
     CHECK(felt().empty());
     g_last = Kind::KeyboardMouse;
     g_plugged = Kind::Xbox;
-    play(Pulse::Confirm);
+    play(press);
     CHECK(felt().empty());
     g_last = Kind::None;   // a pad plugged in and nothing pressed yet counts
-    play(Pulse::Confirm);
+    play(press);
     std::vector<Told> told = felt();
     CHECK(told.size() == 2 && told[0].left == motor(6) * 257 && told[0].right == motor(18) * 257 && !told[1].left && !told[1].right);
     g_last = Kind::Xbox;
 
-    // L1 and R1 shake one side each.
-    play(Pulse::Left);
+    // Each side of an effect reaches its own motor.
+    play(heavy);
     told = felt();
     CHECK(told.size() == 2 && told[0].left && !told[0].right);
-    play(Pulse::Right);
+    play(light);
     told = felt();
     CHECK(told.size() == 2 && !told[0].left && told[0].right);
 
+    // Every one of the mod's own is felt, and leaves the motors still.
+    for (int i = 0; i <= static_cast<int>(Pulse::Right); i++) {
+        play(static_cast<Pulse>(i));
+        Sleep(static_cast<DWORD>(length(effect(static_cast<Pulse>(i)))) + 50);
+        told = felt();
+        CHECK(!told.empty() && !told.back().left && !told.back().right);
+    }
+
     // A double tap is felt twice, and every effect ends with the motors still.
     ULONGLONG began = GetTickCount64();
-    play(Pulse::Notice);
+    play(twice);
     told = felt();
     CHECK(told.size() == 4 && told[0].right && !told[1].right && told[2].right && !told[3].right);
     CHECK(GetTickCount64() - began >= 140);
@@ -128,12 +141,12 @@ static void pads() {
     CHECK(told.size() > 5 && told[0].left > told[told.size() / 2].left && !told.back().left);
 
     // An ordinary pulse does not cut an urgent one off; an urgent one cuts an ordinary one.
-    play(Pulse::Failed);
-    play(Pulse::Left);
+    play(alarm);
+    play(heavy);
     told = felt();
     CHECK(told.size() == 2 && told[0].left == motor(27) * 257);
     play(Effect().ms(60).left(50));
-    play(Pulse::Failed);
+    play(alarm);
     told = felt();
     CHECK(told.size() >= 2 && told[told.size() - 2].left == motor(27) * 257);
 

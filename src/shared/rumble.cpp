@@ -212,16 +212,16 @@ std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong
 }
 
 const Effect& effect(Pulse p) {
-    // In the order of Pulse. Kept soft, and all 35 ms: they answer a press, they are not the game's rumble.
+    // In the order of Pulse, shaped by hand in Voltz. They answer the mod's own screens: they are not the game's rumble.
     static const Effect effects[] = {
-        Effect().ms(35).right(9),                                                            // Move
-        Effect().ms(35).sides(6, 18),                                                        // Confirm
-        Effect().ms(35).right(14),                                                           // Back
+        Effect().after(41).ms(150).left(0).endingAt(10, 10).tremolo(15, 80),                 // Move
+        Effect().after(41).ms(130).sides(5, 50).endingAt(0, 100).tremolo(30, 90),            // Confirm
+        Effect().after(41).ms(130).sides(5, 50).endingAt(0, 100).tremolo(30, 90),            // Back
         Effect().ms(35).sides(8, 18).repeat(2, 90).urgent(),                                 // Notice
-        Effect().ms(35).right(14).then(Effect().after(70).ms(35).sides(14, 24)).urgent(),    // Done
-        Effect().ms(35).sides(27, 16).urgent(),                                              // Failed
-        Effect().ms(35).left(16),                                                            // Left: the heavy motor takes a little more
-        Effect().ms(35).right(14),                                                           // Right
+        Effect().ms(35).left(20).then(Effect().after(70).ms(113).right(100).endingAt(0, 60).along(Curve::Decelerate)).urgent(),    // Done
+        Effect().ms(105).sides(27, 16).urgent(),                                             // Failed
+        Effect().after(41).ms(49).right(50).endingAt(0, 100).tremolo(30, 90).then(Effect().after(41).ms(78).left(100).tremolo(30, 90)),    // Left
+        Effect().after(41).ms(49).left(25).endingAt(50, 0).tremolo(30, 90).then(Effect().after(41).ms(98).right(100).endingAt(0, 60).along(Curve::Decelerate).tremolo(30, 90)),    // Right
     };
     return effects[static_cast<int>(p)];
 }
