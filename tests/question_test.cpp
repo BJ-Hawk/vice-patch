@@ -16,10 +16,12 @@ static SHORT WINAPI fakeKey(int vk) { return vk == g_key ? static_cast<SHORT>(0x
 #include "features/update/strings.h"
 
 static int g_button = -1, g_holds;
+static std::vector<vp::rumble::Pulse> g_pulses;
 namespace vp {
 namespace pad { bool down(Button b) { return static_cast<int>(b) == g_button; } int direction() { return 0; } }
 namespace inputblock { void install(bool) {} void hold(bool on) { g_holds += on ? 1 : -1; } }
 bool lastPadIsPlayStation() { return false; }
+namespace rumble { void play(Pulse p) { g_pulses.push_back(p); } }
 }
 
 int main() {
@@ -51,9 +53,11 @@ int main() {
         g_key = key; g_button = button;
         return question::poll(nullptr, Device::Pad);
     };
-    CHECK(press(VK_RETURN) == question::Answer::Yes);
+    CHECK(g_pulses.empty());
+    CHECK(press(VK_RETURN) == question::Answer::Yes && g_pulses.back() == rumble::Pulse::Confirm);
     CHECK(press(0, 0) == question::Answer::Yes);       // the pad's South
-    CHECK(press(VK_ESCAPE) == question::Answer::No);
+    CHECK(press(VK_ESCAPE) == question::Answer::No && g_pulses.back() == rumble::Pulse::Back);
+    CHECK(g_pulses.size() == 3);                        // one for each answer
     CHECK(press(0, 1) == question::Answer::No);        // East
     g_key = 0; g_button = -1;
     Gdiplus::Bitmap bmp(1920, 323, PixelFormat32bppPARGB);

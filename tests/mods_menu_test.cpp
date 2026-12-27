@@ -12,6 +12,8 @@ static vp::ui::Keys g_keys;
 static page::View g_view;
 static page::Click g_click = page::Click::None;
 static int g_index, g_value, g_hidden, g_holds;
+using vp::rumble::Pulse;
+static std::vector<Pulse> g_pulses;
 namespace vp {
 namespace mods_menu::page {
 bool init() { return true; }
@@ -24,6 +26,7 @@ namespace ui { Keys readKeys() { return g_keys; } }
 namespace pad { bool down(Button) { return false; } int sideways() { return 0; } }
 namespace inputblock { void install(bool) {} void hold(bool on) { g_holds += on ? 1 : -1; } }
 namespace gamelang { void start() {} const wchar_t* detected() { return nullptr; } }
+namespace rumble { void play(Pulse p) { g_pulses.push_back(p); } }
 }
 
 int main() {
@@ -36,6 +39,7 @@ int main() {
     auto press = [&](void (*set)(ui::Keys&)) { g_keys = {}; set(g_keys); tick(); g_keys = {}; tick(); };
     auto value = [&](int row) { return g_view.items[row].value; };
     auto saved = [&](const wchar_t* key) { return settings::getInt(L"Vice Patch", key, -1, -1, 100); };
+    auto felt = [&](std::vector<Pulse> expected) { bool same = g_pulses == expected; g_pulses.clear(); return same; };
 
     CHECK(filters::feature.init() && mods_menu::feature.init());   // the filters read their saved values first, as in the DLL
     tick();
@@ -50,19 +54,34 @@ int main() {
     CHECK(g_view.selected == 1 && value(1) == 10 && value(7) == 1);
     g_keys = {};
     tick();
+    CHECK(felt({Pulse::Confirm}));           // opening the page, and nothing for picking its first row
 
     press([](ui::Keys& k) { k.dir = 1; });
-    CHECK(g_view.selected == 2);
+    CHECK(g_view.selected == 2 && felt({Pulse::Move}));
     press([](ui::Keys& k) { k.dir = -1; });
     press([](ui::Keys& k) { k.dir = -1; });
     CHECK(g_view.selected == 7);             // wraps, skipping the headings
     press([](ui::Keys& k) { k.dir = 1; });
     CHECK(g_view.selected == 1);
 
+    // Right at the end of a slider changes nothing, and is not felt.
+    g_pulses.clear();
+    g_heldKey = VK_RIGHT; tick();
+    g_heldKey = 0; tick();
+    CHECK(value(1) == 10 && felt({}));
+
+    // L1 and R1 are felt on their own side, even with one mod, where they only go back to the first row.
+    g_heldKey = 'Q'; tick();
+    g_heldKey = 0; tick();
+    CHECK(felt({Pulse::Left}));
+    g_heldKey = 'E'; tick();
+    g_heldKey = 0; tick();
+    CHECK(felt({Pulse::Right}) && g_view.selected == 1);
+
     // Left lowers a filter; held, it repeats after a moment and then faster.
     g_heldKey = VK_LEFT;
     tick();
-    CHECK(value(1) == 9 && saved(L"vignette") == 90);
+    CHECK(value(1) == 9 && saved(L"vignette") == 90 && felt({Pulse::Move}));
     c.now += 300; tick();
     CHECK(value(1) == 9);
     c.now += 100; tick();
@@ -74,8 +93,11 @@ int main() {
     CHECK(value(1) == 8 && filters::kept(filters::Vignette) == 80);
     g_heldKey = 0; tick();
 
+    g_pulses.clear();
     press([](ui::Keys& k) { k.extra = true; });
-    CHECK(value(1) == 10 && saved(L"vignette") == 100);   // back to the default
+    CHECK(value(1) == 10 && saved(L"vignette") == 100 && felt({Pulse::Confirm}));   // back to the default
+    press([](ui::Keys& k) { k.extra = true; });
+    CHECK(felt({}));                         // already there
 
     // The update switch.
     press([](ui::Keys& k) { k.dir = -1; });
@@ -97,12 +119,14 @@ int main() {
     g_click = page::Click::Restore; g_index = 0; tick();
     CHECK(value(5) == 10);
 
+    g_pulses.clear();
     press([](ui::Keys& k) { k.back = true; });
-    CHECK(!mods_menu::isOpen() && g_hidden == 1 && g_holds == 0);
+    CHECK(!mods_menu::isOpen() && g_hidden == 1 && g_holds == 0 && felt({Pulse::Back}));
     mods_menu::open();
     tick();
+    g_pulses.clear();
     c.pauseMenuOpen = false;                 // the game left its pause menu: so does the page
     tick();
-    CHECK(!mods_menu::isOpen() && g_holds == 0);
+    CHECK(!mods_menu::isOpen() && g_holds == 0 && felt({}));
     return report("mods_menu_test");
 }

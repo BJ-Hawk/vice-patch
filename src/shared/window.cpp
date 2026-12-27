@@ -1,4 +1,5 @@
 #include "shared/window.h"
+#include "shared/rumble.h"
 
 namespace {
 constexpr ULONGLONG kForceMs = 10000; // the longest the request is waited on
@@ -26,6 +27,7 @@ HWND gameWindow() {
 }
 
 void closeGame(HWND window, ULONGLONG now) {
+    rumble::finish();   // the process may be gone before the loop's next turn
     PostMessageW(window, WM_CLOSE, 0, 0);
     g_closing = window;
     g_askedAt = now;

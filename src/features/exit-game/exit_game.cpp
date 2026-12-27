@@ -14,6 +14,7 @@
 #include "shared/pausehook.h"
 #include "shared/pausemenu.h"
 #include "shared/question.h"
+#include "shared/rumble.h"
 #include "shared/settings.h"
 #include "shared/texthook.h"
 #include "shared/window.h"
@@ -167,6 +168,7 @@ void askTick(const Context& c) {
 void openQuestion(const strings::Text& text) {
     g_dialog = true;
     question::open({text.title, text.body, text.yes, text.no});
+    rumble::play(rumble::Pulse::Confirm);
     log("exit-game: pad check (PlayStation: %s):%s", pad::playStation() ? "yes" : "no", pad::describe().c_str());
 }
 

@@ -8,6 +8,7 @@ using std::min;
 #include "shared/inputblock.h"
 #include "shared/layered.h"
 #include "shared/pad.h"
+#include "shared/rumble.h"
 #include "shared/ui.h"
 
 using namespace Gdiplus;
@@ -140,8 +141,8 @@ Answer poll(HWND game, Device device) {
     g_prev = k;
     int click = g_click;
     g_click = 0;
-    if (click == 1 || (k.south && !was.south) || (k.enter && !was.enter)) return Answer::Yes;
-    if (click == 2 || (k.east && !was.east) || (k.back && !was.back)) return Answer::No;
+    if (click == 1 || (k.south && !was.south) || (k.enter && !was.enter)) { rumble::play(rumble::Pulse::Confirm); return Answer::Yes; }
+    if (click == 2 || (k.east && !was.east) || (k.back && !was.back)) { rumble::play(rumble::Pulse::Back); return Answer::No; }
     return Answer::None;
 }
 
