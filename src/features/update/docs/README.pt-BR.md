@@ -18,7 +18,7 @@ O segundo bloco não espera mais de 15 segundos por uma verificação sem respos
 
 ## A página
 
-Um pôr do sol com silhuetas de palmeiras, desenhado em código a partir de duas máscaras (`src/shared/palms_data.cpp`), organizado como a tela de salvar do jogo: o título no canto superior esquerdo, os mods à esquerda, os detalhes e as notas de versão do mod selecionado à direita, os comandos no canto inferior direito. É uma janela transparente sobre toda a janela do jogo, que nunca toma o foco e mantém a entrada do jogo escondida enquanto está aberta.
+Um pôr do sol com silhuetas de palmeiras, desenhado em código a partir de duas máscaras (`src/shared/palms_data.cpp`), organizado como a tela de salvar do jogo: o título no canto superior esquerdo, os mods à esquerda, os detalhes e as notas de versão do mod selecionado à direita, os comandos no canto inferior direito. É uma janela transparente sobre toda a janela do jogo, que nunca toma o foco e mantém a entrada do jogo escondida enquanto está aberta. Cada coluna tem o seu controle: cima e baixo (direcional, analógico esquerdo ou setas) escolhem o mod, e o analógico direito, Page Up e Page Down ou a roda do mouse rolam as notas dele.
 
 O céu leva algumas centenas de milissegundos para ser desenhado, então é desenhado uma vez por tamanho de janela e copiado depois. Se alguma janela ficar por cima da página, ela volta para o topo e registra no log.
 

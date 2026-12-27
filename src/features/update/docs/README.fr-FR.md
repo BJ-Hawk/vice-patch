@@ -18,7 +18,7 @@ Le second bloc n'attend pas plus de 15 secondes une vérification restée sans r
 
 ## La page
 
-Un coucher de soleil avec des silhouettes de palmiers, dessiné en code à partir de deux masques (`src/shared/palms_data.cpp`), disposé comme l'écran de sauvegarde du jeu : le titre en haut à gauche, les mods à gauche, les détails et les notes de version du mod sélectionné à droite, les invites en bas à droite. C'est une fenêtre transparente sur toute la fenêtre du jeu, qui ne prend jamais le focus et garde les commandes du jeu masquées tant qu'elle est affichée.
+Un coucher de soleil avec des silhouettes de palmiers, dessiné en code à partir de deux masques (`src/shared/palms_data.cpp`), disposé comme l'écran de sauvegarde du jeu : le titre en haut à gauche, les mods à gauche, les détails et les notes de version du mod sélectionné à droite, les invites en bas à droite. C'est une fenêtre transparente sur toute la fenêtre du jeu, qui ne prend jamais le focus et garde les commandes du jeu masquées tant qu'elle est affichée. Chaque colonne a sa propre commande : haut et bas (croix, stick gauche ou flèches) choisissent le mod, et le stick droit, Page précédente et Page suivante ou la molette font défiler ses notes.
 
 Le ciel met quelques centaines de millisecondes à se dessiner, il est donc dessiné une fois par taille de fenêtre puis recopié. Si une fenêtre passe au-dessus de la page, celle-ci revient au premier plan et le journalise.
 

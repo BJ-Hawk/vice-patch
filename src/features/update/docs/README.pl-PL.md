@@ -18,7 +18,7 @@ Drugi blok nie czeka dłużej niż 15 sekund na sprawdzanie bez odpowiedzi (brak
 
 ## Strona
 
-Zachód słońca z sylwetkami palm, rysowany w kodzie z dwóch masek (`src/shared/palms_data.cpp`), ułożony jak ekran zapisu w grze: tytuł u góry po lewej, mody po lewej, szczegóły i informacje o wydaniu wybranego moda po prawej, podpowiedzi u dołu po prawej. To przezroczyste okno nad całym oknem gry, które nigdy nie przejmuje fokusu i ukrywa sterowanie przed grą, dopóki jest otwarte.
+Zachód słońca z sylwetkami palm, rysowany w kodzie z dwóch masek (`src/shared/palms_data.cpp`), ułożony jak ekran zapisu w grze: tytuł u góry po lewej, mody po lewej, szczegóły i informacje o wydaniu wybranego moda po prawej, podpowiedzi u dołu po prawej. To przezroczyste okno nad całym oknem gry, które nigdy nie przejmuje fokusu i ukrywa sterowanie przed grą, dopóki jest otwarte. Każda kolumna ma własne sterowanie: góra i dół (krzyżak, lewa gałka lub strzałki) wybierają mod, a prawa gałka, Page Up i Page Down albo kółko myszy przewijają jego informacje.
 
 Narysowanie nieba zajmuje kilkaset milisekund, więc jest rysowane raz dla każdego rozmiaru okna, a potem kopiowane. Jeśli jakieś okno znajdzie się nad stroną, wraca ona na wierzch i zapisuje to w logu.
 

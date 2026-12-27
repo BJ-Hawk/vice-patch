@@ -18,7 +18,7 @@ The second block does not wait longer than 15 seconds for a check that has not a
 
 ## The page
 
-A sunset with palm silhouettes, drawn in code from two masks (`src/shared/palms_data.cpp`), laid out like the game's save screen: the title at the top left, the mods on the left, the selected mod's details and release notes on the right, the prompts at the bottom right. It is a transparent window over the game's whole window that never takes focus, and it keeps the game's input hidden while it is up.
+A sunset with palm silhouettes, drawn in code from two masks (`src/shared/palms_data.cpp`), laid out like the game's save screen: the title at the top left, the mods on the left, the selected mod's details and release notes on the right, the prompts at the bottom right. It is a transparent window over the game's whole window that never takes focus, and it keeps the game's input hidden while it is up. Each column has its own control: up and down (D-pad, left stick or arrow keys) pick the mod, and the right stick, Page Up and Page Down or the mouse wheel scroll its notes.
 
 The sky takes a few hundred milliseconds to draw, so it is drawn once per window size and copied afterwards. If any window ends up above the page, it puts itself back on top and logs it.
 

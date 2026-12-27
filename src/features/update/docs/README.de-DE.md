@@ -18,7 +18,7 @@ Der zweite Block wartet höchstens 15 Sekunden auf eine Prüfung ohne Antwort (k
 
 ## Die Seite
 
-Ein Sonnenuntergang mit Palmensilhouetten, im Code aus zwei Masken gezeichnet (`src/shared/palms_data.cpp`), aufgebaut wie der Speicherbildschirm des Spiels: oben links der Titel, links die Mods, rechts Einzelheiten und Versionshinweise des gewählten Mods, unten rechts die Aufforderungen. Es ist ein transparentes Fenster über dem ganzen Spielfenster, das nie den Fokus nimmt und die Eingaben des Spiels verborgen hält, solange es offen ist.
+Ein Sonnenuntergang mit Palmensilhouetten, im Code aus zwei Masken gezeichnet (`src/shared/palms_data.cpp`), aufgebaut wie der Speicherbildschirm des Spiels: oben links der Titel, links die Mods, rechts Einzelheiten und Versionshinweise des gewählten Mods, unten rechts die Aufforderungen. Es ist ein transparentes Fenster über dem ganzen Spielfenster, das nie den Fokus nimmt und die Eingaben des Spiels verborgen hält, solange es offen ist. Jede Spalte hat ihre eigene Steuerung: Oben und unten (Steuerkreuz, linker Stick oder Pfeiltasten) wählen die Mod, der rechte Stick, Bild auf und Bild ab oder das Mausrad scrollen ihre Hinweise.
 
 Der Himmel braucht einige hundert Millisekunden zum Zeichnen, er wird also einmal pro Fenstergröße gezeichnet und danach kopiert. Gerät irgendein Fenster über die Seite, holt sie sich wieder nach oben und protokolliert das.
 
