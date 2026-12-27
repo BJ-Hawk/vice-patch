@@ -18,7 +18,7 @@ static SHORT WINAPI fakeKey(int vk) { return vk == g_key ? static_cast<SHORT>(0x
 static int g_button = -1, g_holds;
 static std::vector<vp::rumble::Pulse> g_pulses;
 namespace vp {
-namespace pad { bool down(Button b) { return static_cast<int>(b) == g_button; } int direction() { return 0; } }
+namespace pad { bool down(Button b) { return static_cast<int>(b) == g_button; } int direction() { return 0; } int rightDirection() { return 0; } }
 namespace inputblock { void install(bool) {} void hold(bool on) { g_holds += on ? 1 : -1; } }
 bool lastPadIsPlayStation() { return false; }
 namespace rumble { void play(Pulse p) { g_pulses.push_back(p); } }

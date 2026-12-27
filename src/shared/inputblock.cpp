@@ -35,7 +35,7 @@ void (*g_onRead)();
 std::atomic<uint32_t> g_padCalls, g_padPressed, g_keyCalls, g_keysSeen, g_stateCalls;
 std::atomic<uint32_t> g_lastButtons;
 std::atomic<uint32_t> g_seenButtons;   // the pad as the game read it, before our changes (see gameRead)
-std::atomic<float> g_seenLx, g_seenLy;
+std::atomic<float> g_seenLx, g_seenLy, g_seenRy;
 std::atomic<ULONGLONG> g_seenAt;
 
 bool blockOn() { return (g_blockOn || g_holds > 0) && alive(); }
@@ -73,6 +73,7 @@ bool __stdcall padState(void* self, PadState* out) {
     g_seenButtons = out->buttons;
     g_seenLx = out->lx;
     g_seenLy = out->ly;
+    g_seenRy = out->ry;
     g_seenAt = GetTickCount64();
     out->buttons |= g_inject;
     uint32_t real = out->buttons;
@@ -179,6 +180,8 @@ bool gameRead(uint32_t& buttons, float& lx, float& ly) {
     ly = g_seenLy;
     return true;
 }
+
+float gameRightY() { return GetTickCount64() - g_seenAt > 500 ? 0.0f : g_seenRy.load(); }
 
 void onGameRead(void (*fn)()) { g_onRead = fn; }
 

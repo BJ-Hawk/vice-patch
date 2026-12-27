@@ -185,21 +185,18 @@ void tick(const Context& c) {
         return;
     }
     if (g_step != Step::Installing && click >= 10 && click - 10 < (int)offers.size() && g_sel != click - 10) { g_sel = click - 10; g_scroll = 0; }
-    // The notes scroll while up or down is held (an arrow key, the D-pad or the stick) and with the mouse wheel. With several mods, up or
-    // down pressed again at the end of the notes moves to the previous or next mod instead.
+    // Each column has a control of its own. Up and down on the D-pad, the left stick or the arrows pick the mod on the left. The right
+    // stick (Page Up and Page Down on the keyboard) and the mouse wheel scroll its notes on the right.
     static ULONGLONG lastTick;
     double dt = (double)std::min<ULONGLONG>(c.now - lastTick, 50), room = screen::notesMax();
     lastTick = c.now;
-    bool atEnd = k.dir < 0 ? g_scroll <= 0 : g_scroll >= room;
-    bool switchMod = g_step != Step::Installing && k.dir && k.dir != was.dir && offers.size() > 1 && (room <= 0 || atEnd);
-    if (k.dir && room > 0 && !switchMod) g_scroll += k.dir * 0.8 * dt;
-    g_scroll = std::max(0.0, std::min(room, g_scroll - screen::wheel() * 90));
+    g_scroll = std::max(0.0, std::min(room, g_scroll + k.scroll * 0.8 * dt - screen::wheel() * 90));
     if (c.now < g_answerAt) return;
 
     bool yes = click == 1 || (k.south && !was.south) || (k.enter && !was.enter);
     bool no = click == 2 || (k.east && !was.east) || (k.back && !was.back);
     bool star = click == 5 || (k.west && !was.west) || (k.extra && !was.extra);
-    if (switchMod) {   // wraps around at both ends
+    if (g_step != Step::Installing && k.dir && k.dir != was.dir && offers.size() > 1) {   // once per press, wrapping around at both ends
         g_sel = ((g_sel + k.dir) % (int)offers.size() + (int)offers.size()) % (int)offers.size();
         g_scroll = 0;
         rumble::play(rumble::Pulse::Move);

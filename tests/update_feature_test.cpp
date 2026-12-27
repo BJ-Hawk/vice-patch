@@ -180,7 +180,7 @@ int main() {
     CHECK(felt({Pulse::Back}));
     CHECK(g_later == 1 && g_accepted == accepted && uf::g_step == uf::Step::Done);
 
-    // The language, at once and kept; the notes scroll; with two mods, up and down pass the end to the other one.
+    // The language, at once and kept; the right stick scrolls the notes, up and down pick the mod, and neither does the other's job.
     reset(2);
     tick();
     tick(uf::kAskGuardMs);                                  // the choice of mod is guarded like the answers
@@ -197,7 +197,7 @@ int main() {
     CHECK(g_view.languageSelected == 0 && settings::language() == "en-US");
     g_notesMax = 100;
     g_pulses.clear();
-    g_keys.dir = 1;
+    g_keys.scroll = 1;
     tick();
     tick();
     CHECK(uf::g_scroll > 0 && uf::g_scroll < 100);
@@ -205,12 +205,17 @@ int main() {
     CHECK(uf::g_scroll == 100 && g_view.scroll == 100 && uf::g_sel == 0);   // held, it stops at the end
     g_keys = {};
     tick();
-    CHECK(felt({}));                                        // scrolling is not felt
-    press([](ui::Keys& k) { k.dir = 1; });                  // pressed again there, it moves on
+    press([](ui::Keys& k) { k.scroll = 1; });               // pressed again there, the mod stays
+    CHECK(uf::g_sel == 0 && felt({}));                      // and scrolling is not felt
+    press([](ui::Keys& k) { k.scroll = -1; });
+    CHECK(uf::g_scroll < 100 && uf::g_sel == 0);
+    press([](ui::Keys& k) { k.dir = 1; });                  // the other column's control picks, wherever the notes are
     CHECK(uf::g_sel == 1 && uf::g_scroll == 0 && felt({Pulse::Move}));
-    g_notesMax = 0;
-    press([](ui::Keys& k) { k.dir = 1; });
-    CHECK(uf::g_sel == 0);                                  // and wraps around
+    g_keys.dir = 1;
+    for (int i = 0; i < 20; i++) tick();                    // held, it moves once, past the end to the first, and scrolls nothing
+    CHECK(uf::g_sel == 0 && uf::g_scroll == 0 && felt({Pulse::Move}));
+    g_keys = {};
+    tick();
     click(11);
     CHECK(uf::g_sel == 1);
     return report("update_feature_test");
