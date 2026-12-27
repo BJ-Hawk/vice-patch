@@ -12,6 +12,7 @@ src
 ├── shared            多個功能使用的程式碼
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -44,6 +46,7 @@ src
     └── update
 tests                 由 test.bat 執行的檢查
 scripts               sign-update.ps1，用於簽署發行版本
+tools                 開發模組用的程式，均不包含在 DLL 中 (tools/docs/README.zh-TW.md)
 ```
 
 `main.cpp` 啟動一個執行緒，對每個功能呼叫一次 `init`，再以迴圈呼叫其 `tick`。一個 `Feature` 由名稱、`init`、`tick` 組成，並可選擇帶 `start`、`busy` 與 `first` 旗標（見 `src/shared/feature.h`）。遊戲啟動分為兩個階段：標記為 `first` 的功能在遊戲啟動後開始（`gamestart.cpp`），其餘功能要等它們都不再 `busy` 時才開始。目前第一階段是更新器與 pad cursor（指標在更新頁面上必須保持隱藏）。遊戲一啟動就會找到它的輸入並對遊戲隱藏，讓第一階段的頁面能阻止遊戲對輸入做出反應。
@@ -71,6 +74,8 @@ scripts               sign-update.ps1，用於簽署發行版本
 | `inifile.cpp` | 編排該檔案的一個區段，每組設定上方有標題與說明，每個值後面有解釋，便於手動編輯（值改變時 `setValue` 保留解釋）；`src/settings_layout.cpp` 列出 Vice Patch 區段的分組（在此保存新設定的功能需加入自己的分組），`main.cpp` 在啟動時執行一次 |
 | `ui.cpp` | 遊戲的標題字型、底列的提示以及回應它們的按鍵與按鈕 |
 | `question.cpp` | 遊戲風格的提問面板及其答案，由離開遊戲與更新器使用 |
+| `effect.cpp` | 與特定手把無關的震動描述：每個馬達隨時間變化的強度，用一行寫成，例如 `Effect().ms(35).right(9)` |
+| `rumble.cpp` | 在目前使用的手把上播放這些震動，使用獨立執行緒（Xbox 用 XInput，Sony 手把用 HID 輸出報告），並保存模組的效果表，畫面以名稱呼叫，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-TW.md)可以不開遊戲測試它們 |
 | `layered.h` | 在遊戲的 1080p 版面上放置透明視窗並在其中繪製 |
 | `palms.cpp`, `palms_data.cpp` | 全螢幕頁面的棕櫚樹剪影，來自兩個遮罩 |
 | `update/` | 尋找較新的發行版本、驗證與取代檔案，以及同一處理程序中的模組如何共用檢查（見 [UPDATING.md](UPDATING.md)） |

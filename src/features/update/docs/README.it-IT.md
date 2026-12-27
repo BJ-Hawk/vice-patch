@@ -18,7 +18,7 @@ Il secondo blocco non aspetta più di 15 secondi un controllo senza risposta (ni
 
 ## La pagina
 
-Un tramonto con sagome di palme, disegnato via codice da due maschere (`src/shared/palms_data.cpp`), impaginato come la schermata di salvataggio del gioco: il titolo in alto a sinistra, i mod a sinistra, i dettagli e le note di versione del mod selezionato a destra, i comandi in basso a destra. È una finestra trasparente sopra tutta la finestra del gioco che non prende mai il focus e tiene nascosto l'input del gioco finché è aperta.
+Un tramonto con sagome di palme, disegnato via codice da due maschere (`src/shared/palms_data.cpp`), impaginato come la schermata di salvataggio del gioco: il titolo in alto a sinistra, i mod a sinistra, i dettagli e le note di versione del mod selezionato a destra, i comandi in basso a destra. È una finestra trasparente sopra tutta la finestra del gioco che non prende mai il focus e tiene nascosto l'input del gioco finché è aperta. Ogni colonna ha il suo comando: su e giù (croce direzionale, levetta sinistra o frecce) scelgono la mod, mentre la levetta destra, Pag su e Pag giù o la rotellina scorrono le sue note.
 
 Il cielo richiede qualche centinaio di millisecondi per essere disegnato, quindi viene disegnato una volta per dimensione di finestra e poi copiato. Se una finestra finisce sopra la pagina, questa torna in primo piano e lo registra.
 

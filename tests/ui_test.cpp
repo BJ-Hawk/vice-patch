@@ -16,6 +16,7 @@ static int g_button = -1, g_direction;
 namespace vp::pad {
 bool down(Button b) { return static_cast<int>(b) == g_button; }
 int direction() { return g_direction; }
+int rightDirection() { return 0; }
 }
 
 int main() {

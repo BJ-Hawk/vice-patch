@@ -11,6 +11,7 @@ Tudo o que o Vice Patch faz, uma seção por recurso. Cada recurso também tem u
 | [Filtros de tela](#filtros-de-tela) | tira a vinheta, o tom de cor, a granulação, os efeitos de lente e a miragem de calor do jogo |
 | [Pular a abertura](#pular-a-abertura) | passa sozinho pela tela de título escura |
 | [Cursor com controle](#cursor-com-controle) | esconde o ponteiro do mouse enquanto um controle está em uso |
+| [Vibração](#vibração) | o controle responde ao que você faz nas telas do Vice Patch |
 
 O idioma do jogo é lido do texto do próprio menu de pausa, então a linha Sair do jogo e a pergunta dela seguem o idioma definido no jogo.
 
@@ -54,3 +55,15 @@ Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/doc
 O jogo coloca uma vinheta escura nas bordas e no topo da tela, um tom quente amarelo-esverdeado sobre a imagem e, em alguns efeitos, granulação, franjas e distorção de lente e miragem de calor sobre o chão quente. Cada um tem um controle deslizante na aba do Vice Patch na página Mods: 0 tira o filtro, 10 mantém o do jogo (o padrão). A escolha é lembrada.
 
 Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/README.pt-BR.md).
+
+## Vibração
+
+Quando você joga com um controle, as telas do próprio Vice Patch respondem com um pulso curto dos motores.
+
+- Página Mods: um pulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) é sentido no lado esquerdo do controle e R1 (RB) no direito.
+- Sair do jogo: um pulso quando a pergunta abre, e no Sim ou no Não.
+- Página de atualização: um pulso duplo quando ela aparece, um pulso a cada escolha, e um no fim que diz se a atualização deu certo.
+- Teclado e mouse nunca fazem o controle vibrar, e não há opção para desligar a vibração.
+- Feito para controles Xbox, DualSense, DualSense Edge e DualShock 4, por USB ou Bluetooth. Até agora foi testado em um DualSense por USB.
+
+Detalhes: [DEVELOPING.md](DEVELOPING.md).

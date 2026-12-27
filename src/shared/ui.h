@@ -13,6 +13,6 @@ const Gdiplus::FontFamily& headingFamily();   // Bahnschrift's condensed cuts ar
 // `yes` is the confirm prompt, otherwise the back one; `extra` makes it the third kind (X on a pad, the X key). Returns the left edge and sets `hit` to the area that answers a click.
 double prompt(Gdiplus::Graphics& g, double right, double cy, double s, const wchar_t* label, bool yes, Device device, bool playStation, RECT& hit, bool extra = false);
 
-struct Keys { bool south, east, west, enter, back, extra, click; int dir; int side; };   // held now; dir is -1 up, 1 down, 0 neither; side is -1 for the left arrow or the left shoulder button, 1 for the right ones
+struct Keys { bool south, east, west, enter, back, extra, click; int dir; int side; int scroll; };   // held now; dir is -1 up, 1 down, 0 neither; scroll is the same for the right stick and Page Up and Page Down; side is -1 for the left arrow or the left shoulder button, 1 for the right ones
 Keys readKeys();
 }

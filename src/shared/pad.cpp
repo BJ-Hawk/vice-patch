@@ -217,6 +217,27 @@ int direction() {
     return dir;
 }
 
+int rightDirection() {
+    int dir = 0;
+    auto add = [&](bool up, bool downPressed) { if (up) dir = -1; else if (downPressed && !dir) dir = 1; };
+    const float ry = inputblock::gameRightY();
+    add(ry > 0.5f, ry < -0.5f);
+    for (DWORD i = 0; i < 4; i++) {
+        XINPUT_STATE st;
+        if (XInputGetState(i, &st) == ERROR_SUCCESS) add(st.Gamepad.sThumbRY > 16000, st.Gamepad.sThumbRY < -16000);
+    }
+    const Sdl& s = sdl();
+    if (!s.ok()) return dir;
+    int n = 0;
+    int* ids = s.gamepads(&n);
+    for (int i = 0; ids && i < n; i++) {
+        void* gp = s.fromId(ids[i]);
+        if (gp) add(s.axis(gp, 3) < -16000, s.axis(gp, 3) > 16000);
+    }
+    if (ids) s.release(ids);
+    return dir;
+}
+
 uint64_t signature() {
     uint64_t sig = 1469598103934665603ull;
     auto mix = [&](uint64_t v) { sig = (sig ^ v) * 1099511628211ull; };

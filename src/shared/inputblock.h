@@ -12,6 +12,7 @@ void report();         // logs what the hooks saw since the last report (a diagn
 // holds for every pad, including a PlayStation pad that the launcher reads straight from HID and shows neither to XInput nor to SDL.
 // False when the game read no pad in the last half second.
 bool gameRead(uint32_t& buttons, float& lx, float& ly);
+float gameRightY();   // the right stick's height in that same reading, 0 when there is none
 void onGameRead(void (*fn)());   // fn runs on the thread that reads the pad, each time the game reads it
 void maskMove(bool up, bool down);   // while on, the game sees no "up" and/or no "down" (D-pad, left stick, arrows, W and S)
 void press(unsigned buttons);   // adds these pad buttons (the launcher's bits, A is 0x4) to what the game reads, until press(0)

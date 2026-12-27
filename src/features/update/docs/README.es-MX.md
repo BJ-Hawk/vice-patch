@@ -18,7 +18,7 @@ El segundo bloque no espera más de 15 segundos a una verificación que no ha re
 
 ## La página
 
-Un atardecer con siluetas de palmeras, dibujado por código a partir de dos máscaras (`src/shared/palms_data.cpp`), acomodado como la pantalla de guardado del juego: el título arriba a la izquierda, los mods a la izquierda, los detalles y las notas de versión del mod seleccionado a la derecha, las indicaciones abajo a la derecha. Es una ventana transparente sobre toda la ventana del juego que nunca toma el foco y mantiene oculta la entrada del juego mientras está abierta.
+Un atardecer con siluetas de palmeras, dibujado por código a partir de dos máscaras (`src/shared/palms_data.cpp`), acomodado como la pantalla de guardado del juego: el título arriba a la izquierda, los mods a la izquierda, los detalles y las notas de versión del mod seleccionado a la derecha, las indicaciones abajo a la derecha. Es una ventana transparente sobre toda la ventana del juego que nunca toma el foco y mantiene oculta la entrada del juego mientras está abierta. Cada columna tiene su propio control: arriba y abajo (cruceta, stick izquierdo o flechas) eligen el mod, y el stick derecho, Re Pág y Av Pág o la rueda del mouse desplazan sus notas.
 
 El cielo tarda unos cientos de milisegundos en dibujarse, así que se dibuja una vez por tamaño de ventana y luego se copia. Si alguna ventana queda encima de la página, esta vuelve a ponerse arriba y lo registra.
 

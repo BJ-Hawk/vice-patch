@@ -12,6 +12,7 @@ src
 ├── shared            Code, den mehr als eine Funktion nutzt
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -44,6 +46,7 @@ src
     └── update
 tests                 die Prüfungen, die test.bat ausführt
 scripts               sign-update.ps1, das ein Release signiert
+tools                 Programme für die Arbeit am Mod, keines davon steckt in der DLL (tools/docs/README.de-DE.md)
 ```
 
 `main.cpp` startet einen Thread, der einmal `init` jeder Funktion aufruft und dann ihr `tick` in einer Schleife. Eine `Feature` ist ein Name, ein `init`, ein `tick` und optional ein `start`, ein `busy` und ein Kennzeichen `first` (siehe `src/shared/feature.h`). Der Spielstart hat zwei Blöcke: Die mit `first` markierten Funktionen beginnen, wenn das Spiel gestartet ist (`gamestart.cpp`), die übrigen erst, wenn keine davon mehr `busy` ist. Heute besteht der erste Block aus dem Updater und dem pad cursor (der Zeiger muss über der Seite des Updaters verborgen bleiben). Die Eingaben des Spiels werden gefunden und vor ihm verborgen, sobald es gestartet ist, damit die Seiten des ersten Blocks verhindern können, dass das Spiel auf sie reagiert.
@@ -71,6 +74,8 @@ Um eine Behebung hinzuzufügen, lege `src/features/<name>/` an, schreibe eine `F
 | `inifile.cpp` | baut einen Abschnitt dieser Datei mit Titel und Beschreibung über jeder Einstellungsgruppe und einer Erklärung hinter jedem Wert auf, damit man sie von Hand bearbeiten kann (`setValue` behält die Erklärung, wenn sich ein Wert ändert); `src/settings_layout.cpp` führt die Gruppen des Abschnitts Vice Patch auf (eine Funktion, die dort eine neue Einstellung ablegt, ergänzt ihre Gruppe), und `main.cpp` führt es einmal beim Start aus |
 | `ui.cpp` | die Überschriftenschrift des Spiels, die Aufforderungen der unteren Leiste und die Tasten, die sie beantworten |
 | `question.cpp` | das Fragefeld im Stil des Spiels mit seinen Antworten, genutzt von Spiel beenden und dem Updater |
+| `effect.cpp` | was eine Vibration ist, unabhängig vom Controller: die Stärke jedes Motors über die Zeit, in einer Zeile geschrieben, etwa `Effect().ms(35).right(9)` |
+| `rumble.cpp` | spielt diese auf dem benutzten Controller ab, in einem eigenen Thread (XInput für Xbox, HID-Ausgabeberichte für die Controller von Sony), und enthält die Tabelle der Effekte des Mods, die ein Bildschirm beim Namen anfordert, wie in `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.de-DE.md) probiert sie ohne das Spiel aus |
 | `layered.h` | ein transparentes Fenster über das 1080p-Layout des Spiels legen und hineinzeichnen |
 | `palms.cpp`, `palms_data.cpp` | die Palmensilhouetten der Vollbildseiten, aus zwei Masken |
 | `update/` | ein neueres Release finden, Dateien prüfen und ersetzen, und wie sich Mods in einem Prozess die Prüfung teilen (siehe [UPDATING.md](UPDATING.md)) |

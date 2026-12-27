@@ -11,6 +11,7 @@
 #include "shared/gamelang.h"
 #include "shared/inputblock.h"
 #include "shared/log.h"
+#include "shared/rumble.h"
 #include "shared/settings.h"
 #include "shared/ui.h"
 #include "shared/update/update.h"
@@ -33,6 +34,7 @@ ui::Keys g_was;
 ULONGLONG g_startedAt;
 bool g_gaveUp;          // the check took too long: no page this session
 bool g_starOffered;     // the star prompt is on this page, or was
+bool g_announce;        // the page is new: the pad says so when it first shows
 int g_chosen = -1;       // the language the player picked (an index into strings::lang), -1 to follow the game's
 
 std::string narrow(const wchar_t* w) {   // locale names are ASCII
@@ -139,7 +141,7 @@ void tick(const Context& c) {
     ui::Keys k = ui::readKeys(), was = g_was;
     g_was = k;
 
-    if (g_step == Step::Idle && !g_gaveUp && update::state() == update::State::Ready) { g_sel = 0; enter(Step::Asking, c.now); }
+    if (g_step == Step::Idle && !g_gaveUp && update::state() == update::State::Ready) { g_sel = 0; g_announce = true; enter(Step::Asking, c.now); }
     if (g_step == Step::Idle || g_step == Step::Done) {
         if (screen::visible()) screen::hide();
         setHold(false);
@@ -164,45 +166,49 @@ void tick(const Context& c) {
         enter(Step::Result, c.now);
         bool any = false;
         for (const update::Outcome& o : update::outcomes()) any = any || o.ok;
+        rumble::play(any ? rumble::Pulse::Done : rumble::Pulse::Failed);
         // The offer to star the repository comes once, after an update that worked; it is not repeated whatever the answer.
         if (any && !settings::starAsked(kName)) { g_starOffered = true; settings::setStarAsked(kName); }
     }
 
     screen::show(c.window, build(t, lang, offers, done), c.device);
+    if (g_announce) { g_announce = false; rumble::play(rumble::Pulse::Notice); }
     int click = screen::click();
     int side = click == 3 ? -1 : click == 4 ? 1 : (k.side && k.side != was.side) ? k.side : 0;
     bool tab = click >= 100 && click - 100 < strings::count();
     if (side || tab) {   // the language changes at once, in any step
         g_chosen = tab ? click - 100 : (lang + side + strings::count()) % strings::count();
         g_scroll = 0;
+        rumble::play(tab ? rumble::Pulse::Move : side < 0 ? rumble::Pulse::Left : rumble::Pulse::Right);
         settings::setLanguage(narrow(strings::lang(g_chosen).code));
         log("update: language set to %s", narrow(strings::lang(g_chosen).code).c_str());
         return;
     }
     if (g_step != Step::Installing && click >= 10 && click - 10 < (int)offers.size() && g_sel != click - 10) { g_sel = click - 10; g_scroll = 0; }
-    // The notes scroll while up or down is held (an arrow key, the D-pad or the stick) and with the mouse wheel. With several mods, up or
-    // down pressed again at the end of the notes moves to the previous or next mod instead.
+    // Each column has a control of its own. Up and down on the D-pad, the left stick or the arrows pick the mod on the left. The right
+    // stick (Page Up and Page Down on the keyboard) and the mouse wheel scroll its notes on the right.
     static ULONGLONG lastTick;
     double dt = (double)std::min<ULONGLONG>(c.now - lastTick, 50), room = screen::notesMax();
     lastTick = c.now;
-    bool atEnd = k.dir < 0 ? g_scroll <= 0 : g_scroll >= room;
-    bool switchMod = g_step != Step::Installing && k.dir && k.dir != was.dir && offers.size() > 1 && (room <= 0 || atEnd);
-    if (k.dir && room > 0 && !switchMod) g_scroll += k.dir * 0.8 * dt;
-    g_scroll = std::max(0.0, std::min(room, g_scroll - screen::wheel() * 90));
+    g_scroll = std::max(0.0, std::min(room, g_scroll + k.scroll * 0.8 * dt - screen::wheel() * 90));
     if (c.now < g_answerAt) return;
 
     bool yes = click == 1 || (k.south && !was.south) || (k.enter && !was.enter);
     bool no = click == 2 || (k.east && !was.east) || (k.back && !was.back);
     bool star = click == 5 || (k.west && !was.west) || (k.extra && !was.extra);
-    if (switchMod) { g_sel = ((g_sel + k.dir) % (int)offers.size() + (int)offers.size()) % (int)offers.size(); g_scroll = 0; }   // wraps around at both ends
+    if (g_step != Step::Installing && k.dir && k.dir != was.dir && offers.size() > 1) {   // once per press, wrapping around at both ends
+        g_sel = ((g_sel + k.dir) % (int)offers.size() + (int)offers.size()) % (int)offers.size();
+        g_scroll = 0;
+        rumble::play(rumble::Pulse::Move);
+    }
 
     switch (g_step) {
     case Step::Asking:
-        if (yes) { update::accept(); enter(Step::Installing, c.now); }
-        else if (no) { update::later(); enter(Step::Done, c.now); }
+        if (yes) { rumble::play(rumble::Pulse::Confirm); update::accept(); enter(Step::Installing, c.now); }
+        else if (no) { rumble::play(rumble::Pulse::Back); update::later(); enter(Step::Done, c.now); }
         break;
     case Step::Installing:
-        if (no) enter(Step::Done, c.now);   // the update goes on in the background; nothing more is shown
+        if (no) { rumble::play(rumble::Pulse::Back); enter(Step::Done, c.now); }   // the update goes on in the background; nothing more is shown
         break;
     case Step::Result: {
         bool any = false;
@@ -211,8 +217,10 @@ void tick(const Context& c) {
             ShellExecuteW(nullptr, L"open", (std::wstring(L"https://github.com/") + widen(kRepo)).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             log("update: opened the repository so it can be starred");
             g_starOffered = false;
+            rumble::play(rumble::Pulse::Confirm);
             break;
         }
+        if (yes || no) rumble::play(yes ? rumble::Pulse::Confirm : rumble::Pulse::Back);
         if (yes && any) {
             log("update: closing the game after the update");
             closeGame(c.window, c.now);

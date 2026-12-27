@@ -11,6 +11,7 @@ Alles, was Vice Patch macht, ein Abschnitt je Funktion. Jede Funktion hat außer
 | [Bildschirmfilter](#bildschirmfilter) | nimmt Vignette, Farbstich, Filmkorn, Linseneffekte und Hitzeflimmern des Spiels weg |
 | [Start überspringen](#start-überspringen) | geht selbst am dunklen Titelbildschirm vorbei |
 | [Zeiger mit Controller](#zeiger-mit-controller) | blendet den Mauszeiger aus, während ein Controller benutzt wird |
+| [Vibration](#vibration) | der Controller antwortet auf das, was du in den Bildschirmen von Vice Patch tust |
 
 Die Sprache des Spiels wird aus dem Text seines Pausenmenüs gelesen, die Zeile Spiel beenden und ihre Frage folgen also der im Spiel eingestellten Sprache.
 
@@ -54,3 +55,15 @@ Einzelheiten: [src/features/mods-menu/README.md](../../../src/features/mods-menu
 Das Spiel legt eine dunkle Vignette auf die Ränder und den oberen Teil des Bildschirms, einen warmen gelbgrünen Farbstich über das Bild und in manchen Effekten Filmkorn, Linsensäume und Verzerrung sowie Hitzeflimmern über heißem Boden. Jeder hat einen Schieberegler im Reiter von Vice Patch auf der Mods-Seite: 0 entfernt ihn, 10 behält den des Spiels (Standard). Die Wahl wird gemerkt.
 
 Einzelheiten: [src/features/filters/README.md](../../../src/features/filters/docs/README.de-DE.md).
+
+## Vibration
+
+Wenn du mit einem Controller spielst, antworten die eigenen Bildschirme von Vice Patch mit einem kurzen Impuls der Motoren.
+
+- Mods-Seite: ein Impuls beim Öffnen, bei jedem Wechsel der Zeile, bei jeder Änderung eines Werts und beim Zurückgehen. L1 (LB) spürt man links am Controller, R1 (RB) rechts.
+- Spiel beenden: ein Impuls, wenn die Frage erscheint, und bei Ja oder Nein.
+- Update-Seite: ein doppelter Impuls, wenn sie erscheint, ein Impuls bei jeder Auswahl und einer am Ende, der sagt, ob das Update geklappt hat.
+- Tastatur und Maus lassen den Controller nie vibrieren, und es gibt keine Einstellung, um die Vibration abzuschalten.
+- Gedacht ist sie für Xbox-Controller, DualSense, DualSense Edge und DualShock 4, über USB oder Bluetooth. Bisher wurde sie an einem DualSense über USB ausprobiert.
+
+Einzelheiten: [DEVELOPING.md](DEVELOPING.md).

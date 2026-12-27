@@ -23,6 +23,7 @@ Les versions suivantes peuvent se mettre à jour toutes seules : la DLL cherche 
 - **Filtres d'écran :** le vignettage sombre, la teinte jaune-vert, le grain de film, les effets d'objectif et le mirage de chaleur, chacun atténué ou désactivé depuis la page Mods.
 - **Passer l'écran d'accueil :** franchit tout seul l'écran titre sombre.
 - **Pointeur et manette :** quand vous jouez à la manette, le pointeur de la souris n'apparaît plus dans le jeu. Il revient à la première action au clavier ou à la souris.
+- **Vibrations :** à la manette, les écrans propres au mod répondent à chaque déplacement et à chaque choix par une brève impulsion.
 - **Mises à jour :** une page en plein écran vous prévient en jeu quand une nouvelle version sort et l'installe si vous acceptez. Elle a son propre choix de langue.
 
 [docs/FEATURES.md](FEATURES.md) décrit chaque fonction.

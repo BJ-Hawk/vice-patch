@@ -23,6 +23,7 @@ Spätere Versionen können sich selbst aktualisieren: Die DLL sucht beim Spielst
 - **Bildschirmfilter:** die dunkle Vignette, der gelbgrüne Farbstich, das Filmkorn, die Linseneffekte und das Hitzeflimmern, jeweils auf der Mods-Seite abgeschwächt oder ausgeschaltet.
 - **Start überspringen:** geht von selbst über den dunklen Titelbildschirm hinaus.
 - **Mauszeiger beim Controller:** Wenn du mit einem Controller spielst, erscheint der Mauszeiger nicht mehr im Spiel. Er kommt bei der ersten Eingabe mit Tastatur oder Maus zurück.
+- **Vibration:** Mit einem Controller beantworten die eigenen Bildschirme des Mods jede Bewegung und jede Auswahl mit einem kurzen Impuls.
 - **Updates:** eine Vollbildseite meldet dir im Spiel eine neue Version und installiert sie, wenn du zustimmst. Sie hat eine eigene Sprachauswahl.
 
 [docs/FEATURES.md](FEATURES.md) beschreibt jede Funktion.

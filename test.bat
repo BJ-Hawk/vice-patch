@@ -20,7 +20,7 @@ call "%VCVARS%" >nul
 rmdir /s /q build\test 2>nul
 mkdir build\test\obj build\test\lib
 set "CL_OPTS=/nologo /std:c++17 /EHsc /MT /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /DUNICODE /D_UNICODE /Isrc"
-set "LIBS=user32.lib gdi32.lib gdiplus.lib xinput.lib winhttp.lib bcrypt.lib ole32.lib shell32.lib advapi32.lib"
+set "LIBS=user32.lib gdi32.lib gdiplus.lib xinput.lib winhttp.lib bcrypt.lib ole32.lib shell32.lib advapi32.lib hid.lib"
 
 rem Every source of the DLL goes into one library. A test takes from it only what it does not define itself, so it can include a .cpp
 rem to reach what is inside it, or stand in for a module.

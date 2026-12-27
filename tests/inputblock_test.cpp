@@ -45,7 +45,7 @@ int main() {
     g_xinput = fakeXInput;
     g_sdlButton = fakeSdlButton;
     g_sdlAxis = fakeSdlAxis;
-    g_real = {0x4, 0.5f, 0.5f, 0.2f, 0.9f, 0, 0};
+    g_real = {0x4, 0.5f, 0.5f, 0.2f, 0.9f, 0, -0.7f};
     g_keys = {{0, 0, VK_UP, false}, {0, 0, VK_DOWN, false}, {0, 0, 'A', false}};
     ib::heartbeat();
 
@@ -64,7 +64,7 @@ int main() {
     ib::heartbeat();
     PadState s = pad();
     CHECK(s.buttons == 0 && s.ly == 0 && s.lt == 0);
-    CHECK(ib::gameRead(buttons, lx, ly) && buttons == 0x4 && ly == 0.9f);
+    CHECK(ib::gameRead(buttons, lx, ly) && buttons == 0x4 && ly == 0.9f && ib::gameRightY() == -0.7f);
     CHECK(keys() == 0 && keyCount(nullptr) == 0);
     CHECK(xbuttons() == 0);
     CHECK(!sdlButton(nullptr, 0) && sdlAxis(nullptr, 0) == 0);

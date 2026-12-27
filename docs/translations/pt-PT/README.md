@@ -23,6 +23,7 @@ As versões seguintes podem atualizar-se sozinhas: a DLL procura uma versão nov
 - **Filtros de ecrã:** a vinheta escura, o tom amarelo-esverdeado, o grão, os efeitos de lente e a miragem de calor, cada um reduzido ou desligado na página Mods.
 - **Saltar o ecrã inicial:** passa sozinho o ecrã de título escuro.
 - **Cursor com comando:** quando joga com um comando, o ponteiro do rato deixa de aparecer no jogo. Volta ao primeiro toque no teclado ou no rato.
+- **Vibração:** com um comando, os ecrãs do próprio mod respondem a cada movimento e escolha com um impulso curto.
 - **Atualizações:** uma página em ecrã inteiro avisa no jogo quando há uma versão nova e instala-a se aceitar. Tem o seu próprio seletor de idioma.
 
 [docs/FEATURES.md](FEATURES.md) descreve cada um.

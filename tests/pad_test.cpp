@@ -35,13 +35,14 @@ static UINT WINAPI fakeInfo(HANDLE, UINT, void* data, UINT*) {
 
 static bool g_reading;
 static uint32_t g_held;
-static float g_lx, g_ly;
+static float g_lx, g_ly, g_ry;
 namespace vp::inputblock {
 bool gameRead(uint32_t& buttons, float& lx, float& ly) {
     if (!g_reading) return false;
     buttons = g_held; lx = g_lx; ly = g_ly;
     return true;
 }
+float gameRightY() { return g_reading ? g_ry : 0.0f; }
 }
 
 int main() {
@@ -70,6 +71,12 @@ int main() {
     g_lx = -0.6f; CHECK(sideways() == -1);
     g_lx = 0.6f;  CHECK(sideways() == 1);
     g_lx = 0;
+    g_ry = 0.6f;  CHECK(rightDirection() == -1 && direction() == 0);   // each stick answers for itself
+    g_ry = -0.6f; CHECK(rightDirection() == 1 && direction() == 0);
+    g_ry = 0.4f;  CHECK(rightDirection() == 0);
+    g_ry = 0;
+    g_ly = 0.6f;  CHECK(rightDirection() == 0);
+    g_ly = 0;
     g_reading = false;
 
     // XInput.
@@ -81,6 +88,8 @@ int main() {
     g_x.wButtons = XINPUT_GAMEPAD_DPAD_DOWN;  CHECK(direction() == 1);
     g_x.wButtons = XINPUT_GAMEPAD_DPAD_LEFT;  CHECK(sideways() == -1);
     g_x.wButtons = XINPUT_GAMEPAD_DPAD_RIGHT; CHECK(sideways() == 1);
+    g_x = {}; g_x.sThumbRY = 20000;  CHECK(rightDirection() == -1 && direction() == 0);
+    g_x.sThumbRY = -20000;           CHECK(rightDirection() == 1 && direction() == 0);
     g_x = {};
     uint64_t still = signature();
     g_x.sThumbLX = 8000;

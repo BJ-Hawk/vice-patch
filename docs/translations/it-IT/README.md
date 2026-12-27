@@ -23,6 +23,7 @@ Le versioni successive possono aggiornarsi da sole: la DLL cerca una nuova versi
 - **Filtri dello schermo:** la vignettatura scura, la tinta giallo-verde, la grana della pellicola, gli effetti lente e la foschia da calore, ognuno ridotto o spento dalla pagina Mods.
 - **Salta l'avvio:** supera da solo la schermata del titolo scura.
 - **Puntatore con il controller:** quando giochi con un controller, il puntatore del mouse non compare più nel gioco. Torna al primo uso di tastiera o mouse.
+- **Vibrazione:** con un controller, le schermate della mod rispondono a ogni spostamento e a ogni scelta con un breve impulso.
 - **Aggiornamenti:** una pagina a schermo intero ti avvisa nel gioco quando esce una nuova versione e la installa se accetti. Ha un proprio selettore della lingua.
 
 [docs/FEATURES.md](FEATURES.md) descrive ogni funzione.

@@ -12,6 +12,7 @@ src
 ├── shared            código que usa más de una función
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -44,6 +46,7 @@ src
     └── update
 tests                 las verificaciones que ejecuta test.bat
 scripts               sign-update.ps1, que firma una release
+tools                 programas para trabajar en el mod, ninguno va en la DLL (tools/docs/README.es-MX.md)
 ```
 
 `main.cpp` arranca un hilo que llama una vez al `init` de cada función y luego a su `tick` en un ciclo. Una `Feature` es un nombre, un `init`, un `tick` y, opcionalmente, un `start`, un `busy` y una marca `first` (ver `src/shared/feature.h`). El arranque del juego tiene dos bloques: las funciones marcadas con `first` empiezan cuando el juego ya arrancó (`gamestart.cpp`) y las demás solo cuando ninguna de ellas sigue `busy`. Hoy el primer bloque es el actualizador y el pad cursor (el puntero debe seguir oculto sobre la página del actualizador). La entrada del juego se localiza y se le oculta en cuanto arranca, para que las páginas del primer bloque puedan evitar que el juego reaccione a ellas.
@@ -71,6 +74,8 @@ Para agregar una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `inifile.cpp` | arma una sección de ese archivo con un título y una descripción arriba de cada grupo de ajustes y una explicación después de cada valor, para que se pueda editar a mano (`setValue` conserva esa explicación cuando cambia un valor); `src/settings_layout.cpp` enlista los grupos de la sección de Vice Patch (una función que guarde ahí un ajuste nuevo agrega su grupo) y `main.cpp` lo ejecuta una vez al inicio |
 | `ui.cpp` | la fuente de títulos del juego, las indicaciones de la barra inferior y las teclas y botones que las contestan |
 | `question.cpp` | el panel de pregunta al estilo del juego, con sus respuestas, que usan Salir del juego y el actualizador |
+| `effect.cpp` | qué es una vibración, sin depender de ningún control: la fuerza de cada motor a lo largo del tiempo, escrita en una línea, como `Effect().ms(35).right(9)` |
+| `rumble.cpp` | reproduce esas vibraciones en el control en uso, desde un hilo propio (XInput para Xbox, reportes HID de salida para los controles de Sony), y guarda la tabla de efectos del mod, que una pantalla pide por su nombre, como en `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.es-MX.md) los prueba sin el juego |
 | `layered.h` | colocar una ventana transparente sobre la distribución 1080p del juego y dibujar en ella |
 | `palms.cpp`, `palms_data.cpp` | las siluetas de palmeras de las páginas de pantalla completa, a partir de dos máscaras |
 | `update/` | encontrar una versión más nueva, verificar y reemplazar archivos, y cómo los mods de un mismo proceso comparten la verificación (ver [UPDATING.md](UPDATING.md)) |

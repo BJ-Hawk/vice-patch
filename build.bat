@@ -61,7 +61,7 @@ for /d %%D in (src\features\*) do (
 )
 rem link does not expand wildcards in subfolders, so the object files go in a list.
 (for /r build\obj %%F in (*.obj) do echo "%%F") > build\objects.rsp
-link /nologo /DLL /MACHINE:X64 /Brepro /OUT:build\dist\VicePatch.dll @build\objects.rsp user32.lib gdi32.lib gdiplus.lib xinput.lib winhttp.lib bcrypt.lib ole32.lib shell32.lib
+link /nologo /DLL /MACHINE:X64 /Brepro /OUT:build\dist\VicePatch.dll @build\objects.rsp user32.lib gdi32.lib gdiplus.lib xinput.lib winhttp.lib bcrypt.lib ole32.lib shell32.lib hid.lib
 if errorlevel 1 goto fail
 echo.
 echo Built build\dist\VicePatch.dll

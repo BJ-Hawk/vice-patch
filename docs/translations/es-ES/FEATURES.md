@@ -11,6 +11,7 @@ Todo lo que hace Vice Patch, una sección por función. Cada función tiene adem
 | [Filtros de pantalla](#filtros-de-pantalla) | quita la viñeta, el tono de color, el grano, los efectos de lente y el espejismo de calor del juego |
 | [Saltar el inicio](#saltar-el-inicio) | pasa sola la pantalla de título oscura |
 | [Puntero con mando](#puntero-con-mando) | oculta el puntero del ratón mientras se usa un mando |
+| [Vibración](#vibración) | el mando responde a lo que haces en las pantallas de Vice Patch |
 
 El idioma del juego se lee del texto de su propio menú de pausa, así que la fila Salir del juego y su pregunta siguen el idioma elegido en el juego.
 
@@ -54,3 +55,15 @@ Detalles: [src/features/mods-menu/README.md](../../../src/features/mods-menu/doc
 El juego pone una viñeta oscura en los bordes y la parte superior de la pantalla, un tono cálido amarillo verdoso sobre la imagen y, en algunos efectos, grano, franjas y distorsión de lente y espejismo de calor sobre el suelo caliente. Cada uno tiene un deslizador en la pestaña de Vice Patch de la página Mods: 0 lo quita, 10 mantiene el del juego (el valor por defecto). La elección se recuerda.
 
 Detalles: [src/features/filters/README.md](../../../src/features/filters/docs/README.es-ES.md).
+
+## Vibración
+
+Cuando juegas con un mando, las pantallas propias de Vice Patch responden con un pulso corto de sus motores.
+
+- Página Mods: un pulso al abrirse, en cada movimiento entre filas, en cada cambio de valor y al volver. L1 (LB) se nota en el lado izquierdo del mando y R1 (RB) en el derecho.
+- Salir del juego: un pulso cuando se abre la pregunta, y al responder Sí o No.
+- Página de actualización: un pulso doble cuando aparece, un pulso en cada elección y uno al final que indica si la actualización ha funcionado.
+- El teclado y el ratón nunca hacen vibrar el mando, y no hay ningún ajuste para desactivar la vibración.
+- Está pensada para mandos Xbox, DualSense, DualSense Edge y DualShock 4, por USB o Bluetooth. De momento se ha probado en un DualSense por USB.
+
+Detalles: [DEVELOPING.md](DEVELOPING.md).

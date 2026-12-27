@@ -11,6 +11,7 @@ Tout ce que fait Vice Patch, une section par fonction. Chaque fonction a aussi u
 | [Filtres d'écran](#filtres-décran) | retire le vignettage, la teinte, le grain, les effets d'objectif et le mirage de chaleur du jeu |
 | [Passer l'ouverture](#passer-louverture) | passe tout seul l'écran titre sombre |
 | [Pointeur à la manette](#pointeur-à-la-manette) | masque le pointeur de la souris pendant qu'une manette est utilisée |
+| [Vibrations](#vibrations) | la manette répond à ce que vous faites sur les écrans de Vice Patch |
 
 La langue du jeu est lue dans le texte de son menu pause, la ligne Quitter le jeu et sa question suivent donc la langue réglée dans le jeu.
 
@@ -54,3 +55,15 @@ Détails : [src/features/mods-menu/README.md](../../../src/features/mods-menu/do
 Le jeu place un vignettage sombre sur les bords et le haut de l'écran, une teinte chaude jaune-vert sur l'image et, dans certains effets, du grain, des franges et une distorsion d'objectif et un mirage de chaleur au-dessus du sol brûlant. Chacun a un curseur dans l'onglet Vice Patch de la page Mods : 0 le retire, 10 garde celui du jeu (par défaut). Le choix est retenu.
 
 Détails : [src/features/filters/README.md](../../../src/features/filters/docs/README.fr-FR.md).
+
+## Vibrations
+
+Quand vous jouez à la manette, les écrans propres à Vice Patch répondent par une brève impulsion de ses moteurs.
+
+- Page Mods : une impulsion à l'ouverture, à chaque changement de ligne, à chaque changement de valeur et au retour. L1 (LB) se sent du côté gauche de la manette, R1 (RB) du côté droit.
+- Quitter le jeu : une impulsion quand la question s'ouvre, et sur Oui ou Non.
+- Page de mise à jour : une double impulsion quand elle apparaît, une impulsion à chaque choix, et une à la fin qui indique si la mise à jour a réussi.
+- Le clavier et la souris ne font jamais vibrer la manette, et aucun réglage ne permet de couper les vibrations.
+- Elles sont prévues pour les manettes Xbox, DualSense, DualSense Edge et DualShock 4, en USB ou en Bluetooth. Pour l'instant, elles ont été essayées sur une DualSense en USB.
+
+Détails : [DEVELOPING.md](DEVELOPING.md).
