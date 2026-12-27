@@ -1,5 +1,4 @@
 build/
 dist/
 *.log
-tools/listing-art/
-tools/palm-masks/
+tools/design/
