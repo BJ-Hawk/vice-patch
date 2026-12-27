@@ -27,6 +27,8 @@
 
 [docs/FEATURES.md](FEATURES.md) 說明每一項功能。
 
+Vice Patch 在加入 Mods 和離開遊戲之前，會先確認暫停選單裡有設定這一列。這樣，當由 Vice Patch 自己加入這些列時，商店裡的說明和物品計數器不會重複出現。
+
 Vice Patch 支援 Xbox 與 PlayStation（DualSense）手把，也支援鍵盤與滑鼠。PlayStation 手把不需要 Steam 就能在 Mods 與離開遊戲兩列之間移動：Vice Patch 直接從遊戲讀取的輸入中取得。
 
 ## 記錄檔

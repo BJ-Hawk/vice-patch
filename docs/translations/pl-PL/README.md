@@ -27,6 +27,8 @@ Kolejne wersje mogą aktualizować się same: biblioteka szuka nowej wersji przy
 
 [docs/FEATURES.md](FEATURES.md) opisuje każdą z funkcji.
 
+Vice Patch sprawdza, czy w menu pauzy jest wiersz Ustawienia, zanim doda Mods i Wyjdź z gry. Dzięki temu opisy i liczniki przedmiotów w sklepach nie pojawiają się po kilka razy, gdy Vice Patch sam dodaje wiersze.
+
 Vice Patch działa z padami Xbox i PlayStation (DualSense) oraz z klawiaturą i myszą. Pad PlayStation nie potrzebuje Steam, aby poruszać się po wierszach Mods i Wyjdź z gry: Vice Patch odczytuje go z tego, co czyta sama gra.
 
 ## Logi

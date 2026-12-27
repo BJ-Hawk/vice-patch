@@ -124,8 +124,10 @@ bool nameOf(void* row, char*& bytes, uint32_t& size, uint32_t& room) {
     return false;
 }
 
-// The shop's product panel has the same shape. Check the internal name of Settings before asking
-// the extender for rows or making copies. The label check at widget attach time comes too late.
+// The list's source: six rows with children of their own, the sixth named as the Settings row is, then any rows other mods added, a
+// stack panel last, and a stack panel as its parent. The parser is given every array of every file the game loads, so most calls end at
+// the first check. Two other layouts have this shape: a screen the game loads at boot has it inside a grid, and the shop's product
+// panel has its description and counter where Settings is. The label check at widget attach time comes too late for either.
 bool isListSource(void* element) {
     __try {
         int n = childCount(element);

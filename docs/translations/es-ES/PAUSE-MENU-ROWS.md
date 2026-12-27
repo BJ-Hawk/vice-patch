@@ -10,6 +10,8 @@ Las direcciones y desplazamientos de esta versión del juego están en [`src/sha
 
 Cada vez que se abre el menú de pausa, el juego lee una descripción de diseño: seis filas (de Mapa a Ajustes), cada una con sus propios hijos, y al final un panel apilado oculto. Una función analizadora lee la descripción y un momento después se acoplan los widgets. La lista tiene un widget de fila por cada fila de la descripción.
 
+El analizador también ve paneles de tienda con la misma forma. Antes de pedir o copiar filas, comprueba que el padre sea un panel apilado y que el nombre interno del sexto hijo sea `PREFAB_List_Item_Settings`. En una tienda, ese hijo puede contener la descripción y el contador. Cuando los widgets ya tienen etiquetas que comprobar, las copias ya están en el diseño.
+
 Una fila se añade copiando la descripción de la fila de Ajustes con la función de copia del propio juego y enlazando la copia en la descripción antes de que el analizador la lea. El juego construye, coloca y anima entonces la copia como sus propias filas. Una copia empieza con tres cosas que pertenecen a Ajustes y hay que cambiar: un nombre, una etiqueta y un icono.
 
 ## Reglas

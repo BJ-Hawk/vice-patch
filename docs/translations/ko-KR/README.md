@@ -27,6 +27,8 @@ DLL 하나에 담은 수정 사항과 작은 추가 기능입니다. 비공식 �
 
 각 기능은 [docs/FEATURES.md](FEATURES.md)에 설명되어 있습니다.
 
+Vice Patch는 Mods와 게임 종료를 추가하기 전에 일시정지 메뉴에 설정 줄이 있는지 확인합니다. 그래서 Vice Patch가 직접 줄을 추가할 때 상점의 설명과 아이템 카운터가 여러 번 나타나지 않습니다.
+
 Vice Patch는 키보드와 마우스는 물론 Xbox와 PlayStation(DualSense) 컨트롤러에서도 작동합니다. PlayStation 컨트롤러는 Steam 없이도 Mods 줄과 게임 종료 줄을 오갈 수 있습니다. Vice Patch가 게임이 읽는 입력에서 직접 읽어 오기 때문입니다.
 
 ## 로그

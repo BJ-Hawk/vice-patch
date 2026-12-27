@@ -10,6 +10,8 @@ Os endereços e deslocamentos desta versão do jogo estão em [`src/shared/pause
 
 Sempre que o menu de pausa abre, o jogo lê uma descrição de disposição: seis linhas (de Mapa a Configurações), cada uma com os seus filhos, e um painel empilhado oculto no fim. Uma função de parser lê a descrição e, logo a seguir, os widgets são anexados. A lista tem um widget de linha para cada linha da descrição.
 
+O parser também vê painéis de loja com a mesma forma. Antes de pedir ou copiar linhas, confirme que o pai é um painel empilhado e que o nome interno do sexto filho é `PREFAB_List_Item_Settings`. Numa loja, esse filho pode conter a descrição e o contador. Quando os widgets já têm etiquetas para confirmar, as cópias já estão no layout.
+
 Uma linha é acrescentada copiando a descrição da linha das Configurações com a função de cópia do próprio jogo e ligando a cópia à descrição antes de o parser a ler. O jogo constrói, posiciona e anima então a cópia como as suas próprias linhas. Uma cópia começa com três coisas que pertencem às Configurações e têm de mudar: um nome, um rótulo e um ícone.
 
 ## Regras

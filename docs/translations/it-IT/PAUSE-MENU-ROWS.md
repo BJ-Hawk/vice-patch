@@ -10,6 +10,8 @@ Gli indirizzi e gli offset di questa versione del gioco sono in [`src/shared/pau
 
 Ogni volta che il menu di pausa si apre, il gioco legge una descrizione di layout: sei righe (da Mappa a Impostazioni), ognuna con i propri figli, e per ultimo un pannello impilato nascosto. Una funzione di parsing legge la descrizione e un attimo dopo vengono collegati i widget. La lista contiene un widget di riga per ogni riga della descrizione.
 
+Il parser vede anche pannelli dei negozi con la stessa forma. Prima di chiedere o copiare righe, controlla che il genitore sia un pannello impilato e che il nome interno del sesto figlio sia `PREFAB_List_Item_Settings`. In un negozio quel figlio può contenere la descrizione e il contatore. Quando i widget hanno le etichette da controllare, le copie sono già nel layout.
+
 Una riga si aggiunge copiando la descrizione della riga Impostazioni con la funzione di copia del gioco e collegando la copia nella descrizione prima che il parser la legga. Il gioco poi costruisce, posiziona e anima la copia come le proprie righe. Una copia parte con tre cose che appartengono a Impostazioni e vanno cambiate: un nome, un'etichetta e un'icona.
 
 ## Regole
