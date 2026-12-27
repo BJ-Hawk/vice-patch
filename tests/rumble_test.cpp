@@ -71,6 +71,10 @@ static void reports() {
     r = sonyReport(0x0DF2, true, 200, 20, 5);
     CHECK(r.size() == 78 && r[0] == 0x31 && r[1] == 0x50 && r[2] == 0x10 && r[3] == 0x03 && r[5] == 20 && r[6] == 200);
     CHECK(r[74] == 0x10 && r[75] == 0x06 && r[76] == 0xA4 && r[77] == 0xE4);   // CRC-32 of 0xA2 and the first 74 bytes
+    r = sonyReport(0x0CE6, false, 200, 20, 5, true);   // the second vibration mode: its flag is further in, the first one's is off
+    CHECK(r.size() == 48 && r[1] == 0x02 && r[39] == 0x04 && r[3] == 20 && r[4] == 200);
+    r = sonyReport(0x0CE6, true, 200, 20, 5, true);
+    CHECK(r.size() == 78 && r[3] == 0x02 && r[41] == 0x04 && r[5] == 20 && r[6] == 200);
     for (uint16_t product : {0x05C4, 0x09CC, 0x0BA0}) {
         r = sonyReport(product, false, 200, 20, 0);
         CHECK(r.size() == 32 && r[0] == 0x05 && r[1] == 0x01 && r[4] == 20 && r[5] == 200);

@@ -28,10 +28,30 @@ bool g_playing, g_xbox;
 LARGE_INTEGER g_start;
 HANDLE g_wake, g_rest;   // something new to play; the pad is still (manual reset)
 Calibration g_calibration[2];
-struct Sony { HANDLE handle = INVALID_HANDLE_VALUE; uint16_t product = 0; bool bluetooth = false; size_t length = 0; } g_sony;
+struct Sony { HANDLE handle = INVALID_HANDLE_VALUE; uint16_t product = 0; bool bluetooth = false; size_t length = 0; bool newVibration = false; } g_sony;
 uint8_t g_sequence;   // the driving thread's own, as the pad's handle is
 
 bool knownSony(DWORD p) { return p == 0x0CE6 || p == 0x0DF2 || p == 0x05C4 || p == 0x09CC || p == 0x0BA0; }
+
+// Whether a DualSense's firmware has the second vibration mode (its feature report 0x20 says which it has). The Edge always does.
+// Asked once for each pad plugged in: a pad is opened again for every effect.
+bool hasNewVibration(uint16_t product, const std::wstring& path, size_t length) {
+    if (product == 0x0DF2) return true;
+    if (product != 0x0CE6) return false;
+    static std::wstring asked;
+    static bool answer;
+    if (path == asked) return answer;
+    std::vector<uint8_t> info((std::max)(length, size_t{64}));
+    info[0] = 0x20;
+    // Its own handle: HidD_GetFeature waits for the answer, which the one the motors are written to, being asynchronous, would not.
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    const bool read = HidD_GetFeature(h, info.data(), static_cast<ULONG>(info.size()));
+    CloseHandle(h);
+    if (!read) return false;
+    asked = path;
+    return answer = (info[44] | info[45] << 8) >= 0x0215;
+}
 
 // The first of Sony's pads Windows lists, opened for writing.
 bool openSony() {
@@ -58,7 +78,9 @@ bool openSony() {
         }
         std::wstring lower = path;
         for (wchar_t& c : lower) c = static_cast<wchar_t>(towlower(c));
-        g_sony = {h, static_cast<uint16_t>(info.hid.dwProductId), lower.find(L"{00001124-") != std::wstring::npos, caps.OutputReportByteLength};
+        const uint16_t product = static_cast<uint16_t>(info.hid.dwProductId);
+        g_sony = {h, product, lower.find(L"{00001124-") != std::wstring::npos, caps.OutputReportByteLength,
+                  hasNewVibration(product, lower, caps.FeatureReportByteLength)};
         return true;
     }
     return false;
@@ -75,12 +97,12 @@ void note(DWORD error) {
     if (error == said) return;
     said = error;
     if (error) log("rumble: the Sony pad did not take the report (error %lu)", error);
-    else log("rumble: Sony pad %04x over %s", g_sony.product, g_sony.bluetooth ? "Bluetooth" : "USB");
+    else log("rumble: Sony pad %04x over %s%s", g_sony.product, g_sony.bluetooth ? "Bluetooth" : "USB", g_sony.newVibration ? ", new vibration" : "");
 }
 
 void writeSony(uint8_t strong, uint8_t weak) {
     if (g_sony.handle == INVALID_HANDLE_VALUE && !openSony()) return;
-    std::vector<uint8_t> report = sonyReport(g_sony.product, g_sony.bluetooth, strong, weak, g_sequence++);
+    std::vector<uint8_t> report = sonyReport(g_sony.product, g_sony.bluetooth, strong, weak, g_sequence++, g_sony.newVibration);
     if (report.size() < g_sony.length) report.resize(g_sony.length);   // Windows wants the length of the pad's longest report
     OVERLAPPED o{};
     o.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
@@ -163,14 +185,15 @@ void seal(std::vector<uint8_t>& r) {
 }
 }  // namespace
 
-std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence) {
+std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence, bool newVibration) {
     std::vector<uint8_t> r;
     if (product == 0x0CE6 || product == 0x0DF2) {   // DualSense and DualSense Edge
         r.assign(bluetooth ? 78 : 48, 0);
         size_t at = 1;
         r[0] = 0x02;
         if (bluetooth) { r[0] = 0x31; r[1] = static_cast<uint8_t>(sequence << 4); r[2] = 0x10; at = 3; }
-        r[at] = 0x03;   // the two motors are what is written, in the pad's plain vibration mode
+        r[at] = newVibration ? 0x02 : 0x03;   // the two motors are what is written, as plain vibration
+        if (newVibration) r[at + 38] = 0x04;   // in the mode that follows low strengths better
         r[at + 2] = weak;
         r[at + 3] = strong;
     } else if (product == 0x05C4 || product == 0x09CC || product == 0x0BA0) {   // DualShock 4, and its wireless adaptor
