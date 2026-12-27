@@ -12,28 +12,24 @@
 #include "shared/devices.h"
 #include "shared/log.h"
 
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
 namespace vp::rumble {
 namespace {
-struct Step { uint8_t strong, weak; uint16_t ms; };   // strong: the heavy motor; weak: the light, quick one
-// Kept soft and all the same short length: they answer a press, they are not the game's rumble. A change of option is the faintest.
-constexpr uint16_t kShort = 35;
-constexpr Step kMove[] = {{0, 22, kShort}};
-constexpr Step kConfirm[] = {{16, 45, kShort}};
-constexpr Step kBack[] = {{0, 35, kShort}};
-constexpr Step kNotice[] = {{20, 45, kShort}, {0, 0, 90}, {20, 45, kShort}};
-constexpr Step kDone[] = {{0, 35, kShort}, {0, 0, 70}, {35, 60, kShort}};
-constexpr Step kFailed[] = {{70, 40, kShort}};
-constexpr Step kLeft[] = {{40, 0, kShort}};    // the left motor is the heavier one, so it takes a little more to feel like the right
-constexpr Step kRight[] = {{0, 35, kShort}};
 constexpr DWORD kWriteMs = 50;   // the longest a report is waited on
+constexpr LONGLONG kSampleTicks = 50000;   // the effect is read every 5 ms (in 100 ns)
 
-const Step* g_steps;   // the pulse going on, null when the motors rest
-int g_count, g_at;
-ULONGLONG g_until;
-bool g_xbox;           // the pad the pulse is on
-
+// What is playing, shared between the mod's thread and the one that drives the pad.
+SRWLOCK g_lock = SRWLOCK_INIT;
+Effect g_effect;
+bool g_playing, g_xbox;
+LARGE_INTEGER g_start;
+HANDLE g_wake, g_rest;   // something new to play; the pad is still (manual reset)
+Calibration g_calibration[2];
 struct Sony { HANDLE handle = INVALID_HANDLE_VALUE; uint16_t product = 0; bool bluetooth = false; size_t length = 0; } g_sony;
-uint8_t g_sequence;
+uint8_t g_sequence;   // the driving thread's own, as the pad's handle is
 
 bool knownSony(DWORD p) { return p == 0x0CE6 || p == 0x0DF2 || p == 0x05C4 || p == 0x09CC || p == 0x0BA0; }
 
@@ -98,17 +94,57 @@ void writeSony(uint8_t strong, uint8_t weak) {
     CloseHandle(o.hEvent);
 }
 
-void motors(uint8_t strong, uint8_t weak) {
-    if (!g_xbox) { writeSony(strong, weak); return; }
-    XINPUT_VIBRATION v{static_cast<WORD>(strong * 257), static_cast<WORD>(weak * 257)};
+void motors(bool xbox, Level level) {
+    if (!xbox) { writeSony(level.left, level.right); return; }
+    XINPUT_VIBRATION v{static_cast<WORD>(level.left * 257), static_cast<WORD>(level.right * 257)};
     for (DWORD i = 0; i < 4; i++) XInputSetState(i, &v);   // an empty slot just says no
 }
 
-void stop() {
-    if (!g_steps) return;
-    g_steps = nullptr;
-    motors(0, 0);
-    closeSony();   // opened again for the next pulse, so a pad that was unplugged is not held on to
+int elapsed() {
+    LARGE_INTEGER now, rate;
+    QueryPerformanceCounter(&now);
+    QueryPerformanceFrequency(&rate);
+    return static_cast<int>((now.QuadPart - g_start.QuadPart) * 1000 / rate.QuadPart);
+}
+
+// Reads the effect as time goes and tells the pad when the strength changes. It has a thread of its own because the mod's loop is too
+// coarse for a gradient, and because writing to a pad can take a while.
+DWORD WINAPI drive(LPVOID) {
+    HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    if (!timer) timer = CreateWaitableTimerW(nullptr, FALSE, nullptr);   // an older Windows: coarser steps
+    Level now;
+    bool onXbox = false;   // the pad `now` was told to
+    for (;;) {
+        AcquireSRWLockExclusive(&g_lock);
+        bool xbox = g_xbox;
+        Level next;
+        if (g_playing) {
+            int t = elapsed();
+            if (t >= length(g_effect)) g_playing = false;
+            else next = calibrate(sample(g_effect, t), g_calibration[xbox ? 1 : 0]);
+        }
+        bool playing = g_playing;
+        ReleaseSRWLockExclusive(&g_lock);
+
+        if (xbox != onXbox && (now.left || now.right)) { motors(onXbox, {}); now = {}; }   // the player took up another pad
+        if (next.left != now.left || next.right != now.right) motors(xbox, next);
+        now = next;
+        onXbox = xbox;
+
+        if (playing) {
+            LARGE_INTEGER due;
+            due.QuadPart = -kSampleTicks;
+            SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE);
+            HANDLE either[2] = {g_wake, timer};
+            WaitForMultipleObjects(2, either, FALSE, 50);
+        } else {
+            closeSony();   // opened again for the next effect, so a pad that was unplugged is not held on to
+            AcquireSRWLockExclusive(&g_lock);
+            if (!g_playing) SetEvent(g_rest);
+            ReleaseSRWLockExclusive(&g_lock);
+            WaitForSingleObject(g_wake, INFINITE);
+        }
+    }
 }
 
 uint32_t crc32(const uint8_t* data, size_t size, uint32_t crc) {
@@ -152,38 +188,52 @@ std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong
     return r;
 }
 
-void play(Pulse p) {
+const Effect& effect(Pulse p) {
+    // In the order of Pulse. Kept soft, and all 35 ms: they answer a press, they are not the game's rumble.
+    static const Effect effects[] = {
+        Effect().ms(35).right(9),                                                            // Move
+        Effect().ms(35).sides(6, 18),                                                        // Confirm
+        Effect().ms(35).right(14),                                                           // Back
+        Effect().ms(35).sides(8, 18).repeat(2, 90).urgent(),                                 // Notice
+        Effect().ms(35).right(14).then(Effect().after(70).ms(35).sides(14, 24)).urgent(),    // Done
+        Effect().ms(35).sides(27, 16).urgent(),                                              // Failed
+        Effect().ms(35).left(16),                                                            // Left: the heavy motor takes a little more
+        Effect().ms(35).right(14),                                                           // Right
+    };
+    return effects[static_cast<int>(p)];
+}
+
+void play(Pulse p) { play(effect(p)); }
+
+void play(const Effect& e) {
     devices::Kind pad = devices::last();
     if (pad == devices::Kind::None) pad = devices::plugged();
     if (pad != devices::Kind::Xbox && pad != devices::Kind::PlayStation) return;
-    if (g_steps && g_xbox != (pad == devices::Kind::Xbox)) stop();
-    g_xbox = pad == devices::Kind::Xbox;
-    switch (p) {
-    case Pulse::Move: g_steps = kMove; g_count = 1; break;
-    case Pulse::Confirm: g_steps = kConfirm; g_count = 1; break;
-    case Pulse::Back: g_steps = kBack; g_count = 1; break;
-    case Pulse::Notice: g_steps = kNotice; g_count = 3; break;
-    case Pulse::Done: g_steps = kDone; g_count = 3; break;
-    case Pulse::Failed: g_steps = kFailed; g_count = 1; break;
-    case Pulse::Left: g_steps = kLeft; g_count = 1; break;
-    case Pulse::Right: g_steps = kRight; g_count = 1; break;
+    if (!g_wake) {
+        g_wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        g_rest = CreateEventW(nullptr, TRUE, TRUE, nullptr);
+        CloseHandle(CreateThread(nullptr, 0, drive, nullptr, 0, nullptr));
     }
-    g_at = 0;
-    g_until = GetTickCount64() + g_steps[0].ms;
-    motors(g_steps[0].strong, g_steps[0].weak);
-}
-
-void tick(ULONGLONG now) {
-    if (!g_steps || now < g_until) return;
-    if (++g_at >= g_count) { stop(); return; }
-    g_until = now + g_steps[g_at].ms;
-    motors(g_steps[g_at].strong, g_steps[g_at].weak);
+    AcquireSRWLockExclusive(&g_lock);
+    if (!g_playing || e.priority >= g_effect.priority) {
+        g_effect = e;
+        g_xbox = pad == devices::Kind::Xbox;
+        g_playing = true;
+        QueryPerformanceCounter(&g_start);
+        ResetEvent(g_rest);
+        SetEvent(g_wake);
+    }
+    ReleaseSRWLockExclusive(&g_lock);
 }
 
 void finish() {
-    while (g_steps) {
-        Sleep(5);
-        tick(GetTickCount64());
-    }
+    if (!g_rest || WaitForSingleObject(g_rest, 500) == WAIT_OBJECT_0) return;
+    AcquireSRWLockExclusive(&g_lock);   // a long one is cut short
+    g_playing = false;
+    SetEvent(g_wake);
+    ReleaseSRWLockExclusive(&g_lock);
+    WaitForSingleObject(g_rest, 500);
 }
+
+Calibration& calibration(bool xbox) { return g_calibration[xbox ? 1 : 0]; }
 }  // namespace vp::rumble

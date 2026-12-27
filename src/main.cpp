@@ -12,7 +12,6 @@
 #include "shared/gamestart.h"
 #include "shared/inputblock.h"
 #include "shared/log.h"
-#include "shared/rumble.h"
 #include "shared/window.h"
 
 namespace {
@@ -69,7 +68,6 @@ DWORD WINAPI run(LPVOID) {
 
         ULONGLONG now = GetTickCount64();
         vp::inputblock::heartbeat();   // if this loop stalls, what is hidden from the game is given back
-        vp::rumble::tick(now);
         if (vp::closeDue(now)) {
             vp::log("close: the game did not end by itself, ending the process");
             ExitProcess(0);
