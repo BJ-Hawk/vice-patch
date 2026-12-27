@@ -16,5 +16,6 @@ Calibration& calibration(bool xbox);   // Xbox pads, or Sony's
 
 // The output report a Sony pad takes to run its motors (0..255), by product id and link. Empty for a product it does not know.
 // `newVibration`: the second vibration mode of a DualSense, which its firmware has from 2.21 on. A DualShock 4 has only one.
-std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence, bool newVibration = false);
+// `release`: gives the motors of a DualSense back. While a report holds them, the haptics the game plays as sound stay off.
+std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence, bool newVibration = false, bool release = false);
 }

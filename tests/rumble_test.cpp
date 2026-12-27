@@ -76,6 +76,8 @@ static void reports() {
     CHECK(r.size() == 48 && r[1] == 0x02 && r[39] == 0x04 && r[3] == 20 && r[4] == 200);
     r = sonyReport(0x0CE6, true, 200, 20, 5, true);
     CHECK(r.size() == 78 && r[3] == 0x02 && r[41] == 0x04 && r[5] == 20 && r[6] == 200);
+    r = sonyReport(0x0CE6, false, 0, 0, 0, true, true);   // letting go: no flag of either mode
+    CHECK(r.size() == 48 && r[0] == 0x02 && !r[1] && !r[39]);
     for (uint16_t product : {0x05C4, 0x09CC, 0x0BA0}) {
         r = sonyReport(product, false, 200, 20, 0);
         CHECK(r.size() == 32 && r[0] == 0x05 && r[1] == 0x01 && r[4] == 20 && r[5] == 200);
@@ -157,9 +159,31 @@ static void pads() {
     CHECK(GetTickCount64() - began < 2000 && !told.empty() && !told.back().left);
 }
 
+// The last thing a DualSense is told after an effect: with the motors still held, the game's own haptics would stay off.
+static void letGo() {
+    wchar_t path[MAX_PATH + 8];
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    wcscat(path, L".pad");   // a file stands in for the pad: it keeps what was written last
+    HANDLE pad = CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_FLAG_OVERLAPPED, nullptr);
+    CHECK(pad != INVALID_HANDLE_VALUE);
+    if (pad == INVALID_HANDLE_VALUE) return;   // with no stand-in, the effect would reach a real pad
+    g_sony = {pad, 0x0CE6, false, 48, true};
+    g_last = Kind::PlayStation;
+    play(Effect().ms(35).both(50));
+    finish();
+    uint8_t told[48] = {};
+    DWORD got = 0;
+    HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    ReadFile(file, told, sizeof told, &got, nullptr);
+    CloseHandle(file);
+    DeleteFileW(path);
+    CHECK(got == 48 && told[0] == 0x02 && !told[1] && !told[39]);
+}
+
 int main() {
     effects();
     reports();
     pads();
+    letGo();
     return report("rumble_test");
 }
