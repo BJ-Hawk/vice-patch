@@ -354,8 +354,10 @@ void renderPage(Bitmap& bmp, int w, int h, double s, const vp::mods_menu::page::
         case Kind::Radio: radio(g, s, y, kRowH, it.value, on, it.enabled); act = (LONG)(g_c.left * s); break;
         default: break;
         }
-        if (it.enabled) {
-            g_rows.push_back({(LONG)(g_c.left * s), (LONG)(y * s), (LONG)((g_c.left + g_c.listW) * s), (LONG)((y + kRowH) * s)});
+        // What is scrolled out of the list is not drawn, so it takes no click either: the row is cut to the band.
+        const RECT hit = {(LONG)(g_c.left * s), (LONG)(max(y, kClipTop) * s), (LONG)((g_c.left + g_c.listW) * s), (LONG)(min(y + kRowH, kListBottom) * s)};
+        if (it.enabled && hit.bottom > hit.top) {
+            g_rows.push_back(hit);
             g_tracks.push_back(track); g_prevs.push_back(prev); g_nexts.push_back(next);
             g_rowIndex.push_back((int)i); g_acts.push_back(act);
         }
