@@ -2,7 +2,7 @@
 
 A window with the mod's vibration code and sliders, to shape effects with the pad in hand. The game is not needed.
 
-Run `lab.bat` in the repository root. It builds `build\lab\VibrationLab.exe` and opens it.
+Run `tools\vibration-lab\build.bat`. It builds `build\vibration-lab\VibrationLab.exe` and opens it; with `no-run` it only builds. It needs the same compiler as the mod.
 
 - Pick one of the mod's effects, or change it into a new one.
 - Space, or Cross / A on the pad, plays it.

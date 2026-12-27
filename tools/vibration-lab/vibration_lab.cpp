@@ -1,5 +1,5 @@
 // The vibration lab: shapes an effect by hand and plays it on the pad, without the game. It runs the mod's own effect and player code
-// (src/shared/effect.cpp and rumble.cpp) and shows the line that builds what was made. Build and open it with lab.bat.
+// (src/shared/effect.cpp and rumble.cpp) and shows the line that builds what was made. Build and open it with build.bat, next to this file.
 #include <windows.h>
 #include <commctrl.h>
 #include <xinput.h>

@@ -44,6 +44,7 @@ src
     └── update
 tests                 the checks run by test.bat
 scripts               sign-update.ps1, which signs a release
+tools                 programs for working on the mod, none of them in the DLL (tools/README.md)
 ```
 
 `main.cpp` starts a thread that calls every feature's `init` once and then its `tick` in a loop. A `Feature` is a name, an `init`, a `tick` and, optionally, a `start`, a `busy` and a `first` flag (see `src/shared/feature.h`). The game's startup has two blocks: the features marked `first` begin when the game has started (`gamestart.cpp`) and the rest only when none of them is `busy` any more. Today the first block is the updater and the pad cursor (the pointer has to stay hidden over the updater's page). The game's input is found and hidden from the game as soon as the game has started, so the first block's pages can keep the game from reacting to them.

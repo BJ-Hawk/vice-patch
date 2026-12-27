@@ -22,4 +22,4 @@ jobs:
         run: call build.bat
       - name: Build the vibration lab
         shell: cmd
-        run: call lab.bat build
+        run: call tools\vibration-lab\build.bat no-run

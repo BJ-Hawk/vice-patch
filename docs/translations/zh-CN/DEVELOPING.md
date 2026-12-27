@@ -44,6 +44,7 @@ src
     └── update
 tests                 由 test.bat 运行的检查
 scripts               sign-update.ps1，用于签名发行版
+tools                 开发模组用的程序，均不包含在 DLL 中
 ```
 
 `main.cpp` 启动一个线程，对每个功能调用一次 `init`，然后循环调用其 `tick`。一个 `Feature` 由名称、`init`、`tick` 组成，并可选带 `start`、`busy` 和 `first` 标志（见 `src/shared/feature.h`）。游戏启动分为两个阶段：标记为 `first` 的功能在游戏启动后开始（`gamestart.cpp`），其余功能要等它们都不再 `busy` 时才开始。目前第一阶段是更新器和 pad cursor（指针在更新页面上必须保持隐藏）。游戏一启动就会找到它的输入并对游戏隐藏，使第一阶段的页面能阻止游戏对输入作出反应。

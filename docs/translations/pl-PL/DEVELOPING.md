@@ -44,6 +44,7 @@ src
     └── update
 tests                 testy uruchamiane przez test.bat
 scripts               sign-update.ps1, który podpisuje wydanie
+tools                 programy do pracy nad modem, żaden nie trafia do DLL
 ```
 
 `main.cpp` uruchamia wątek, który raz wywołuje `init` każdej funkcji, a potem w pętli jej `tick`. `Feature` to nazwa, `init`, `tick` i opcjonalnie `start`, `busy` oraz znacznik `first` (zobacz `src/shared/feature.h`). Start gry ma dwa bloki: funkcje oznaczone `first` zaczynają się, gdy gra wystartowała (`gamestart.cpp`), a pozostałe dopiero, gdy żadna z nich nie jest już `busy`. Dziś pierwszy blok to aktualizator i pad cursor (wskaźnik musi pozostać ukryty nad stroną aktualizatora). Wejście gry jest znajdowane i ukrywane przed nią, gdy tylko wystartuje, aby strony z pierwszego bloku mogły nie dopuścić do reakcji gry.
