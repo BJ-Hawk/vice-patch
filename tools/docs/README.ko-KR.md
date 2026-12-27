@@ -6,4 +6,4 @@ Vice Patch 작업용 프로그램입니다. 어느 것도 DLL에 들어가지 �
 
 | 폴더 | 하는 일 | 필요한 것 | 실행 |
 |---|---|---|---|
-| [vibration-lab](../vibration-lab/docs/README.ko-KR.md) | 패드를 손에 들고 모드의 진동 효과를 재생하고 다듬습니다 | 모드를 빌드하는 C++ 컴파일러 | `tools\vibration-lab\build.bat` |
+| [Voltz](../voltz/docs/README.ko-KR.md) | 패드를 손에 들고 모드의 진동 효과를 재생하고 다듬습니다 | 모드를 빌드하는 C++ 컴파일러 | `tools\voltz\build.bat` |

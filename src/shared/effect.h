@@ -1,6 +1,6 @@
 // What a vibration is, apart from any pad: stretches of strength over time, written as one line, such as
 //   Effect().ms(150).both(60).fadeOut()
-// rumble.cpp plays them, and the vibration lab (tools/vibration-lab/) shapes them by hand.
+// rumble.cpp plays them, and Voltz (tools/voltz/) shapes them by hand.
 #pragma once
 #include <cstdint>
 #include <string>

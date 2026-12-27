@@ -20,6 +20,9 @@ jobs:
       - name: Build the DLL
         shell: cmd
         run: call build.bat
-      - name: Build the vibration lab
+      - name: Build Voltz
         shell: cmd
-        run: call tools\vibration-lab\build.bat no-run
+        run: call tools\voltz\build.bat no-run
+      - name: Check Voltz
+        shell: cmd
+        run: call tools\voltz\test.bat

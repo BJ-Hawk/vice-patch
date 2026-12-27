@@ -75,7 +75,7 @@ tools                 开发模组用的程序，均不包含在 DLL 中 (tools/
 | `ui.cpp` | 游戏的标题字体、底栏的提示以及响应它们的按键和按钮 |
 | `question.cpp` | 游戏风格的提问面板及其答案，由退出游戏和更新器使用 |
 | `effect.cpp` | 与具体手柄无关的振动描述：每个马达随时间变化的强度，用一行写成，例如 `Effect().ms(35).right(9)` |
-| `rumble.cpp` | 在当前使用的手柄上播放这些振动，使用独立线程（Xbox 用 XInput，索尼手柄用 HID 输出报告），并保存模组的效果表，界面按名称调用，如 `rumble::play(rumble::Pulse::Move)`；[振动实验室](../../../tools/vibration-lab/docs/README.zh-CN.md)可以不开游戏测试它们 |
+| `rumble.cpp` | 在当前使用的手柄上播放这些振动，使用独立线程（Xbox 用 XInput，索尼手柄用 HID 输出报告），并保存模组的效果表，界面按名称调用，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-CN.md)可以不开游戏测试它们 |
 | `layered.h` | 在游戏的 1080p 布局上放置透明窗口并在其中绘制 |
 | `palms.cpp`, `palms_data.cpp` | 全屏页面的棕榈树剪影，来自两个蒙版 |
 | `update/` | 查找更新的发行版、验证和替换文件，以及同一进程中的模组如何共享检查（见 [UPDATING.md](UPDATING.md)） |

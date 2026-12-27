@@ -75,7 +75,7 @@ Para añadir una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `ui.cpp` | la fuente de títulos del juego, las indicaciones de la barra inferior y las teclas y botones que las responden |
 | `question.cpp` | el panel de pregunta al estilo del juego, con sus respuestas, que usan Salir del juego y el actualizador |
 | `effect.cpp` | qué es una vibración, sin depender de ningún mando: la fuerza de cada motor a lo largo del tiempo, escrita en una línea, como `Effect().ms(35).right(9)` |
-| `rumble.cpp` | reproduce esas vibraciones en el mando en uso, desde un hilo propio (XInput para Xbox, informes HID de salida para los mandos de Sony), y guarda la tabla de efectos del mod, que una pantalla pide por su nombre, como en `rumble::play(rumble::Pulse::Move)`; el [laboratorio de vibración](../../../tools/vibration-lab/docs/README.es-ES.md) los prueba sin el juego |
+| `rumble.cpp` | reproduce esas vibraciones en el mando en uso, desde un hilo propio (XInput para Xbox, informes HID de salida para los mandos de Sony), y guarda la tabla de efectos del mod, que una pantalla pide por su nombre, como en `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.es-ES.md) los prueba sin el juego |
 | `layered.h` | colocar una ventana transparente sobre la disposición 1080p del juego y dibujar en ella |
 | `palms.cpp`, `palms_data.cpp` | las siluetas de palmeras de las páginas a pantalla completa, a partir de dos máscaras |
 | `update/` | encontrar una versión más nueva, verificar y sustituir archivos, y cómo los mods de un mismo proceso comparten la comprobación (ver [UPDATING.md](UPDATING.md)) |

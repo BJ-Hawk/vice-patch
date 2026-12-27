@@ -6,4 +6,4 @@ Programmes pour travailler sur Vice Patch. Aucun n'est inclus dans la DLL. Chacu
 
 | Dossier | Ce qu'il fait | Il faut | Lancement |
 |---|---|---|---|
-| [vibration-lab](../vibration-lab/docs/README.fr-FR.md) | joue et façonne les effets de vibration du mod, manette en main | le compilateur C++ qui sert à compiler le mod | `tools\vibration-lab\build.bat` |
+| [Voltz](../voltz/docs/README.fr-FR.md) | joue et façonne les effets de vibration du mod, manette en main | le compilateur C++ qui sert à compiler le mod | `tools\voltz\build.bat` |

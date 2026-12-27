@@ -6,4 +6,4 @@
 
 | 文件夹 | 用途 | 依赖 | 运行方式 |
 |---|---|---|---|
-| [vibration-lab](../vibration-lab/docs/README.zh-CN.md) | 手持手柄播放并调整模组的振动效果 | 编译模组所用的 C++ 编译器 | `tools\vibration-lab\build.bat` |
+| [Voltz](../voltz/docs/README.zh-CN.md) | 手持手柄播放并调整模组的振动效果 | 编译模组所用的 C++ 编译器 | `tools\voltz\build.bat` |

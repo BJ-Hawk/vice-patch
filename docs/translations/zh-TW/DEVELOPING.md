@@ -75,7 +75,7 @@ tools                 開發模組用的程式，均不包含在 DLL 中 (tools/
 | `ui.cpp` | 遊戲的標題字型、底列的提示以及回應它們的按鍵與按鈕 |
 | `question.cpp` | 遊戲風格的提問面板及其答案，由離開遊戲與更新器使用 |
 | `effect.cpp` | 與特定手把無關的震動描述：每個馬達隨時間變化的強度，用一行寫成，例如 `Effect().ms(35).right(9)` |
-| `rumble.cpp` | 在目前使用的手把上播放這些震動，使用獨立執行緒（Xbox 用 XInput，Sony 手把用 HID 輸出報告），並保存模組的效果表，畫面以名稱呼叫，如 `rumble::play(rumble::Pulse::Move)`；[震動實驗室](../../../tools/vibration-lab/docs/README.zh-TW.md)可以不開遊戲測試它們 |
+| `rumble.cpp` | 在目前使用的手把上播放這些震動，使用獨立執行緒（Xbox 用 XInput，Sony 手把用 HID 輸出報告），並保存模組的效果表，畫面以名稱呼叫，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-TW.md)可以不開遊戲測試它們 |
 | `layered.h` | 在遊戲的 1080p 版面上放置透明視窗並在其中繪製 |
 | `palms.cpp`, `palms_data.cpp` | 全螢幕頁面的棕櫚樹剪影，來自兩個遮罩 |
 | `update/` | 尋找較新的發行版本、驗證與取代檔案，以及同一處理程序中的模組如何共用檢查（見 [UPDATING.md](UPDATING.md)） |

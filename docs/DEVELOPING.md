@@ -75,7 +75,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `ui.cpp` | the game's heading font, the bottom bar's prompts and the keys and buttons that answer them |
 | `question.cpp` | the question panel in the game's style, with its answers, used by Exit game and the updater |
 | `effect.cpp` | what a vibration is, apart from any pad: the strength of each motor over time, written in one line such as `Effect().ms(35).right(9)` |
-| `rumble.cpp` | playing those on the pad in use, from a thread of its own (XInput for Xbox, HID output reports for Sony's pads), and the table of the mod's effects, which a screen asks for by name, as in `rumble::play(rumble::Pulse::Move)`; [the vibration lab](../tools/vibration-lab/README.md) tries them without the game |
+| `rumble.cpp` | playing those on the pad in use, from a thread of its own (XInput for Xbox, HID output reports for Sony's pads), and the table of the mod's effects, which a screen asks for by name, as in `rumble::play(rumble::Pulse::Move)`; [Voltz](../tools/voltz/README.md) tries them without the game |
 | `layered.h` | placing a transparent window over the game's 1080p layout, and drawing into it |
 | `palms.cpp`, `palms_data.cpp` | the palm silhouettes of the full-screen pages, from two masks |
 | `update/` | finding a newer release, verifying and replacing files, and how mods in one process share the check (see [UPDATING.md](UPDATING.md)) |
