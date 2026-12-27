@@ -11,6 +11,7 @@ Tudo o que o Vice Patch faz, uma secção por funcionalidade. Cada uma tem tamb�
 | [Filtros de ecrã](#filtros-de-ecrã) | retira a vinheta, o tom de cor, o grão, os efeitos de lente e a miragem de calor do jogo |
 | [Saltar a abertura](#saltar-a-abertura) | passa sozinho o ecrã de título escuro |
 | [Cursor com comando](#cursor-com-comando) | esconde o ponteiro do rato enquanto um comando está em uso |
+| [Vibração](#vibração) | o comando responde ao que faz nos ecrãs do Vice Patch |
 
 O idioma do jogo é lido do texto do seu próprio menu de pausa, por isso a linha Sair do jogo e a respetiva pergunta seguem o idioma definido no jogo.
 
@@ -54,3 +55,15 @@ Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/doc
 O jogo coloca uma vinheta escura nas margens e no topo do ecrã, um tom quente amarelo-esverdeado sobre a imagem e, em alguns efeitos, grão, franjas e distorção de lente e miragem de calor sobre o chão quente. Cada um tem um controlo deslizante no separador do Vice Patch na página Mods: 0 retira-o, 10 mantém o do jogo (a predefinição). A escolha é memorizada.
 
 Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/README.pt-PT.md).
+
+## Vibração
+
+Quando joga com um comando, os ecrãs do próprio Vice Patch respondem com um impulso curto dos motores.
+
+- Página Mods: um impulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) sente-se no lado esquerdo do comando e R1 (RB) no direito.
+- Sair do jogo: um impulso quando a pergunta abre, e no Sim ou no Não.
+- Página de atualização: um impulso duplo quando aparece, um impulso a cada escolha, e um no fim que diz se a atualização correu bem.
+- O teclado e o rato nunca fazem o comando vibrar, e não há opção para desligar a vibração.
+- Feito para comandos Xbox, DualSense, DualSense Edge e DualShock 4, por USB ou Bluetooth. Até agora foi experimentado num DualSense por USB.
+
+Detalhes: [DEVELOPING.md](DEVELOPING.md).

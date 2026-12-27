@@ -23,6 +23,7 @@ Later versions can update themselves: the DLL checks for a new release when the 
 - **Screen filters:** the dark vignette, the yellow-green tint, film grain, lens effects and heat haze, each turned down or off from the Mods page.
 - **Skip start:** passes the dark title screen by itself.
 - **Pad cursor:** when you play with a controller (a pad), the mouse pointer no longer shows up in the game. It comes back at the first keyboard or mouse input.
+- **Vibration:** with a controller, the mod's own screens answer each move and choice with a short pulse.
 - **Updates:** a full-screen page tells you in the game when a new version is out and installs it if you say yes. It has its own language switch.
 
 [docs/FEATURES.md](docs/FEATURES.md) describes each one.

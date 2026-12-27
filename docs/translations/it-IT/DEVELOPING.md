@@ -12,6 +12,7 @@ src
 ├── shared            codice usato da più di una funzione
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -72,6 +74,8 @@ Per aggiungere una correzione, crea `src/features/<name>/`, scrivi una `Feature`
 | `inifile.cpp` | impagina una sezione di quel file con un titolo e una descrizione sopra ogni gruppo di impostazioni e una spiegazione dopo ogni valore, così si può modificare a mano (`setValue` conserva la spiegazione quando un valore cambia); `src/settings_layout.cpp` elenca i gruppi della sezione Vice Patch (una funzione che vi salva una nuova impostazione aggiunge il suo gruppo) e `main.cpp` lo esegue una volta all'inizio |
 | `ui.cpp` | il font dei titoli del gioco, i comandi della barra in basso e i tasti e pulsanti che rispondono |
 | `question.cpp` | il pannello di domanda nello stile del gioco, con le risposte, usato da Esci dal gioco e dall'aggiornamento |
+| `effect.cpp` | che cos'è una vibrazione, a prescindere dal controller: la forza di ogni motore nel tempo, scritta in una riga, come `Effect().ms(35).right(9)` |
+| `rumble.cpp` | riproduce le vibrazioni sul controller in uso, da un thread proprio (XInput per Xbox, report HID di output per i controller Sony), e contiene la tabella degli effetti della mod, che una schermata chiede per nome, come in `rumble::play(rumble::Pulse::Move)`; il [laboratorio di vibrazione](../../../tools/vibration-lab/docs/README.it-IT.md) li prova senza il gioco |
 | `layered.h` | posizionare una finestra trasparente sul layout 1080p del gioco e disegnarci dentro |
 | `palms.cpp`, `palms_data.cpp` | le sagome di palme delle pagine a schermo intero, da due maschere |
 | `update/` | trovare una release più recente, verificare e sostituire i file, e come i mod di uno stesso processo condividono il controllo (vedi [UPDATING.md](UPDATING.md)) |

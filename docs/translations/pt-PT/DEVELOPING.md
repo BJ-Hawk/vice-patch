@@ -12,6 +12,7 @@ src
 ├── shared            código usado por mais do que uma feature
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -72,6 +74,8 @@ Para acrescentar uma correção, crie `src/features/<name>/`, escreva uma `Featu
 | `inifile.cpp` | dispõe uma secção desse ficheiro com um título e uma descrição acima de cada grupo de definições e uma explicação a seguir a cada valor, para que possa ser editado à mão (`setValue` mantém essa explicação quando um valor muda); `src/settings_layout.cpp` lista os grupos da secção do Vice Patch (uma feature que guarde aí uma definição nova acrescenta o seu grupo) e `main.cpp` executa-o uma vez no início |
 | `ui.cpp` | o tipo de letra dos títulos do jogo, os comandos da barra inferior e as teclas e botões que lhes respondem |
 | `question.cpp` | o painel de pergunta ao estilo do jogo, com as respostas, usado por Sair do jogo e pelo atualizador |
+| `effect.cpp` | o que é uma vibração, sem depender de um comando: a força de cada motor ao longo do tempo, escrita numa linha, como `Effect().ms(35).right(9)` |
+| `rumble.cpp` | reproduz essas vibrações no comando em uso, numa thread própria (XInput para Xbox, relatórios HID de saída para os comandos da Sony), e guarda a tabela dos efeitos do mod, que um ecrã pede pelo nome, como em `rumble::play(rumble::Pulse::Move)`; o [laboratório de vibração](../../../tools/vibration-lab/docs/README.pt-PT.md) experimenta-os sem o jogo |
 | `layered.h` | colocar uma janela transparente sobre a disposição 1080p do jogo e desenhar nela |
 | `palms.cpp`, `palms_data.cpp` | as silhuetas de palmeiras das páginas em ecrã inteiro, a partir de duas máscaras |
 | `update/` | encontrar uma versão mais recente, verificar e substituir ficheiros, e como os mods de um mesmo processo partilham a verificação (ver [UPDATING.md](UPDATING.md)) |

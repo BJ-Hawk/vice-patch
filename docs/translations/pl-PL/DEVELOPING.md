@@ -12,6 +12,7 @@ src
 ├── shared            kod używany przez więcej niż jedną funkcję
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
 │   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
@@ -30,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -72,6 +74,8 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `inifile.cpp` | układa sekcję tego pliku z tytułem i opisem nad każdą grupą ustawień oraz objaśnieniem po każdej wartości, aby można ją było edytować ręcznie (`setValue` zachowuje to objaśnienie przy zmianie wartości); `src/settings_layout.cpp` wymienia grupy sekcji Vice Patch (funkcja, która trzyma tam nowe ustawienie, dodaje swoją grupę), a `main.cpp` uruchamia to raz na starcie |
 | `ui.cpp` | czcionka nagłówków gry, podpowiedzi dolnego paska oraz klawisze i przyciski, które na nie odpowiadają |
 | `question.cpp` | panel pytania w stylu gry z odpowiedziami, używany przez Wyjdź z gry i aktualizator |
+| `effect.cpp` | czym jest wibracja, niezależnie od pada: siła każdego silnika w czasie, zapisana w jednej linii, np. `Effect().ms(35).right(9)` |
+| `rumble.cpp` | odtwarza te wibracje na używanym padzie, we własnym wątku (XInput dla Xboksa, wyjściowe raporty HID dla padów Sony), i zawiera tabelę efektów moda, o które ekran prosi po nazwie, jak w `rumble::play(rumble::Pulse::Move)`; [laboratorium wibracji](../../../tools/vibration-lab/docs/README.pl-PL.md) pozwala je sprawdzić bez gry |
 | `layered.h` | umieszczanie przezroczystego okna nad układem 1080p gry i rysowanie w nim |
 | `palms.cpp`, `palms_data.cpp` | sylwetki palm na stronach pełnoekranowych, z dwóch masek |
 | `update/` | znajdowanie nowszego wydania, weryfikacja i podmiana plików oraz sposób, w jaki mody w jednym procesie dzielą sprawdzanie (zobacz [UPDATING.md](UPDATING.md)) |

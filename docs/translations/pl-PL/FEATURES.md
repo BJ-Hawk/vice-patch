@@ -11,6 +11,7 @@ Wszystko, co robi Vice Patch, po jednej sekcji na funkcję. Każda funkcja ma te
 | [Filtry ekranu](#filtry-ekranu) | usuwa winietę, odcień, ziarno, efekty obiektywu i mgiełkę upału z gry |
 | [Pominięcie startu](#pominięcie-startu) | sam przechodzi ciemny ekran tytułowy |
 | [Wskaźnik przy padzie](#wskaźnik-przy-padzie) | ukrywa wskaźnik myszy, gdy używany jest pad |
+| [Wibracje](#wibracje) | pad odpowiada na to, co robisz na ekranach Vice Patch |
 
 Język gry jest czytany z tekstu jej menu pauzy, więc wiersz Wyjdź z gry i jego pytanie podążają za językiem ustawionym w grze.
 
@@ -54,3 +55,15 @@ Szczegóły: [src/features/mods-menu/README.md](../../../src/features/mods-menu/
 Gra nakłada ciemną winietę na brzegi i górę ekranu, ciepły żółtozielony odcień na obraz, a w niektórych efektach ziarno, kolorowe obwódki i zniekształcenie obiektywu oraz mgiełkę upału nad gorącym podłożem. Każdy ma suwak na karcie Vice Patch na stronie Mods: 0 go usuwa, 10 zostawia filtr gry (domyślnie). Wybór jest zapamiętywany.
 
 Szczegóły: [src/features/filters/README.md](../../../src/features/filters/docs/README.pl-PL.md).
+
+## Wibracje
+
+Gdy grasz na padzie, własne ekrany Vice Patch odpowiadają krótkim impulsem silników.
+
+- Strona Mods: impuls przy otwarciu, przy każdym przejściu między wierszami, przy każdej zmianie wartości i przy cofaniu. L1 (LB) czuć po lewej stronie pada, R1 (RB) po prawej.
+- Wyjdź z gry: impuls, gdy pojawia się pytanie, oraz przy Tak lub Nie.
+- Strona aktualizacji: podwójny impuls, gdy się pojawia, impuls przy każdym wyborze i jeden na końcu, który mówi, czy aktualizacja się udała.
+- Klawiatura i mysz nigdy nie wprawiają pada w wibracje i nie ma ustawienia, które by je wyłączało.
+- Przewidziane dla padów Xbox, DualSense, DualSense Edge i DualShock 4, przez USB lub Bluetooth. Na razie sprawdzone na DualSense przez USB.
+
+Szczegóły: [DEVELOPING.md](DEVELOPING.md).

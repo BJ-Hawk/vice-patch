@@ -23,6 +23,7 @@ As próximas versões podem se atualizar sozinhas: a DLL procura uma versão nov
 - **Filtros de tela:** a vinheta escura, o tom amarelo-esverdeado, a granulação, os efeitos de lente e a miragem de calor, cada um reduzido ou desligado na página Mods.
 - **Pular a tela inicial:** passa sozinho pela tela de título escura.
 - **Cursor com controle:** quando você joga com um controle, o ponteiro do mouse não aparece mais no jogo. Ele volta no primeiro toque no teclado ou no mouse.
+- **Vibração:** com um controle, as telas do próprio mod respondem a cada movimento e escolha com um pulso curto.
 - **Atualizações:** uma página em tela cheia avisa dentro do jogo quando sai uma versão nova e a instala se você aceitar. Ela tem o próprio seletor de idioma.
 
 [docs/FEATURES.md](FEATURES.md) descreve cada um.
