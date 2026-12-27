@@ -44,7 +44,7 @@ src
     └── update
 tests                 as verificações executadas pelo test.bat
 scripts               sign-update.ps1, que assina um release
-tools                 programas para trabalhar no mod, nenhum vai na DLL
+tools                 programas para trabalhar no mod, nenhum vai na DLL (tools/docs/README.pt-BR.md)
 ```
 
 `main.cpp` inicia uma thread que chama o `init` de cada feature uma vez e depois o `tick` em um loop. Uma `Feature` é um nome, um `init`, um `tick` e, opcionalmente, um `start`, um `busy` e uma marca `first` (veja `src/shared/feature.h`). A inicialização do jogo tem dois blocos: as features marcadas com `first` começam quando o jogo iniciou (`gamestart.cpp`) e as demais só quando nenhuma delas está mais `busy`. Hoje o primeiro bloco é o atualizador e o pad cursor (o ponteiro precisa ficar escondido sobre a página do atualizador). A entrada do jogo é encontrada e escondida dele assim que o jogo inicia, para que as páginas do primeiro bloco possam impedir que o jogo reaja a elas.

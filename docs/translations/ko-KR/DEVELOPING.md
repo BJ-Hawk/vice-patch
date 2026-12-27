@@ -44,7 +44,7 @@ src
     └── update
 tests                 test.bat이 실행하는 검사
 scripts               릴리스에 서명하는 sign-update.ps1
-tools                 모드 작업용 프로그램, DLL에는 들어가지 않음
+tools                 모드 작업용 프로그램, DLL에는 들어가지 않음 (tools/docs/README.ko-KR.md)
 ```
 
 `main.cpp`는 스레드를 시작해 모든 기능의 `init`을 한 번 호출한 뒤 루프에서 `tick`을 호출합니다. `Feature`는 이름, `init`, `tick`, 그리고 선택적으로 `start`, `busy`, `first` 플래그로 이루어집니다(`src/shared/feature.h` 참고). 게임 시작에는 두 단계가 있습니다. `first`로 표시한 기능은 게임이 시작되면(`gamestart.cpp`) 시작하고, 나머지는 그중 어느 것도 `busy`가 아니게 된 뒤에 시작합니다. 지금 첫 단계는 업데이터와 pad cursor입니다(업데이터 페이지 위에서는 포인터가 계속 숨어 있어야 합니다). 게임이 시작되자마자 입력을 찾아 게임에서 가리므로, 첫 단계의 페이지는 게임이 반응하지 않게 막을 수 있습니다.
