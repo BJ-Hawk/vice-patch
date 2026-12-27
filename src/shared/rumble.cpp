@@ -100,9 +100,9 @@ void note(DWORD error) {
     else log("rumble: Sony pad %04x over %s%s", g_sony.product, g_sony.bluetooth ? "Bluetooth" : "USB", g_sony.newVibration ? ", new vibration" : "");
 }
 
-void writeSony(uint8_t strong, uint8_t weak) {
+void writeSony(uint8_t strong, uint8_t weak, bool release = false) {
     if (g_sony.handle == INVALID_HANDLE_VALUE && !openSony()) return;
-    std::vector<uint8_t> report = sonyReport(g_sony.product, g_sony.bluetooth, strong, weak, g_sequence++, g_sony.newVibration);
+    std::vector<uint8_t> report = sonyReport(g_sony.product, g_sony.bluetooth, strong, weak, g_sequence++, g_sony.newVibration, release);
     if (report.size() < g_sony.length) report.resize(g_sony.length);   // Windows wants the length of the pad's longest report
     OVERLAPPED o{};
     o.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
@@ -160,6 +160,7 @@ DWORD WINAPI drive(LPVOID) {
             HANDLE either[2] = {g_wake, timer};
             WaitForMultipleObjects(2, either, FALSE, 50);
         } else {
+            if (g_sony.handle != INVALID_HANDLE_VALUE) writeSony(0, 0, true);   // or the game's own haptics stay off (the pause menu's)
             closeSony();   // opened again for the next effect, so a pad that was unplugged is not held on to
             AcquireSRWLockExclusive(&g_lock);
             if (!g_playing) SetEvent(g_rest);
@@ -185,17 +186,19 @@ void seal(std::vector<uint8_t>& r) {
 }
 }  // namespace
 
-std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence, bool newVibration) {
+std::vector<uint8_t> sonyReport(uint16_t product, bool bluetooth, uint8_t strong, uint8_t weak, uint8_t sequence, bool newVibration, bool release) {
     std::vector<uint8_t> r;
     if (product == 0x0CE6 || product == 0x0DF2) {   // DualSense and DualSense Edge
         r.assign(bluetooth ? 78 : 48, 0);
         size_t at = 1;
         r[0] = 0x02;
         if (bluetooth) { r[0] = 0x31; r[1] = static_cast<uint8_t>(sequence << 4); r[2] = 0x10; at = 3; }
-        r[at] = newVibration ? 0x02 : 0x03;   // the two motors are what is written, as plain vibration
-        if (newVibration) r[at + 38] = 0x04;   // in the mode that follows low strengths better
-        r[at + 2] = weak;
-        r[at + 3] = strong;
+        if (!release) {   // with neither flag set, the report changes nothing and the motors are let go
+            r[at] = newVibration ? 0x02 : 0x03;   // the two motors are what is written, as plain vibration
+            if (newVibration) r[at + 38] = 0x04;   // in the mode that follows low strengths better
+            r[at + 2] = weak;
+            r[at + 3] = strong;
+        }
     } else if (product == 0x05C4 || product == 0x09CC || product == 0x0BA0) {   // DualShock 4, and its wireless adaptor
         r.assign(bluetooth ? 78 : 32, 0);
         size_t at = 1;
