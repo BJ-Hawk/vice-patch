@@ -2,6 +2,15 @@
 //
 // The addresses and bytes below are written out on purpose instead of taken from the sources: they are what releases have accepted, and
 // a change there that stops accepting one of them has to fail here. Change them only together with the supported build.
+#include <windows.h>
+// One allocation the search is told was loaded as a program, as the running game is: the test cannot load one of that size.
+static void* g_asImage;
+static SIZE_T fakeQuery(const void* p, MEMORY_BASIC_INFORMATION* mbi, SIZE_T size) {
+    SIZE_T n = VirtualQuery(p, mbi, size);
+    if (n && g_asImage && mbi->AllocationBase == g_asImage) mbi->Type = MEM_IMAGE;
+    return n;
+}
+#define VirtualQuery fakeQuery
 #include "../src/shared/game.cpp"
 #include "check.h"
 
@@ -30,6 +39,9 @@ LONG WINAPI countFaults(EXCEPTION_POINTERS* e) {
     if (e->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) g_faults++;
     return EXCEPTION_CONTINUE_SEARCH;
 }
+
+constexpr size_t kRoom = 0x6000000;   // past the furthest function
+uint8_t* room() { return static_cast<uint8_t*>(VirtualAlloc(nullptr, kRoom, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE)); }
 
 uint8_t* g_image;
 uintptr_t at() { return reinterpret_cast<uintptr_t>(g_image); }
@@ -103,15 +115,74 @@ void lookingNeverFaults() {
     CHECK(g_faults == 0);
     VirtualFree(page, 0, MEM_RELEASE);
 }
+
+// A launcher may keep a second copy of the game, byte for byte, below the one that runs (issue 81).
+void theRunningOneIsFound() {
+    header(0, 0); prologue(nullptr); functions(0, false);   // the image of the checks above is out of the way
+    uint8_t* kept = g_image;
+    uint8_t *low = room(), *high = room();
+    if (low > high) std::swap(low, high);
+    for (uint8_t* each : {low, high}) {
+        g_image = each;
+        header(kReleaseStamp, kReleaseSize); prologue(kReleasePrologue); functions(kAll, false);
+    }
+    DWORD was;
+    VirtualProtect(low, kRoom, PAGE_READWRITE, &was);   // the copy is only read
+    CHECK(!isGame(reinterpret_cast<uintptr_t>(low)));
+    g_base = 0;
+    CHECK(game::attach() && game::base() == reinterpret_cast<uintptr_t>(high));
+    VirtualProtect(low, kRoom, PAGE_EXECUTE_READWRITE, &was);   // were both able to run, the one loaded as a program is it
+    g_asImage = high;
+    g_base = 0;
+    CHECK(game::attach() && game::base() == reinterpret_cast<uintptr_t>(high));
+    g_asImage = nullptr;   // and with none loaded so, the first still counts: a launcher may load the game by hand
+    g_base = 0;
+    CHECK(game::attach() && game::base() == reinterpret_cast<uintptr_t>(low));
+    VirtualFree(low, 0, MEM_RELEASE);
+    VirtualFree(high, 0, MEM_RELEASE);
+    g_image = kept;
+}
+
+// Issue 76, as that report's log has it: the running game, loaded as a program, has a header that is not the build's and a jump
+// over the start of the function the earlier releases checked, so nothing was found and no feature ran. It has to be found by the
+// whole search, however its code is protected, with its other functions hooked too, and with a copy of the game below it.
+void issue76StaysFixed() {
+    header(0, 0); prologue(nullptr); functions(0, false);
+    uint8_t* kept = g_image;
+    uint8_t *low = room(), *high = room();
+    if (low > high) std::swap(low, high);
+    g_asImage = high;
+    DWORD was;
+    for (DWORD protection : {PAGE_EXECUTE_READ, PAGE_EXECUTE_READWRITE})
+        for (bool hookedAll : {false, true})
+            for (bool copy : {false, true}) {
+                VirtualProtect(low, kRoom, PAGE_READWRITE, &was);
+                VirtualProtect(high, kRoom, PAGE_READWRITE, &was);
+                g_image = low;
+                header(0, 0); prologue(copy ? kReleasePrologue : nullptr); functions(copy ? kAll : 0, false);
+                g_image = high;
+                header(0, 0); prologue(kHookedPrologue); functions(kAll, hookedAll);
+                VirtualProtect(low, kRoom, PAGE_READONLY, &was);
+                VirtualProtect(high, kRoom, protection, &was);
+                g_base = 0;
+                CHECK(game::attach() && game::base() == reinterpret_cast<uintptr_t>(high));
+            }
+    g_asImage = nullptr;
+    VirtualFree(low, 0, MEM_RELEASE);
+    VirtualFree(high, 0, MEM_RELEASE);
+    g_image = kept;
+}
 }  // namespace
 
 int main() {
-    g_image = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x6000000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));   // past the furthest function
+    g_image = room();
     AddVectoredExceptionHandler(1, countFaults);
     everyWayAlone();
     whatIsNotTheGame();
     lookingNeverFaults();
     header(0, 0); prologue(kHookedPrologue); functions(kAll, false);
     CHECK(game::attach() && game::base() == at());   // the scan finds it too, not only the check
+    theRunningOneIsFound();
+    issue76StaysFixed();
     return report("image_test");
 }

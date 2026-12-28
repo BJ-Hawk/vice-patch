@@ -110,14 +110,32 @@ bool prologueMatches(uintptr_t base) {
     return game::copy(found, base + kLookPull, sizeof found) && !memcmp(found, kPrologue, sizeof found);
 }
 
-// Any of the three is enough. The functions count for a launcher that runs its own copy of the game, with another header. `matches`,
-// when given, gets how many of them are there.
+// Whether the code there can be run. A launcher may keep a second copy of the game, byte for byte, that it only reads: that is
+// not the game being played, and its state says nothing.
+bool runs(uintptr_t addr) {
+    MEMORY_BASIC_INFORMATION mbi;
+    return VirtualQuery(reinterpret_cast<void*>(addr), &mbi, sizeof mbi) && mbi.State == MEM_COMMIT &&
+           (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY));
+}
+
+// Any of the three is enough, in code that can be run. The functions count for a launcher that runs its own copy of the game,
+// with another header. `matches`, when given, gets how many of them are there.
 bool isGame(uintptr_t base, int* matches = nullptr) {
     uint16_t mz;
     if (!readable(base, 2) || !peek(base, mz) || mz != 0x5A4D) return false;
     int n = codeMatches(base);
     if (matches) *matches = n;
-    return n >= kEnough || headerMatches(base) || prologueMatches(base);
+    return (n >= kEnough || headerMatches(base) || prologueMatches(base)) && runs(base + kLookPull);
+}
+
+bool take(uintptr_t base) {
+    MEMORY_BASIC_INFORMATION mbi{};
+    VirtualQuery(reinterpret_cast<void*>(base), &mbi, sizeof mbi);
+    g_base = base;
+    vp::log("game image at %p (header %s, %d of %d functions, %s memory)", reinterpret_cast<void*>(base),
+            headerMatches(base) ? "matches" : "differs", codeMatches(base), static_cast<int>(ARRAYSIZE(kCode)),
+            mbi.Type == MEM_IMAGE ? "image" : mbi.Type == MEM_MAPPED ? "mapped" : "private");
+    return true;
 }
 }  // namespace
 
@@ -148,7 +166,8 @@ bool copy(void* dst, uintptr_t src, size_t n) {
 }
 uintptr_t hudComponent(uint32_t hash) { return g_base ? findComponent(hash) : 0; }
 // Finds the title's image. It is mapped by the launcher's own loader, so it is not in the module list: look at the start of
-// every allocation for a PE header with the game's code inside.
+// every allocation for a PE header with the game's code inside. Of several, the one loaded as a program wins over a mapped or
+// private one, wherever each is.
 bool attach() {
     if (g_base) return true;
     static int closest = -1;   // the most functions an image has had, as last logged: what a report of "not found" is read by
@@ -156,21 +175,23 @@ bool attach() {
     MEMORY_BASIC_INFORMATION mbi;
     int best = -1;
     void* bestAt = nullptr;
+    uintptr_t other = 0;   // the game, but not loaded as a program: taken when none is
     for (uintptr_t p = 0x10000; p < 0x7FFFFFFE0000ull && VirtualQuery(reinterpret_cast<void*>(p), &mbi, sizeof mbi); p += mbi.RegionSize) {
         uintptr_t at = reinterpret_cast<uintptr_t>(mbi.BaseAddress);
         uint16_t mz;
         if (mbi.State != MEM_COMMIT || mbi.AllocationBase != mbi.BaseAddress || !peek(at, mz) || mz != 0x5A4D) continue;
         int n = 0;
-        if (isGame(at, &n))
-            return g_base = at,
-                   vp::log("game image at %p (header %s, %d of %d functions)", mbi.BaseAddress, headerMatches(at) ? "matches" : "differs", n,
-                           static_cast<int>(ARRAYSIZE(kCode))),
-                   true;
+        if (isGame(at, &n)) {
+            if (mbi.Type == MEM_IMAGE) return take(at);
+            if (!other) other = at;
+        }
         if (n > best) best = n, bestAt = mbi.BaseAddress;
     }
+    if (other) return take(other);
     if (best > closest) {
         closest = best;
-        vp::log("no game image found yet: the closest, at %p, has %d of %d functions", bestAt, best, static_cast<int>(ARRAYSIZE(kCode)));
+        vp::log("no game image found yet: the closest, at %p, has %d of %d functions%s", bestAt, best, static_cast<int>(ARRAYSIZE(kCode)),
+                best >= kEnough && !runs(reinterpret_cast<uintptr_t>(bestAt) + kLookPull) ? ", in memory that does not run" : "");
     }
     return false;
 }
