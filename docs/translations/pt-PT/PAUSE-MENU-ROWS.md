@@ -21,7 +21,7 @@ Uma linha é acrescentada copiando a descrição da linha das Configurações co
 3. Dê à linha um rótulo próprio. O rótulo é um hash que o jogo procura nas tabelas de texto. Escolha um hash fora das do jogo e responda-lhe no hook de procura de texto (o Vice Patch usa `0x56504D00` mais um número de posição). Esse rótulo é também a identidade da linha: a partir daí, a linha é a que o mostra.
 4. Encontre a sua linha pelo que ela é, não por onde está. A lista nem sempre é a descrição linha por linha, porque outros mods podem acrescentar widgets diretamente à lista depois de ela ser anexada. Uma cópia acabada de anexar ainda mostra o rótulo das Configurações, e a linha das Configurações do próprio jogo vem antes dela. Por isso as linhas acrescentadas são as últimas que ainda mostram o rótulo das Configurações. Depois de rotulada, reconheça a linha pelo seu rótulo.
 5. Defina o rótulo e o ícone depois de a função original de anexação regressar. Os hooks instalados antes do seu já terão feito o trabalho deles, e o que puserem na sua linha não fica.
-6. Capture o Aceitar apenas na sua linha. No hook de comandos, confirme pelo rótulo que a linha selecionada é a sua e passe todos os outros comandos sem lhes mexer. Leia a linha selecionada da memória do jogo (ver `pausemenu::selectedRow()`), não de onde está o ponteiro.
+6. Capture o Aceitar apenas na sua linha. No hook de comandos, confirme pelo rótulo que a linha selecionada é a sua e passe todos os outros comandos sem lhes mexer. Leia a linha selecionada da memória do jogo (ver `pausemenu::selectedRow()`), não de onde está o ponteiro. Não conte que só uma linha tenha um aspeto diferente: uma linha que o jogo deixa a cinzento (o Mapa, por exemplo, quando não pode ser aberto) também tem um aspeto próprio. O jogo avisa os widgets quando o foco chega e sai, e isso resolve a dúvida (ver `pausehook::focusedRow()`).
 7. Não mexa nas linhas que não acrescentou. Nenhum rótulo, ícone, nome ou ação numa linha que não é sua.
 8. Faça o hook a pensar nos outros mods. Os mods arrancam juntos e intercetam as mesmas funções. Quando a função já começa com um salto, encadeie-se nele: o seu hook chama como original o destino desse salto. Leia os primeiros 8 bytes uma vez, construa o trampolim a partir dessa cópia e escreva o salto apenas se os bytes continuarem iguais (um compare-and-swap); se não, recomece a partir do que lá estiver. `hook::installOrChain` faz isto.
 9. Se uma verificação falhar, não altere nada. Quando os bytes não são os esperados, ou a lista ou as linhas não são encontradas, o menu de pausa fica como o jogo o faz.
@@ -36,5 +36,5 @@ Inicie o jogo com o seu mod e um ou mais mods que acrescentem linhas. A ordem em
 
 - cada linha mostra o seu texto e ícone;
 - só uma barra de realce acende de cada vez, e as setas passam por todas as linhas;
-- cada linha abre o seu ecrã, e a linha das Configurações abre as Configurações;
+- cada linha abre o seu ecrã, e a linha das Configurações abre as Configurações, também enquanto o jogo deixa algumas a cinzento (o Mapa fica assim enquanto a polícia persegue o jogador);
 - o registo do seu mod mostra os hooks instalados e nenhuma falha.

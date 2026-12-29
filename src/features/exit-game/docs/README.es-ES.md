@@ -13,7 +13,7 @@ Añade dos filas al menú de pausa, "Mods" y "Salir del juego" (en ese orden), y
 - No: círculo en el mando / B de Xbox, Esc o Retroceso, o un clic en la indicación.
 - Las indicaciones muestran las teclas, los símbolos de PlayStation o las letras de Xbox, según el último dispositivo usado (`shared/devices.cpp`). Con un mando en uso, el puntero no se muestra sobre la pregunta.
 - El idioma viene de `shared/gamelang.cpp`, que lee el texto del menú de pausa del juego una vez por cada apertura del menú. Si no encuentra nada, usa el idioma del sistema.
-- La fila seleccionada se lee de la memoria del juego (`pausemenu::selectedRow()`), así que es correcta sea lo que sea lo que haya movido la selección, y la etiqueta de la fila dice si es una de estas dos.
+- La fila seleccionada se lee de la memoria del juego (`pausemenu::selectedRow()`), así que es correcta sea lo que sea lo que haya movido la selección, y la etiqueta de la fila dice si es una de estas dos. La fila seleccionada es la que se ve distinta de las demás, y eso no dice nada mientras el juego pone en gris filas suyas (Mapa y Estudio de fotos, por ejemplo, mientras la policía persigue al jugador). Entonces cuenta la fila que tiene el foco del juego (`pausehook::focusedRow()`).
 - Los hooks se encadenan con los que otros mods ya hayan puesto en las mismas funciones y no se rompen cuando varios mods instalan los suyos en el mismo instante (`shared/hook.cpp`).
 
 Mientras la pregunta está en pantalla, el juego no recibe entrada de mando ni de teclado (`shared/inputblock.cpp`), así que responderla no pulsa también atrás o confirmar en el menú de pausa. Un botón mantenido durante la respuesta sigue oculto hasta que se suelta.

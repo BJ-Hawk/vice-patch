@@ -63,7 +63,7 @@ Pour ajouter un correctif, créez `src/features/<name>/`, écrivez une `Feature`
 | `input.cpp` | le dernier périphérique d'entrée (clavier ou souris contre manette, et quelle manette) pour les invites et le pointeur, à partir de `devices.cpp` |
 | `pad.cpp` | les boutons de la manette par SDL3 et XInput, pour les touches auxquelles répondent nos écrans |
 | `inputblock.cpp` | masquer les commandes au jeu sur tous les chemins (la table du launcher, les fonctions de manette et de clavier du jeu, SDL, XInput, messages et interrogation du clavier) et ajouter des boutons de manette à ce qu'il lit |
-| `pausehook.cpp` | ajouter des lignes à la liste de pause du jeu pendant qu'il la construit, les distinguer de celles d'autres mods et repérer la validation dessus (la méthode est dans [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `pausehook.cpp` | ajouter des lignes à la liste de pause du jeu pendant qu'il la construit, les distinguer de celles d'autres mods , suivre le focus du jeu et repérer la validation dessus (la méthode est dans [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | demander les deux lignes de pause à un extenseur de scripts quand un extenseur avec ses propres lignes est chargé |
 | `texthook.cpp` | nos propres textes pour les libellés du jeu |
 | `pausemenu.cpp` | quelle ligne de pause est sélectionnée et (pour la solution de repli) dessiner une ligne comme non sélectionnée avec le code du jeu |

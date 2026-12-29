@@ -13,7 +13,7 @@ Fügt dem Pausenmenü zwei Zeilen hinzu, „Mods“ und „Spiel beenden“ (in 
 - Nein: Kreis am Controller / Xbox B, Esc oder Rücktaste oder ein Klick auf die Aufforderung.
 - Die Aufforderungen zeigen die Tasten, die PlayStation-Symbole oder die Xbox-Buchstaben, je nachdem, welches Gerät zuletzt benutzt wurde (`shared/devices.cpp`). Ist ein Controller in Gebrauch, wird der Mauszeiger über der Frage nicht angezeigt.
 - Die Sprache kommt aus `shared/gamelang.cpp`, das den Text des Pausenmenüs einmal pro Öffnen des Menüs liest. Findet es nichts, nimmt es die Systemsprache.
-- Welche Zeile ausgewählt ist, wird aus dem Speicher des Spiels gelesen (`pausemenu::selectedRow()`), es stimmt also, egal was die Auswahl bewegt hat, und die Beschriftung der Zeile sagt, ob es eine dieser beiden ist.
+- Welche Zeile ausgewählt ist, wird aus dem Speicher des Spiels gelesen (`pausemenu::selectedRow()`), es stimmt also, egal was die Auswahl bewegt hat, und die Beschriftung der Zeile sagt, ob es eine dieser beiden ist. Die ausgewählte Zeile ist die, die anders aussieht als die anderen, und das sagt nichts, solange das Spiel eigene Zeilen ausgraut (zum Beispiel Karte und Fotostudio, während die Polizei hinter dem Spieler her ist). Dann zählt die Zeile, die den Fokus des Spiels hat (`pausehook::focusedRow()`).
 - Die Hooks hängen sich hinter die, die andere Mods bereits auf dieselben Funktionen gesetzt haben, und brechen nicht, wenn mehrere Mods ihre im selben Moment installieren (`shared/hook.cpp`).
 
 Solange die Frage offen ist, bekommt das Spiel weder Controller- noch Tastatureingaben (`shared/inputblock.cpp`), die Antwort drückt also nicht zugleich Zurück oder Bestätigen im Pausenmenü. Eine während der Antwort gehaltene Taste bleibt verborgen, bis sie losgelassen wird.

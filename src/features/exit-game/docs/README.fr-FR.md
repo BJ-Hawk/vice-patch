@@ -13,7 +13,7 @@ Ajoute deux lignes au menu pause, « Mods » et « Quitter le jeu » (dans cet o
 - Non : rond à la manette / B sur Xbox, Échap ou Retour arrière, ou un clic sur l'invite.
 - Les invites montrent les touches, les symboles PlayStation ou les lettres Xbox, selon le dernier périphérique utilisé (`shared/devices.cpp`). Quand une manette est utilisée, le pointeur n'est pas affiché sur la question.
 - La langue vient de `shared/gamelang.cpp`, qui lit le texte du menu pause du jeu une fois à chaque ouverture du menu. S'il ne trouve rien, il prend la langue du système.
-- La ligne sélectionnée est lue dans la mémoire du jeu (`pausemenu::selectedRow()`), elle est donc juste quoi qui ait déplacé la sélection, et le libellé de la ligne dit s'il s'agit de l'une de ces deux-là.
+- La ligne sélectionnée est lue dans la mémoire du jeu (`pausemenu::selectedRow()`), elle est donc juste quoi qui ait déplacé la sélection, et le libellé de la ligne dit s'il s'agit de l'une de ces deux-là. La ligne sélectionnée est celle qui a un aspect différent des autres, et cela n'indique rien tant que le jeu grise des lignes à lui (Carte et Studio photo, par exemple, pendant que la police poursuit le joueur). C'est alors la ligne qui a le focus du jeu qui compte (`pausehook::focusedRow()`).
 - Les hooks s'enchaînent avec ceux que d'autres mods ont déjà posés sur les mêmes fonctions et ne cassent pas quand plusieurs mods installent les leurs au même instant (`shared/hook.cpp`).
 
 Tant que la question est affichée, le jeu ne reçoit ni manette ni clavier (`shared/inputblock.cpp`), y répondre n'actionne donc pas aussi retour ou valider dans le menu pause. Un bouton maintenu pendant la réponse reste masqué jusqu'à ce qu'il soit relâché.

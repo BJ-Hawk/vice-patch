@@ -63,7 +63,7 @@ Para adicionar uma correção, crie `src/features/<name>/`, escreva uma `Feature
 | `input.cpp` | o último dispositivo de entrada (teclado ou mouse contra controle, e qual controle) para os comandos na tela e o ponteiro, a partir de `devices.cpp` |
 | `pad.cpp` | botões do controle por SDL3 e XInput, para as teclas a que nossas telas respondem |
 | `inputblock.cpp` | esconder a entrada do jogo em todos os caminhos (a tabela do launcher, as funções de controle e teclado do próprio jogo, SDL, XInput, mensagens e consulta de teclado) e somar botões de controle ao que ele lê |
-| `pausehook.cpp` | adicionar linhas à lista de pausa do jogo enquanto ele a monta, distingui-las das linhas de outros mods e perceber o Aceitar nelas (o método está em [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `pausehook.cpp` | adicionar linhas à lista de pausa do jogo enquanto ele a monta, distingui-las das linhas de outros mods , acompanhar o foco do jogo e perceber o Aceitar nelas (o método está em [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | pedir as duas linhas de pausa a um extensor de scripts quando há um carregado com linhas próprias |
 | `texthook.cpp` | textos nossos para os rótulos do jogo |
 | `pausemenu.cpp` | qual linha de pausa está selecionada e (no caminho alternativo) desenhar uma linha como não selecionada com o código do próprio jogo |

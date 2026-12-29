@@ -13,7 +13,7 @@ Dodaje do menu pauzy dwa wiersze, „Mods” i „Wyjdź z gry” (w tej kolejno
 - Nie: kółko na padzie / B na Xboksie, Esc lub Backspace albo kliknięcie podpowiedzi.
 - Podpowiedzi pokazują klawisze, symbole PlayStation albo litery Xbox, zależnie od ostatnio użytego urządzenia (`shared/devices.cpp`). Gdy używany jest pad, wskaźnik nie jest pokazywany nad pytaniem.
 - Język pochodzi z `shared/gamelang.cpp`, który czyta tekst menu pauzy gry raz przy każdym otwarciu menu. Jeśli nic nie znajdzie, używa języka systemu.
-- To, który wiersz jest zaznaczony, jest czytane z pamięci gry (`pausemenu::selectedRow()`), więc jest poprawne niezależnie od tego, co przesunęło zaznaczenie, a etykieta wiersza mówi, czy to jeden z tych dwóch.
+- To, który wiersz jest zaznaczony, jest czytane z pamięci gry (`pausemenu::selectedRow()`), więc jest poprawne niezależnie od tego, co przesunęło zaznaczenie, a etykieta wiersza mówi, czy to jeden z tych dwóch. Zaznaczony wiersz to ten, który wygląda inaczej niż pozostałe, a to nic nie mówi, gdy gra wyszarza własne wiersze (na przykład Mapę i Studio fotograficzne, gdy policja ściga gracza). Wtedy liczy się wiersz, który ma fokus gry (`pausehook::focusedRow()`).
 - Hooki dołączają się za tymi, które inne mody już założyły na te same funkcje, i nie psują się, gdy kilka modów zakłada swoje w tej samej chwili (`shared/hook.cpp`).
 
 Dopóki pytanie jest na ekranie, gra nie dostaje sygnałów z pada ani klawiatury (`shared/inputblock.cpp`), więc odpowiedź nie wciska jednocześnie wstecz ani zatwierdź w menu pauzy. Przycisk trzymany podczas odpowiedzi pozostaje ukryty, dopóki nie zostanie puszczony.
