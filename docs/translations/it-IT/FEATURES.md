@@ -13,7 +13,7 @@ Tutto quello che fa Vice Patch, una sezione per funzione. Ogni funzione ha anche
 | [Puntatore col controller](#puntatore-col-controller) | nasconde il puntatore del mouse mentre si usa un controller |
 | [Vibrazione](#vibrazione) | il controller risponde a ciò che fai nelle schermate di Vice Patch |
 
-La lingua del gioco viene letta dal testo del suo menu di pausa, quindi la riga Esci dal gioco e la sua domanda seguono la lingua impostata nel gioco.
+La lingua del gioco viene letta dal testo del suo menu di pausa, quindi la riga Esci dal gioco e la sua schermata di uscita seguono la lingua impostata nel gioco.
 
 ## Esci dal gioco
 
@@ -21,9 +21,9 @@ Il menu di pausa non offre modo di uscire dal gioco. Questa funzione aggiunge un
 
 - Selezionala scendendo da Mods o salendo da Mappa, con la croce direzionale, la levetta o le frecce. Va bene anche un clic.
 - L'evidenziazione del gioco lascia la riga su cui era, quindi solo una riga appare selezionata.
-- Confermando si apre una domanda nello stile di quelle di salvataggio e caricamento del gioco. Sì chiude la finestra del gioco come il suo pulsante di chiusura; No torna al menu.
-- I comandi mostrano lettere Xbox, simboli PlayStation o tasti, secondo cosa hai usato per ultimo.
-- Finché la domanda è aperta il gioco non riceve input, quindi rispondere non preme anche un pulsante nel menu.
+- Confermando si apre l'avviso a tutto schermo del gioco, con "Salva ed esci", "Annulla" ed "Esci senza salvare". L'ultima va tenuta premuta, quindi un tocco non fa nulla. Annulla torna al menu di pausa, e uscire chiude la finestra del gioco come il suo pulsante di chiusura.
+- "Salva ed esci" chiude il gioco solo dopo che il nuovo salvataggio è stato verificato su disco; dove non si trova nessuna cartella dei salvataggi, quando il gioco ha finito di salvare. Se il salvataggio non è confermato, il gioco resta aperto e la schermata propone di riprovare, annullare o uscire senza salvare.
+- Quando la schermata del gioco non si può usare, Vice Patch disegna la propria domanda con sì e no. I suoi comandi mostrano lettere Xbox, simboli PlayStation o tasti, secondo cosa hai usato per ultimo, e finché è aperta il gioco non riceve input.
 
 Dettagli: [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.it-IT.md).
 
@@ -61,7 +61,7 @@ Dettagli: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 Quando giochi con un controller, le schermate di Vice Patch rispondono con un breve impulso dei motori.
 
 - Pagina Mods: un impulso all'apertura, a ogni spostamento tra le righe, a ogni cambio di valore e quando torni indietro. L1 (LB) si sente sul lato sinistro del controller, R1 (RB) su quello destro.
-- Esci dal gioco: un impulso quando si apre la domanda, e su Sì o No.
+- Esci dal gioco: un impulso quando si apre la schermata di uscita e a ogni scelta, e un altro se il salvataggio non è confermato.
 - Pagina di aggiornamento: un doppio impulso quando compare, un impulso a ogni scelta e uno alla fine che dice se l'aggiornamento è riuscito.
 - Tastiera e mouse non fanno mai vibrare il controller, e non c'è un'impostazione per disattivare la vibrazione.
 - È pensata per controller Xbox, DualSense, DualSense Edge e DualShock 4, via USB o Bluetooth. Finora è stata provata su un DualSense via USB.

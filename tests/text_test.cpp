@@ -33,6 +33,7 @@ static void everyLanguageHasEveryText() {
         CHECK(filled(code) && filled(up::lang(i).name));
         CHECK(up::indexOf(code) == i);   // each language finds itself
         const ex::Text& e = ex::get(code);
+        for (const wchar_t* s : {e.save, e.cancel, e.quit, e.askBody, e.savingTitle, e.savingBody, e.failedTitle, e.failedBody}) CHECK(filled(s));
         CHECK(filled(e.row) && filled(e.title) && filled(e.body) && filled(e.yes) && filled(e.no));
         for (const wchar_t* item : e.items) CHECK(filled(item));
         const mm::Text& m = mm::get(code);

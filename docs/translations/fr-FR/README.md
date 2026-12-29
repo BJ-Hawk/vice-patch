@@ -18,7 +18,7 @@ Les versions suivantes peuvent se mettre à jour toutes seules : la DLL cherche 
 
 ## Ce qu'il fait
 
-- **Quitter le jeu :** une ligne « Quitter le jeu » à la fin du menu pause, dans la langue du jeu, avec une demande de confirmation.
+- **Quitter le jeu :** une ligne « Quitter le jeu » à la fin du menu pause, dans la langue du jeu, qui ouvre l'écran du jeu pour sauvegarder et quitter, annuler ou quitter sans sauvegarder (appui maintenu).
 - **Page Mods :** une ligne « Mods » au-dessus de « Quitter le jeu » ouvre une page semblable à celle des Paramètres du jeu, avec un onglet par mod. L'onglet de Vice Patch retire les filtres d'écran du jeu et contient l'interrupteur de la vérification des mises à jour.
 - **Filtres d'écran :** le vignettage sombre, la teinte jaune-vert, le grain de film, les effets d'objectif et le mirage de chaleur, chacun atténué ou désactivé depuis la page Mods.
 - **Passer l'écran d'accueil :** franchit tout seul l'écran titre sombre.

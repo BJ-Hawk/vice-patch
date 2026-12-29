@@ -13,7 +13,7 @@ Alles, was Vice Patch macht, ein Abschnitt je Funktion. Jede Funktion hat außer
 | [Zeiger mit Controller](#zeiger-mit-controller) | blendet den Mauszeiger aus, während ein Controller benutzt wird |
 | [Vibration](#vibration) | der Controller antwortet auf das, was du in den Bildschirmen von Vice Patch tust |
 
-Die Sprache des Spiels wird aus dem Text seines Pausenmenüs gelesen, die Zeile Spiel beenden und ihre Frage folgen also der im Spiel eingestellten Sprache.
+Die Sprache des Spiels wird aus dem Text seines Pausenmenüs gelesen, die Zeile Spiel beenden und ihr Beenden-Bildschirm folgen also der im Spiel eingestellten Sprache.
 
 ## Spiel beenden
 
@@ -21,9 +21,9 @@ Das Pausenmenü bietet keine Möglichkeit, das Spiel zu verlassen. Diese Funktio
 
 - Wähle sie, indem du von Mods nach unten oder von Karte nach oben gehst, mit Steuerkreuz, Stick oder Pfeiltasten. Ein Klick geht auch.
 - Die Hervorhebung des Spiels verlässt die Zeile, auf der sie war, nur eine Zeile wirkt also ausgewählt.
-- Bestätigen öffnet eine Frage im Stil der Speicher- und Ladefragen des Spiels. Ja schließt das Spielfenster wie seine Schließen-Schaltfläche; Nein geht zurück ins Menü.
-- Die Aufforderungen zeigen Xbox-Buchstaben, PlayStation-Symbole oder Tasten, je nachdem, was du zuletzt benutzt hast.
-- Solange die Frage offen ist, bekommt das Spiel keine Eingaben, die Antwort drückt also nicht zugleich eine Taste im Menü.
+- Bestätigen öffnet den bildschirmfüllenden Hinweis des Spiels mit "Speichern und beenden", "Abbrechen" und "Ohne Speichern beenden". Die letzte Option muss gehalten werden, ein kurzer Druck tut also nichts. Abbrechen geht zurück ins Pausenmenü, und Beenden schließt das Spielfenster wie seine Schließen-Schaltfläche.
+- "Speichern und beenden" schließt das Spiel erst, wenn der neue Spielstand auf der Festplatte geprüft ist; wird kein Speicherordner gefunden, sobald das Spiel fertig gespeichert hat. Wird das Speichern nicht bestätigt, bleibt das Spiel geöffnet und der Bildschirm bietet an, es erneut zu versuchen, abzubrechen oder ohne Speichern zu beenden.
+- Lässt sich der Bildschirm des Spiels nicht nutzen, zeichnet Vice Patch stattdessen eine eigene Ja-Nein-Frage. Ihre Aufforderungen zeigen Xbox-Buchstaben, PlayStation-Symbole oder Tasten, je nachdem, was du zuletzt benutzt hast, und solange sie offen ist, bekommt das Spiel keine Eingaben.
 
 Einzelheiten: [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.de-DE.md).
 
@@ -61,7 +61,7 @@ Einzelheiten: [src/features/filters/README.md](../../../src/features/filters/doc
 Wenn du mit einem Controller spielst, antworten die eigenen Bildschirme von Vice Patch mit einem kurzen Impuls der Motoren.
 
 - Mods-Seite: ein Impuls beim Öffnen, bei jedem Wechsel der Zeile, bei jeder Änderung eines Werts und beim Zurückgehen. L1 (LB) spürt man links am Controller, R1 (RB) rechts.
-- Spiel beenden: ein Impuls, wenn die Frage erscheint, und bei Ja oder Nein.
+- Spiel beenden: ein Impuls, wenn der Beenden-Bildschirm erscheint und bei jeder Wahl, und ein weiterer, wenn das Speichern nicht bestätigt wird.
 - Update-Seite: ein doppelter Impuls, wenn sie erscheint, ein Impuls bei jeder Auswahl und einer am Ende, der sagt, ob das Update geklappt hat.
 - Tastatur und Maus lassen den Controller nie vibrieren, und es gibt keine Einstellung, um die Vibration abzuschalten.
 - Gedacht ist sie für Xbox-Controller, DualSense, DualSense Edge und DualShock 4, über USB oder Bluetooth. Bisher wurde sie an einem DualSense über USB ausprobiert.

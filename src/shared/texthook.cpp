@@ -150,6 +150,8 @@ void set(int slot, const wchar_t* text) {
     if (size <= 1 || size > (int)kMaxBytes) return;
     char* utf8 = new char[size];
     WideCharToMultiByte(CP_UTF8, 0, text, -1, utf8, size, nullptr, nullptr);
+    const char* now = g_slots[slot].text.load(std::memory_order_acquire);
+    if (now && !strcmp(now, utf8)) { delete[] utf8; return; }   // the screen sets its words each time it opens
     g_slots[slot].text.store(utf8, std::memory_order_release);
 }
 }  // namespace vp::texthook

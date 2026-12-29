@@ -13,7 +13,7 @@ Wszystko, co robi Vice Patch, po jednej sekcji na funkcję. Każda funkcja ma te
 | [Wskaźnik przy padzie](#wskaźnik-przy-padzie) | ukrywa wskaźnik myszy, gdy używany jest pad |
 | [Wibracje](#wibracje) | pad odpowiada na to, co robisz na ekranach Vice Patch |
 
-Język gry jest czytany z tekstu jej menu pauzy, więc wiersz Wyjdź z gry i jego pytanie podążają za językiem ustawionym w grze.
+Język gry jest czytany z tekstu jej menu pauzy, więc wiersz Wyjdź z gry i jego ekran wyjścia podążają za językiem ustawionym w grze.
 
 ## Wyjdź z gry
 
@@ -21,9 +21,9 @@ Menu pauzy nie pozwala wyjść z gry. Ta funkcja dodaje wiersz na końcu listy, 
 
 - Zaznacz go, schodząc z Mods w dół lub z Mapy w górę, krzyżakiem, gałką lub strzałkami. Kliknięcie też działa.
 - Podświetlenie samej gry schodzi z wiersza, na którym było, więc tylko jeden wiersz wygląda na zaznaczony.
-- Zatwierdzenie otwiera pytanie w stylu pytań o zapis i wczytanie z gry. Tak zamyka okno gry tak jak przycisk zamykania; Nie wraca do menu.
-- Podpowiedzi pokazują litery Xbox, symbole PlayStation albo klawisze, zależnie od tego, czego użyłeś ostatnio.
-- Dopóki pytanie jest na ekranie, gra nie dostaje sygnałów, więc odpowiedź nie wciska też przycisku w menu.
+- Zatwierdzenie otwiera pełnoekranowy komunikat samej gry z opcjami "Zapisz i wyjdź", "Anuluj" i "Wyjdź bez zapisywania". Ostatnią trzeba przytrzymać, więc krótkie wciśnięcie nic nie robi. Anuluj wraca do menu pauzy, a wyjście zamyka okno gry tak jak przycisk zamykania.
+- "Zapisz i wyjdź" zamyka grę dopiero po sprawdzeniu nowego zapisu na dysku; gdy nie ma znalezionego folderu zapisów, po zakończeniu zapisywania przez grę. Jeśli zapis nie zostanie potwierdzony, gra pozostaje otwarta, a ekran pozwala spróbować ponownie, anulować albo wyjść bez zapisywania.
+- Gdy ekranu gry nie da się użyć, Vice Patch rysuje własne pytanie z odpowiedziami tak i nie. Jego podpowiedzi pokazują litery Xbox, symbole PlayStation albo klawisze, zależnie od tego, czego użyłeś ostatnio, a dopóki jest na ekranie, gra nie dostaje sygnałów.
 
 Szczegóły: [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.pl-PL.md).
 
@@ -61,7 +61,7 @@ Szczegóły: [src/features/filters/README.md](../../../src/features/filters/docs
 Gdy grasz na padzie, własne ekrany Vice Patch odpowiadają krótkim impulsem silników.
 
 - Strona Mods: impuls przy otwarciu, przy każdym przejściu między wierszami, przy każdej zmianie wartości i przy cofaniu. L1 (LB) czuć po lewej stronie pada, R1 (RB) po prawej.
-- Wyjdź z gry: impuls, gdy pojawia się pytanie, oraz przy Tak lub Nie.
+- Wyjdź z gry: impuls, gdy otwiera się ekran wyjścia i przy każdym wyborze, oraz drugi, jeśli zapis nie zostanie potwierdzony.
 - Strona aktualizacji: podwójny impuls, gdy się pojawia, impuls przy każdym wyborze i jeden na końcu, który mówi, czy aktualizacja się udała.
 - Klawiatura i mysz nigdy nie wprawiają pada w wibracje i nie ma ustawienia, które by je wyłączało.
 - Przewidziane dla padów Xbox, DualSense, DualSense Edge i DualShock 4, przez USB lub Bluetooth. Na razie sprawdzone na DualSense przez USB.
