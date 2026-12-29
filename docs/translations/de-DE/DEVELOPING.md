@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          Einstieg der DLL und die Schleife; kennt keine Funktion
+├── main.cpp          Einstieg der DLL (schaltet das Überspringen des Titels und die Beenden-Zeile des Launchers ab) und die Schleife; kennt keine Funktion
 ├── features.cpp      die Liste der Funktionen, je eine Zeile
 ├── features.h
 ├── shared            Code, den mehr als eine Funktion nutzt
@@ -62,7 +62,7 @@ Um eine Behebung hinzuzufügen, lege `src/features/<name>/` an, schreibe eine `F
 | `devices.cpp` | das Gerät der letzten echten Eingabe, vom Mod selbst ermittelt: Tastatur und Maus über Low-Level-Hooks, Controller über XInput und Windows.Gaming.Input (PlayStation wird am Hersteller von Xbox unterschieden) |
 | `input.cpp` | das letzte Eingabegerät (Tastatur oder Maus gegen Controller, und welcher Controller) für Tastenhinweise und Zeiger, aus `devices.cpp` |
 | `pad.cpp` | Controllertasten aus SDL3 und XInput, für die Tasten, auf die unsere Bildschirme reagieren |
-| `inputblock.cpp` | Eingaben auf jedem Weg vor dem Spiel verbergen (Tabelle des Launchers, SDL, XInput, Tastaturnachrichten und Abfrage) und Controllertasten zu dem hinzufügen, was es liest |
+| `inputblock.cpp` | Eingaben auf jedem Weg vor dem Spiel verbergen (Tabelle des Launchers, Controller- und Tastaturfunktionen des Spiels, SDL, XInput, Tastaturnachrichten und Abfrage) und Controllertasten zu dem hinzufügen, was es liest |
 | `pausehook.cpp` | Zeilen zur Pausenliste des Spiels hinzufügen, während es sie baut, sie von Zeilen anderer Mods unterscheiden und Bestätigen darauf bemerken (die Methode steht in [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | die zwei Pausenzeilen bei einem Script-Extender anfragen, wenn einer mit eigenen Zeilen geladen ist |
 | `texthook.cpp` | eigene Texte für die Beschriftungen des Spiels |

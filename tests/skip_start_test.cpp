@@ -8,12 +8,12 @@ static UINT WINAPI fakeSend(UINT n, INPUT*, int) { g_sent++; return n; }
 #include "check.h"
 #include <vector>
 
-static bool g_up, g_pad, g_hidden;
+static bool g_up, g_pad, g_hidden, g_canPress = true;
 static std::vector<unsigned> g_pressed;
 namespace vp {
 namespace gamestart { bool titleUp() { return g_up; } }
 namespace pad { bool connected() { return g_pad; } }
-namespace inputblock { void install(bool) {} void press(unsigned b) { g_pressed.push_back(b); } }
+namespace inputblock { void install(bool) {} void press(unsigned b) { g_pressed.push_back(b); } bool canPress() { return g_canPress; } }
 namespace lastinput { void watch() {} void note(Kind) {} }
 void hidePointer(bool on) { g_hidden = on; }
 bool lastPadIsPlayStation() { return false; }
@@ -43,7 +43,12 @@ int main() {
     tick(12150);
     CHECK(g_pressed.back() == 0);                       // let go
 
-    for (int i = 1; i <= 300; i++) tick(12150 + i * 500);
+    g_canPress = false;                                 // a pad, but no way to add its A to what the game reads: Shift
+    tick(12650);
+    CHECK(g_sent == 6 && g_pressed.size() == 2);
+    g_canPress = true;
+
+    for (int i = 2; i <= 300; i++) tick(12150 + i * 500);
     size_t presses = 0;
     for (unsigned b : g_pressed) presses += b != 0;
     CHECK(presses + g_sent / 2 == 120);                 // it gives up in the end

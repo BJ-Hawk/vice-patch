@@ -30,7 +30,7 @@ Le versioni successive possono aggiornarsi da sole: la DLL cerca una nuova versi
 
 Vice Patch controlla che la riga Impostazioni del menu di pausa ci sia prima di aggiungere Mods ed Esci dal gioco. Così le descrizioni e i contatori degli articoli nei negozi non compaiono più di una volta quando è Vice Patch ad aggiungere le righe.
 
-Vice Patch funziona con i controller Xbox e PlayStation (DualSense), oltre che con tastiera e mouse. Un controller PlayStation non ha bisogno di Steam per scorrere le righe Mods ed Esci dal gioco: Vice Patch lo legge da ciò che legge il gioco stesso. Lo stesso vale per un launcher che ricava dal gioco un proprio programma Windows.
+Vice Patch funziona con i controller Xbox e PlayStation (DualSense), oltre che con tastiera e mouse. Un controller PlayStation non ha bisogno di Steam per scorrere le righe Mods ed Esci dal gioco: Vice Patch lo legge da ciò che legge il gioco stesso. Lo stesso vale per un launcher che ricava dal gioco un proprio programma Windows. Quel launcher può anche superare da solo la schermata del titolo o aggiungere una propria riga di uscita. Vice Patch disattiva entrambe quando viene caricato, così ciascuna cosa avviene una volta sola. Con la prima si disattiva anche il primo caricamento più veloce del launcher.
 
 ## Log
 

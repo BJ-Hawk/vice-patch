@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          wejście DLL i pętla; nie zna żadnej funkcji
+├── main.cpp          wejście DLL (wyłącza pomijanie tytułu i pozycję wyjścia samego launchera) i pętla; nie zna żadnej funkcji
 ├── features.cpp      lista funkcji, po jednej linijce
 ├── features.h
 ├── shared            kod używany przez więcej niż jedną funkcję
@@ -62,7 +62,7 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `devices.cpp` | urządzenie ostatniego prawdziwego sygnału, ustalane przez sam mod: klawiatura i mysz przez hooki niskiego poziomu, pady przez XInput i Windows.Gaming.Input (PlayStation odróżniany od Xbox po producencie) |
 | `input.cpp` | ostatnie urządzenie wejściowe (klawiatura lub mysz kontra pad, i który pad) dla podpowiedzi i wskaźnika, na podstawie `devices.cpp` |
 | `pad.cpp` | przyciski pada z SDL3 i XInput, dla klawiszy, na które reagują nasze ekrany |
-| `inputblock.cpp` | ukrywanie wejścia przed grą na każdej drodze (tabela launchera, SDL, XInput, komunikaty i odpytywanie klawiatury) oraz dodawanie przycisków pada do tego, co gra czyta |
+| `inputblock.cpp` | ukrywanie wejścia przed grą na każdej drodze (tabela launchera, funkcje pada i klawiatury samej gry, SDL, XInput, komunikaty i odpytywanie klawiatury) oraz dodawanie przycisków pada do tego, co gra czyta |
 | `pausehook.cpp` | dodawanie wierszy do listy pauzy gry w trakcie jej budowania, odróżnianie ich od wierszy innych modów i wykrywanie zatwierdzenia na nich (metoda jest w [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | prośba o dwa wiersze pauzy do rozszerzacza skryptów, gdy załadowany jest taki z własnymi wierszami |
 | `texthook.cpp` | własne teksty dla etykiet gry |

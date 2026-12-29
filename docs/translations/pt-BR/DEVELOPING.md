@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          a entrada da DLL e o loop; não conhece nenhuma feature
+├── main.cpp          a entrada da DLL (desliga o pulo de título e a linha de saída do próprio launcher) e o loop; não conhece nenhuma feature
 ├── features.cpp      a lista de features, uma linha cada
 ├── features.h
 ├── shared            código usado por mais de uma feature
@@ -62,7 +62,7 @@ Para adicionar uma correção, crie `src/features/<name>/`, escreva uma `Feature
 | `devices.cpp` | o dispositivo da última entrada real, descoberto pelo próprio mod: teclado e mouse por hooks de baixo nível, controles por XInput e Windows.Gaming.Input (PlayStation distinguido de Xbox pelo fabricante) |
 | `input.cpp` | o último dispositivo de entrada (teclado ou mouse contra controle, e qual controle) para os comandos na tela e o ponteiro, a partir de `devices.cpp` |
 | `pad.cpp` | botões do controle por SDL3 e XInput, para as teclas a que nossas telas respondem |
-| `inputblock.cpp` | esconder a entrada do jogo em todos os caminhos (a tabela do launcher, SDL, XInput, mensagens e consulta de teclado) e somar botões de controle ao que ele lê |
+| `inputblock.cpp` | esconder a entrada do jogo em todos os caminhos (a tabela do launcher, as funções de controle e teclado do próprio jogo, SDL, XInput, mensagens e consulta de teclado) e somar botões de controle ao que ele lê |
 | `pausehook.cpp` | adicionar linhas à lista de pausa do jogo enquanto ele a monta, distingui-las das linhas de outros mods e perceber o Aceitar nelas (o método está em [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | pedir as duas linhas de pausa a um extensor de scripts quando há um carregado com linhas próprias |
 | `texthook.cpp` | textos nossos para os rótulos do jogo |

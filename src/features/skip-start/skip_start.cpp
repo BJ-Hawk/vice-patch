@@ -43,11 +43,14 @@ void tick(const Context& c) {
     g_lastTry = c.now;
     g_tries++;
     bool pad = pad::connected();
+    if (pad) {
+        inputblock::install();
+        pad = inputblock::canPress();   // no way to add A to what the game reads: Shift, which every launcher passes on
+    }
     log("skip-start: pressing %s (try %d)", pad ? "A on the pad" : "Shift", g_tries);
     if (pad) {
         // The launcher never sees the A added here, so it would keep the prompts of the title screen: say which pad this is.
         lastinput::note(lastPadIsPlayStation() ? lastinput::PlayStationPad : lastinput::Pad);
-        inputblock::install();
         inputblock::press(kPadA);
         g_padUntil = c.now + kPadHoldMs;
     }

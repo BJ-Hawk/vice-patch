@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          the DLL's entry and the loop; it knows no feature
+├── main.cpp          the DLL's entry (it turns off a launcher's own start screen skip and Exit row) and the loop; it knows no feature
 ├── features.cpp      the list of features, one line each
 ├── features.h
 ├── shared            code that more than one feature uses
@@ -62,7 +62,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `devices.cpp` | the device of the latest real input, found by the mod alone: keyboard and mouse through low-level hooks, pads through XInput and Windows.Gaming.Input (PlayStation told from Xbox by vendor) |
 | `input.cpp` | the last input device (keyboard or mouse against pad, and which pad) for the prompts and the pointer, from `devices.cpp` |
 | `pad.cpp` | pad buttons from SDL3 and XInput, for the keys our own screens answer to |
-| `inputblock.cpp` | hiding input from the game on every path (the launcher's table, SDL, XInput, keyboard messages and polling), and adding pad buttons to what it reads; with a launcher that keeps that table in a DLL of its own, taking `GameInputCreate` while the pad is needed |
+| `inputblock.cpp` | hiding input from the game on every path (the launcher's table, the game's own pad and key functions, SDL, XInput, keyboard messages and polling), and adding pad buttons to what it reads; with a launcher that keeps that table in a DLL of its own, taking `GameInputCreate` while the pad is needed |
 | `pausehook.cpp` | adding rows to the game's own pause list as it builds it, telling them from the rows of other mods, and noticing Accept on them (the method is in [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | asking a script extender for the two pause rows, when one with rows of its own is loaded |
 | `texthook.cpp` | texts of our own for the game's labels |

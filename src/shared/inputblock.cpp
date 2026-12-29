@@ -3,8 +3,12 @@
 #include <xinput.h>
 #include <tlhelp32.h>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <vector>
+#include "shared/game.h"
+#include "shared/hook.h"
 #include "shared/log.h"
 
 namespace {
@@ -39,6 +43,8 @@ std::atomic<uint32_t> g_lastButtons;
 std::atomic<uint32_t> g_seenButtons;   // the pad as the game read it, before our changes (see gameRead)
 std::atomic<float> g_seenLx, g_seenLy, g_seenRy;
 std::atomic<ULONGLONG> g_seenAt;
+std::atomic<ULONGLONG> g_tableReadAt;   // when the game last read a pad through the reading table
+bool g_engineOn;                        // the game's own pad and key functions are hooked
 
 bool blockOn() { return (g_blockOn || g_holds > 0) && alive(); }
 bool maskUp() { return g_maskUpOn && alive(); }
@@ -75,38 +81,105 @@ using CreateFn = HRESULT(__stdcall*)(void**);
 CreateFn g_create;          // the launcher's own
 uintptr_t* g_createSlot;
 
-bool __stdcall padState(void* self, PadState* out) {
-    bool ok = g_pad(self, out);
-    if (void (*fn)() = g_onRead) fn();
-    if (!ok || !out) return ok;
-    g_seenButtons = out->buttons;
-    g_seenLx = out->lx;
-    g_seenLy = out->ly;
-    g_seenRy = out->ry;
+// Notes what the game is about to read and changes it as asked. False when there was nothing to change.
+bool rewrite(PadState& out) {
+    g_seenButtons = out.buttons;
+    g_seenLx = out.lx;
+    g_seenLy = out.ly;
+    g_seenRy = out.ry;
     g_seenAt = GetTickCount64();
-    out->buttons |= g_inject;
-    uint32_t real = out->buttons;
+    out.buttons |= g_inject;
+    uint32_t real = out.buttons;
     g_padCalls++;
     if (real) { g_padPressed++; g_lastButtons = real; }
     uint32_t held = g_held & real;   // a button let go is no longer hidden
     bool block = blockOn();
     if (block) held |= real;       // every button pressed while the panel is up stays hidden until it is let go
     g_held = held;
-    // Asked for by us only (see g_createSlot): "no reading" leaves the launcher with its own when there is nothing to change.
-    if (g_createSlot && !(block || held || g_inject || maskUp() || maskDown())) return false;
-    if (block) *out = PadState{};
+    bool change = block || held || g_inject || maskUp() || maskDown();
+    if (block) out = PadState{};
     else {
-        out->buttons = real & ~held;
+        out.buttons = real & ~held;
         if (maskDown()) {
-            out->buttons &= ~0x80u;    // the launcher's DOWN bit
-            if (out->ly < 0) out->ly = 0;   // sticks are up-positive
+            out.buttons &= ~0x80u;    // the launcher's DOWN bit
+            if (out.ly < 0) out.ly = 0;   // sticks are up-positive
         }
         if (maskUp()) {
-            out->buttons &= ~0x40u;    // UP
-            if (out->ly > 0) out->ly = 0;
+            out.buttons &= ~0x40u;    // UP
+            if (out.ly > 0) out.ly = 0;
         }
     }
+    return change;
+}
+
+bool __stdcall padState(void* self, PadState* out) {
+    bool ok = g_pad(self, out);
+    g_tableReadAt = GetTickCount64();
+    if (void (*fn)() = g_onRead) fn();
+    if (!ok || !out) return ok;
+    bool change = rewrite(*out);
+    // Asked for by us only (see g_createSlot): "no reading" leaves the launcher with its own when there is nothing to change.
+    if (g_createSlot && !change) return false;
     return ok;
+}
+
+// Where the game takes its input, whatever it came from: the functions that fill the game's pad object and key tables. A launcher
+// may read the devices its own way, and even put its own functions in these ones' place, but it has to leave the result where the
+// game looks for it. The reading table is still used where the game reads through it, because the game also reads a pad directly
+// before a player has one (the title screen); where it does not, the pad object is changed instead.
+constexpr uintptr_t kPadUpdate = 0x007a4150, kKeyboardRead = 0x043a1c30, kKeyTables = 0x09ab17e8, kKeyTable = 0x09ab1ae8;
+constexpr uint8_t kEngineHead[12] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53};   // both begin so
+struct EnginePad {   // the game's pad object, as far as it is used here
+    uint8_t head[0x30];
+    uint32_t buttons, before;
+    float lx, ly, rx, ry;   // down-positive
+    float amount[16];       // 0 and 1 are the triggers, the rest how far each button is pressed
+    uint8_t middle[0x45c - 0x88];
+    uint8_t there;          // 1 when this object has a pad
+    uint8_t tail[0x4a8 - 0x45d];
+    uint32_t pressed;       // bit n: button n is down
+};
+static_assert(offsetof(EnginePad, amount) == 0x48 && offsetof(EnginePad, there) == 0x45c && offsetof(EnginePad, pressed) == 0x4a8,
+              "the game's offsets");
+struct EngineButton { int n; uint32_t bit; };   // the game's number for a button, and GameInput's bit
+constexpr EngineButton kEngineButtons[] = {{2, 0x400}, {3, 0x800}, {4, 0x20},  {5, 0x8},   {6, 0x4},   {7, 0x10},  {8, 0x2},
+                                           {9, 0x1000}, {10, 0x2000}, {11, 0x1}, {12, 0x40}, {13, 0x200}, {14, 0x80}, {15, 0x100}};
+
+using EnginePadFn = void(__fastcall*)(EnginePad*);
+using EngineKeysFn = void(__fastcall*)();
+EnginePadFn g_enginePad;
+EngineKeysFn g_engineKeys;
+
+void __fastcall enginePad(EnginePad* pad) {
+    g_enginePad(pad);
+    // A reading that came through the table has been seen and changed there already.
+    if (pad->there != 1 || GetTickCount64() - g_tableReadAt < 500) return;
+    PadState s{0, pad->amount[0], pad->amount[1], pad->lx, -pad->ly, pad->rx, -pad->ry};
+    for (const EngineButton& b : kEngineButtons) if (pad->pressed & (1u << b.n)) s.buttons |= b.bit;
+    if (void (*fn)() = g_onRead) fn();
+    if (!rewrite(s)) return;
+    for (const EngineButton& b : kEngineButtons) {
+        bool on = (s.buttons & b.bit) != 0;
+        if (on == ((pad->pressed & (1u << b.n)) != 0)) continue;
+        pad->pressed ^= 1u << b.n;
+        pad->amount[b.n] = on ? 1.0f : 0.0f;
+    }
+    pad->buttons = pad->pressed;
+    pad->amount[0] = s.lt;
+    pad->amount[1] = s.rt;
+    pad->lx = s.lx;
+    pad->ly = -s.ly;
+    pad->rx = s.rx;
+    pad->ry = -s.ry;
+}
+
+void __fastcall engineKeys() {
+    g_engineKeys();
+    uintptr_t base = game::base();
+    auto* down = reinterpret_cast<uint8_t*>(base + kKeyTables) + 256 * (*reinterpret_cast<uint32_t*>(base + kKeyTable) & 1);
+    if (keysBlocked()) { memset(down, 0, 256); return; }
+    if (maskUp()) down[VK_UP] = down['W'] = 0;
+    if (maskDown()) down[VK_DOWN] = down['S'] = 0;
 }
 
 struct Range { uintptr_t from, to; };
@@ -216,6 +289,18 @@ void findCreate(const uintptr_t* table) {
     vp::log("inputblock: the pad is asked for through GameInputCreate while needed");
 }
 
+// The game's own two functions, or whatever a launcher or a mod put in their place: hooked as they are, or behind that jump.
+bool hookEngine() {
+    uintptr_t base = game::base();
+    if (!base || !vp::hook::installOrChain(base + kPadUpdate, kEngineHead, sizeof kEngineHead, reinterpret_cast<void*>(&enginePad),
+                                           reinterpret_cast<void**>(&g_enginePad)))
+        return false;
+    bool keys = vp::hook::installOrChain(base + kKeyboardRead, kEngineHead, sizeof kEngineHead, reinterpret_cast<void*>(&engineKeys),
+                                         reinterpret_cast<void**>(&g_engineKeys));
+    vp::log("inputblock: installed on the game's own pad%s", keys ? " and keys" : ", the keys not found");
+    return true;
+}
+
 bool swap(uintptr_t* slot, void* mine, void** original) {
     DWORD old;
     if (!VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old)) return false;
@@ -231,8 +316,13 @@ void install(bool keepTrying) {
     if (g_installed || g_tries >= (keepTrying ? 15 : 3) || GetTickCount64() < g_nextTry) return;
     g_nextTry = GetTickCount64() + 2000;
     g_tries++;
+    if (!g_engineOn) g_engineOn = hookEngine();
     uintptr_t* t = findReadingTable();
-    if (!t) { log("inputblock: not installed (attempt %d): the game's buttons will still reach it behind our panels", g_tries); return; }
+    if (!t) {
+        log("inputblock: no reading table (attempt %d): %s", g_tries,
+            g_engineOn ? "the game's own pad is used" : "the game's buttons will still reach it behind our panels");
+        return;
+    }
     bool ok = swap(&t[kKeyCount], reinterpret_cast<void*>(&keyCount), reinterpret_cast<void**>(&g_keyCount)) &&
               swap(&t[kKeyState], reinterpret_cast<void*>(&keyState), reinterpret_cast<void**>(&g_keyState)) &&
               swap(&t[kGamepadState], reinterpret_cast<void*>(&padState), reinterpret_cast<void**>(&g_pad));
@@ -249,6 +339,8 @@ void report() {
 namespace {
 HRESULT __stdcall create(void** out) { return g_create(out); }
 }  // namespace
+
+bool canPress() { return g_installed; }
 
 void sync(bool reading) {
     if (!g_createSlot) return;
