@@ -18,7 +18,7 @@ Kolejne wersje mogą aktualizować się same: biblioteka szuka nowej wersji przy
 
 ## Co robi
 
-- **Wyjdź z gry:** wiersz „Wyjdź z gry” na końcu menu pauzy, w języku gry, z prośbą o potwierdzenie.
+- **Wyjdź z gry:** wiersz „Wyjdź z gry” na końcu menu pauzy, w języku gry, który otwiera ekran samej gry: zapisz i wyjdź, anuluj albo wyjdź bez zapisywania (przytrzymując).
 - **Strona Mods:** wiersz „Mods” nad „Wyjdź z gry” otwiera stronę podobną do Ustawień gry, z kartą dla każdego moda. Karta Vice Patch wyłącza filtry ekranu gry i ma przełącznik sprawdzania aktualizacji.
 - **Filtry ekranu:** ciemna winieta, żółtozielony odcień, ziarno filmowe, efekty obiektywu i mgiełka upału, każdy osłabiany lub wyłączany na stronie Mods.
 - **Pomijanie startu:** samo przechodzi przez ciemny ekran tytułowy.

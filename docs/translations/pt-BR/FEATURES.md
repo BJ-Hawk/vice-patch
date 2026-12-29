@@ -13,7 +13,7 @@ Tudo o que o Vice Patch faz, uma seção por recurso. Cada recurso também tem u
 | [Cursor com controle](#cursor-com-controle) | esconde o ponteiro do mouse enquanto um controle está em uso |
 | [Vibração](#vibração) | o controle responde ao que você faz nas telas do Vice Patch |
 
-O idioma do jogo é lido do texto do próprio menu de pausa, então a linha Sair do jogo e a pergunta dela seguem o idioma definido no jogo.
+O idioma do jogo é lido do texto do próprio menu de pausa, então a linha Sair do jogo e a tela de saída dela seguem o idioma definido no jogo.
 
 ## Sair do jogo
 
@@ -21,9 +21,9 @@ O menu de pausa não tem como sair do jogo. Este recurso adiciona uma linha no f
 
 - Selecione-a descendo a partir de Mods ou subindo a partir de Mapa, com o direcional, o analógico ou as setas. Um clique também funciona.
 - O destaque do próprio jogo sai da linha onde estava, então só uma linha parece selecionada.
-- Confirmar abre uma pergunta no estilo das perguntas de salvar e carregar do jogo. Sim fecha a janela do jogo como o botão de fechar; Não volta ao menu.
-- Os comandos mostram as letras do Xbox, os símbolos do PlayStation ou as teclas, conforme o que você usou por último.
-- Enquanto a pergunta está aberta o jogo não recebe entrada, então responder não aperta também um botão no menu.
+- Confirmar abre o alerta em tela cheia do próprio jogo, com "Salvar e sair", "Cancelar" e "Sair sem salvar". A última opção precisa ser segurada, então um toque não faz nada. Cancelar volta ao menu de pausa, e sair fecha a janela do jogo como o botão de fechar.
+- "Salvar e sair" só fecha o jogo depois que o novo save é conferido no disco; onde nenhuma pasta de saves é encontrada, depois que o jogo termina de salvar. Se o salvamento não for confirmado, o jogo continua aberto e a tela oferece tentar de novo, cancelar ou sair sem salvar.
+- Quando a tela do jogo não pode ser usada, o Vice Patch desenha a própria pergunta de sim e não. Os comandos dela mostram as letras do Xbox, os símbolos do PlayStation ou as teclas, conforme o que você usou por último, e enquanto ela está aberta o jogo não recebe entrada.
 
 Detalhes: [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.pt-BR.md).
 
@@ -61,7 +61,7 @@ Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 Quando você joga com um controle, as telas do próprio Vice Patch respondem com um pulso curto dos motores.
 
 - Página Mods: um pulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) é sentido no lado esquerdo do controle e R1 (RB) no direito.
-- Sair do jogo: um pulso quando a pergunta abre, e no Sim ou no Não.
+- Sair do jogo: um pulso quando a tela de saída abre e a cada escolha, e outro se o salvamento não for confirmado.
 - Página de atualização: um pulso duplo quando ela aparece, um pulso a cada escolha, e um no fim que diz se a atualização deu certo.
 - Teclado e mouse nunca fazem o controle vibrar, e não há opção para desligar a vibração.
 - Feito para controles Xbox, DualSense, DualSense Edge e DualShock 4, por USB ou Bluetooth. Até agora foi testado em um DualSense por USB.

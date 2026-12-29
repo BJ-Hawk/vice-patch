@@ -25,6 +25,7 @@ src
 │   ├── lastinput.cpp
 │   ├── layered.h
 │   ├── log.cpp
+│   ├── nativealert.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -74,6 +75,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `inifile.cpp` | lays out a section of that file with a title and a description above each group of settings and an explanation after each value, so it can be edited by hand (`setValue` keeps that explanation when a value changes); `src/settings_layout.cpp` lists the groups of the Vice Patch section (a feature that keeps a new setting there adds its group) and `main.cpp` runs it once at the start |
 | `ui.cpp` | the game's heading font, the bottom bar's prompts and the keys and buttons that answer them |
 | `question.cpp` | the question panel in the game's style, with its answers, used by Exit game and the updater |
+| `nativealert.cpp` | the game's own full-screen alert with words and buttons of ours, used by Exit game |
 | `effect.cpp` | what a vibration is, apart from any pad: the strength of each motor over time, written in one line such as `Effect().ms(35).right(9)` |
 | `rumble.cpp` | playing those on the pad in use, from a thread of its own (XInput for Xbox, HID output reports for Sony's pads), and the table of the mod's effects, which a screen asks for by name, as in `rumble::play(rumble::Pulse::Move)`; [Voltz](../tools/voltz/README.md) tries them without the game |
 | `layered.h` | placing a transparent window over the game's 1080p layout, and drawing into it |

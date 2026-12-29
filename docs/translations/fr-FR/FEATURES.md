@@ -13,7 +13,7 @@ Tout ce que fait Vice Patch, une section par fonction. Chaque fonction a aussi u
 | [Pointeur à la manette](#pointeur-à-la-manette) | masque le pointeur de la souris pendant qu'une manette est utilisée |
 | [Vibrations](#vibrations) | la manette répond à ce que vous faites sur les écrans de Vice Patch |
 
-La langue du jeu est lue dans le texte de son menu pause, la ligne Quitter le jeu et sa question suivent donc la langue réglée dans le jeu.
+La langue du jeu est lue dans le texte de son menu pause, la ligne Quitter le jeu et son écran de sortie suivent donc la langue réglée dans le jeu.
 
 ## Quitter le jeu
 
@@ -21,9 +21,9 @@ Le menu pause n'offre aucun moyen de quitter le jeu. Cette fonction ajoute une l
 
 - Sélectionnez-la en descendant depuis Mods ou en montant depuis Carte, avec la croix, le stick ou les flèches. Un clic marche aussi.
 - La surbrillance du jeu quitte la ligne où elle était, une seule ligne paraît donc sélectionnée.
-- Valider ouvre une question dans le style des questions de sauvegarde et de chargement du jeu. Oui ferme la fenêtre du jeu comme son bouton de fermeture ; Non revient au menu.
-- Les invites montrent les lettres Xbox, les symboles PlayStation ou les touches, selon ce que vous avez utilisé en dernier.
-- Tant que la question est affichée, le jeu ne reçoit aucune commande, répondre n'actionne donc pas aussi un bouton du menu.
+- Valider ouvre l'alerte plein écran du jeu, avec « Sauvegarder et quitter », « Annuler » et « Quitter sans sauvegarder ». La dernière doit être maintenue, un simple appui ne fait donc rien. Annuler revient au menu pause, et quitter ferme la fenêtre du jeu comme son bouton de fermeture.
+- « Sauvegarder et quitter » ne ferme le jeu qu'après vérification de la nouvelle sauvegarde sur le disque ; quand aucun dossier de sauvegarde n'est trouvé, une fois que le jeu a fini de sauvegarder. Si la sauvegarde n'est pas confirmée, le jeu reste ouvert et l'écran propose de réessayer, d'annuler ou de quitter sans sauvegarder.
+- Quand l'écran du jeu ne peut pas être utilisé, Vice Patch dessine sa propre question à répondre par oui ou non. Ses invites montrent les lettres Xbox, les symboles PlayStation ou les touches, selon ce que vous avez utilisé en dernier, et tant qu'elle est affichée le jeu ne reçoit aucune commande.
 
 Détails : [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.fr-FR.md).
 
@@ -61,7 +61,7 @@ Détails : [src/features/filters/README.md](../../../src/features/filters/docs/R
 Quand vous jouez à la manette, les écrans propres à Vice Patch répondent par une brève impulsion de ses moteurs.
 
 - Page Mods : une impulsion à l'ouverture, à chaque changement de ligne, à chaque changement de valeur et au retour. L1 (LB) se sent du côté gauche de la manette, R1 (RB) du côté droit.
-- Quitter le jeu : une impulsion quand la question s'ouvre, et sur Oui ou Non.
+- Quitter le jeu : une impulsion quand l'écran de sortie s'ouvre et à chaque choix, et une autre si la sauvegarde n'est pas confirmée.
 - Page de mise à jour : une double impulsion quand elle apparaît, une impulsion à chaque choix, et une à la fin qui indique si la mise à jour a réussi.
 - Le clavier et la souris ne font jamais vibrer la manette, et aucun réglage ne permet de couper les vibrations.
 - Elles sont prévues pour les manettes Xbox, DualSense, DualSense Edge et DualShock 4, en USB ou en Bluetooth. Pour l'instant, elles ont été essayées sur une DualSense en USB.

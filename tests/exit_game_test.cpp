@@ -8,6 +8,7 @@
 static uintptr_t g_gameBase;
 static int g_row = -1, g_focusedRow = -1, g_closed, g_modsOpened, g_questions, g_released, g_refreshed, g_addedRows;
 static bool g_dialogUp, g_menuAlive = true, g_listUp = true;
+static bool g_screen, g_screenUp;   // the game's screen: whether it can be shown, and whether it is up
 static vp::question::Answer g_answer = vp::question::Answer::None;
 static bool (*g_accept)();
 static std::wstring g_words[2], g_title, g_yes;
@@ -16,6 +17,13 @@ static const wchar_t* g_detected;
 namespace game { uintptr_t base() { return g_gameBase; } }
 namespace vp {
 namespace exit_game::overlay { bool init() { return true; } void listShow(HWND, const strings::Text&, int) {} void listHide() {} int rowAt(HWND, POINT) { return -1; } }
+namespace exit_game::quit_screen {
+void install() {}
+void setText(const strings::Text&) {}
+bool open() { return g_screenUp = g_screen; }
+bool isOpen() { return g_screenUp; }
+void tick(const Context&) {}
+}
 namespace exit_game::selection { int selectedRow(HWND) { return -1; } }
 namespace question {
 bool init() { return true; }
@@ -123,6 +131,19 @@ int main() {
     g_detected = L"fr-FR";
     tick();
     CHECK(g_words[1] == L"Quitter le jeu" && g_refreshed == 1);
+
+    // With the game's screen available, the Exit row opens it and the mod draws no question.
+    g_menuAlive = true;
+    c.pauseMenuOpen = true;
+    tick();
+    g_screen = true;
+    const int asked = g_questions;
+    CHECK(accept(7));
+    CHECK(g_screenUp && g_questions == asked && !g_dialogUp);
+    CHECK(!accept(7));                        // while it is up the press is the screen's
+    g_screen = g_screenUp = false;
+    c.pauseMenuOpen = false;
+    tick();
 
     // Out of focus nothing is pressed for the player.
     c.pauseMenuOpen = true;

@@ -25,6 +25,7 @@ src
 │   ├── lastinput.cpp
 │   ├── layered.h
 │   ├── log.cpp
+│   ├── nativealert.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -74,6 +75,7 @@ Para acrescentar uma correção, crie `src/features/<name>/`, escreva uma `Featu
 | `inifile.cpp` | dispõe uma secção desse ficheiro com um título e uma descrição acima de cada grupo de definições e uma explicação a seguir a cada valor, para que possa ser editado à mão (`setValue` mantém essa explicação quando um valor muda); `src/settings_layout.cpp` lista os grupos da secção do Vice Patch (uma feature que guarde aí uma definição nova acrescenta o seu grupo) e `main.cpp` executa-o uma vez no início |
 | `ui.cpp` | o tipo de letra dos títulos do jogo, os comandos da barra inferior e as teclas e botões que lhes respondem |
 | `question.cpp` | o painel de pergunta ao estilo do jogo, com as respostas, usado por Sair do jogo e pelo atualizador |
+| `nativealert.cpp` | o alerta em ecrã inteiro do próprio jogo com textos e botões nossos, usado por Sair do jogo |
 | `effect.cpp` | o que é uma vibração, sem depender de um comando: a força de cada motor ao longo do tempo, escrita numa linha, como `Effect().ms(35).right(9)` |
 | `rumble.cpp` | reproduz essas vibrações no comando em uso, numa thread própria (XInput para Xbox, relatórios HID de saída para os comandos da Sony), e guarda a tabela dos efeitos do mod, que um ecrã pede pelo nome, como em `rumble::play(rumble::Pulse::Move)`; o [Voltz](../../../tools/voltz/docs/README.pt-PT.md) experimenta-os sem o jogo |
 | `layered.h` | colocar uma janela transparente sobre a disposição 1080p do jogo e desenhar nela |

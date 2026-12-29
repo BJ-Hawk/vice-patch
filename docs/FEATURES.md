@@ -13,7 +13,7 @@ Everything Vice Patch does, one section per feature. Each feature also has a REA
 | [Pad cursor](#pad-cursor) | hides the mouse pointer while a pad is in use |
 | [Vibration](#vibration) | the pad answers what you do on Vice Patch's screens |
 
-The game's language is read from its own pause-menu text, so the Exit game row and its question follow the language set in the game.
+The game's language is read from its own pause-menu text, so the Exit game row and its exit screen follow the language set in the game.
 
 ## Exit game
 
@@ -21,9 +21,9 @@ The pause menu has no way to leave the game. This adds a row at the end of the l
 
 - Select it by going down from Mods or up from Map, with the D-pad, the stick or the arrow keys. A click works too.
 - The game's own highlight leaves the row it was on, so only one row looks selected.
-- Confirming opens a question in the style of the game's save and load questions. Yes closes the game window the way its close button does; No goes back to the menu.
-- The prompts show Xbox letters, PlayStation shapes or keys, depending on what you used last.
-- While the question is up the game gets no input, so answering does not also press a button in the menu.
+- Confirming opens the game's own full-screen alert with "Save and quit", "Cancel" and "Quit without saving". The last one has to be held, so a tap does nothing. Cancel goes back to the pause menu, and quitting closes the game window the way its close button does.
+- "Save and quit" closes the game only after the new save is verified on disk; where no save folder is found, once the game has finished saving. If the save is not confirmed, the game stays open and the screen offers to try again, cancel or quit without saving.
+- When the game's screen cannot be used, Vice Patch draws its own yes and no question instead. Its prompts show Xbox letters, PlayStation shapes or keys, depending on what you used last, and while it is up the game gets no input.
 
 Details: [src/features/exit-game/README.md](../src/features/exit-game/README.md).
 
@@ -61,7 +61,7 @@ Details: [src/features/filters/README.md](../src/features/filters/README.md).
 When you play with a pad, Vice Patch's own screens answer with a short pulse of its motors.
 
 - Mods page: a pulse when it opens, on each move between rows, on each change of a value and on going back. L1 (LB) is felt on the left side of the pad and R1 (RB) on the right.
-- Exit game: a pulse when the question opens, and on Yes or No.
+- Exit game: a pulse when the exit screen opens and on each choice, and another if the save is not confirmed.
 - Update page: a double pulse when it appears, a pulse on each choice, and one at the end that tells whether the update worked.
 - Keyboard and mouse never make the pad vibrate, and there is no setting to turn vibration off.
 - It is made for Xbox pads, DualSense, DualSense Edge and DualShock 4, over USB or Bluetooth. So far it has been tried on a DualSense over USB.

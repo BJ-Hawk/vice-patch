@@ -18,7 +18,7 @@ Later versions can update themselves: the DLL checks for a new release when the 
 
 ## What it does
 
-- **Exit game:** an "Exit game" row at the end of the pause menu, in the game's language, with a confirmation question.
+- **Exit game:** an "Exit game" row at the end of the pause menu, in the game's language, which opens the game's own screen to save and quit, cancel, or quit without saving (held).
 - **Mods page:** a "Mods" row above "Exit game" opens a page like the game's own Settings page, with a tab for each mod. Vice Patch's tab takes the game's screen filters off and has the switch for the update check.
 - **Screen filters:** the dark vignette, the yellow-green tint, film grain, lens effects and heat haze, each turned down or off from the Mods page.
 - **Skip start:** passes the dark title screen by itself.
