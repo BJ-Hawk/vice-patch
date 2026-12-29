@@ -5,6 +5,7 @@
 #include <atomic>
 #include "features/mods-menu/mods_menu.h"
 #include "overlay.h"
+#include "quit_screen.h"
 #include "selection.h"
 #include "shared/game.h"
 #include "shared/gamelang.h"
@@ -70,6 +71,8 @@ std::atomic<int> g_activate{-1};   // 0 Mods, 1 Exit: the row Accept was pressed
 bool acceptOnOurRow() {
     int row = pausehook::ownRow(pausemenu::selectedRow());
     if (row < 0) return false;
+    if (quit_screen::isOpen()) return false;   // the press belongs to the screen
+    if (row == 1 && !mods_menu::isOpen() && quit_screen::open()) return true;   // else the question drawn by the mod
     g_activate = row;
     return true;
 }
@@ -82,6 +85,7 @@ void nativeTexts(const strings::Text& text) {
     shown = &text;
     texthook::set(0, L"Mods");
     texthook::set(1, text.row);
+    quit_screen::setText(text);
     if (changed && pausemenu::alive()) pausehook::refreshLabels();   // the menu is up in the old language: its rows ask again
 }
 
@@ -89,6 +93,7 @@ void nativeSetup(const Context& c) {
     if (!game::base()) return;   // the game is not known yet: tried again on the next tick
     g_nativeTried = true;
     if (!pausehook::install() || !texthook::install()) return;
+    quit_screen::install();
     nativeTexts(strings::get(language(c)));
     const pausehook::Row rows[2] = {{texthook::hash(0), 1}, {texthook::hash(1), 2}};
     g_native = pausehook::addRows(rows, 2);
@@ -199,6 +204,7 @@ void tick(const Context& c) {
     Keys was = g_prev;
     g_prev = k;
     if (g_native) nativeTexts(strings::get(language(c)));
+    quit_screen::tick(c);   // it goes on after the pause menu is closed
     if (!(c.pauseMenuOpen && c.focused)) {
         if (g_openedAt) reset();
         return;

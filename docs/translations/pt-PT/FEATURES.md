@@ -13,7 +13,7 @@ Tudo o que o Vice Patch faz, uma secção por funcionalidade. Cada uma tem tamb�
 | [Cursor com comando](#cursor-com-comando) | esconde o ponteiro do rato enquanto um comando está em uso |
 | [Vibração](#vibração) | o comando responde ao que faz nos ecrãs do Vice Patch |
 
-O idioma do jogo é lido do texto do seu próprio menu de pausa, por isso a linha Sair do jogo e a respetiva pergunta seguem o idioma definido no jogo.
+O idioma do jogo é lido do texto do seu próprio menu de pausa, por isso a linha Sair do jogo e o respetivo ecrã de saída seguem o idioma definido no jogo.
 
 ## Sair do jogo
 
@@ -21,9 +21,9 @@ O menu de pausa não tem forma de sair do jogo. Isto acrescenta uma linha no fim
 
 - Selecione-a descendo a partir de Mods ou subindo a partir do Mapa, com o direcional, o manípulo ou as setas. Um clique também funciona.
 - O realce do próprio jogo sai da linha onde estava, por isso só uma linha parece selecionada.
-- Confirmar abre uma pergunta ao estilo das perguntas de guardar e carregar do jogo. Sim fecha a janela do jogo como o botão de fechar; Não volta ao menu.
-- Os comandos no ecrã mostram as letras da Xbox, os símbolos da PlayStation ou as teclas, conforme o que usou em último lugar.
-- Enquanto a pergunta está aberta o jogo não recebe entrada, por isso responder não carrega também num botão do menu.
+- Confirmar abre o alerta em ecrã inteiro do próprio jogo, com "Salvar e sair", "Cancelar" e "Sair sem salvar". A última opção tem de ser mantida premida, por isso um toque não faz nada. Cancelar volta ao menu de pausa, e sair fecha a janela do jogo como o botão de fechar.
+- "Salvar e sair" só fecha o jogo depois de a nova gravação ser verificada no disco; onde não é encontrada nenhuma pasta de gravações, depois de o jogo acabar de guardar. Se a gravação não for confirmada, o jogo continua aberto e o ecrã oferece tentar de novo, cancelar ou sair sem guardar.
+- Quando o ecrã do jogo não pode ser usado, o Vice Patch desenha a sua própria pergunta de sim e não. Os comandos dela mostram as letras da Xbox, os símbolos da PlayStation ou as teclas, conforme o que usou em último lugar, e enquanto está aberta o jogo não recebe entrada.
 
 Detalhes: [src/features/exit-game/README.md](../../../src/features/exit-game/docs/README.pt-PT.md).
 
@@ -61,7 +61,7 @@ Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 Quando joga com um comando, os ecrãs do próprio Vice Patch respondem com um impulso curto dos motores.
 
 - Página Mods: um impulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) sente-se no lado esquerdo do comando e R1 (RB) no direito.
-- Sair do jogo: um impulso quando a pergunta abre, e no Sim ou no Não.
+- Sair do jogo: um impulso quando o ecrã de saída abre e em cada escolha, e outro se a gravação não for confirmada.
 - Página de atualização: um impulso duplo quando aparece, um impulso a cada escolha, e um no fim que diz se a atualização correu bem.
 - O teclado e o rato nunca fazem o comando vibrar, e não há opção para desligar a vibração.
 - Feito para comandos Xbox, DualSense, DualSense Edge e DualShock 4, por USB ou Bluetooth. Até agora foi experimentado num DualSense por USB.

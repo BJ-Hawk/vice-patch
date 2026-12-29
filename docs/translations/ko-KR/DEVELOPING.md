@@ -25,6 +25,7 @@ src
 │   ├── lastinput.cpp
 │   ├── layered.h
 │   ├── log.cpp
+│   ├── nativealert.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -74,6 +75,7 @@ tools                 모드 작업용 프로그램, DLL에는 들어가지 않�
 | `inifile.cpp` | 그 파일의 섹션을 설정 묶음마다 위에 제목과 설명, 값마다 뒤에 설명이 오도록 배치해 직접 고칠 수 있게 함(`setValue`는 값이 바뀌어도 설명을 유지). `src/settings_layout.cpp`는 Vice Patch 섹션의 묶음을 나열하고(새 설정을 두는 기능은 자기 묶음을 추가), `main.cpp`가 시작할 때 한 번 실행 |
 | `ui.cpp` | 게임의 제목 글꼴, 하단 바의 안내, 그에 답하는 키와 버튼 |
 | `question.cpp` | 게임 스타일의 질문 패널과 답. 게임 종료와 업데이터가 사용 |
+| `nativealert.cpp` | 우리 문구와 버튼을 넣은 게임 자체의 전체 화면 알림. 게임 종료가 사용 |
 | `effect.cpp` | 패드와 상관없이 진동이 무엇인지 정의: 시간에 따른 각 모터의 세기를 `Effect().ms(35).right(9)`처럼 한 줄로 작성 |
 | `rumble.cpp` | 이를 사용 중인 패드에서 전용 스레드로 재생(Xbox는 XInput, Sony 패드는 HID 출력 보고서)하고, 화면이 `rumble::play(rumble::Pulse::Move)`처럼 이름으로 요청하는 모드의 효과 표를 담음. [Voltz](../../../tools/voltz/docs/README.ko-KR.md)에서 게임 없이 시험 가능 |
 | `layered.h` | 게임의 1080p 배치 위에 투명한 창을 놓고 그리기 |
