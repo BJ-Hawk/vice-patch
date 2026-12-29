@@ -111,6 +111,8 @@ void standInInsert(void* copy, void* previous) {
 }
 int g_routed;
 int standInRoute(void*, void*) { g_routed++; return 0; }
+int g_sent;
+void standInSend(void*, void*) { g_sent++; }
 int g_parses;
 void standInParse(void*, void*, void*) { g_parses++; }
 void (*g_insideAttach)(void* list);   // what the hooks of other mods do while the game attaches the widgets
@@ -206,6 +208,8 @@ void reset() {
     g_copy = standInCopy;
     g_insert = standInInsert;
     g_route = standInRoute;
+    g_send = standInSend;
+    g_focused = nullptr;
     g_parse = standInParse;
     g_parses = 0;
     g_attach = standInAttach;
@@ -531,6 +535,39 @@ void acceptTests() {
     routeDetour(nullptr, event);
     CHECK(g_routed == 3);                                       // after a fault the hook only forwards
 }
+
+void tell(void* widget, uintptr_t vtable) {   // a message as the game hands it to a widget
+    void* message = mk();
+    at<uintptr_t>(message, 0) = g_base + vtable;
+    sendDetour(widget, message);
+}
+
+void focusIsFollowed() {
+    reset();
+    openMenu(gameSource(), nullptr, nullptr);
+    CHECK(focusedRow() == -1);                                  // nothing was told yet
+    tell(g_widgets[0], kFocusGainedVt);
+    CHECK(focusedRow() == 0 && ownRow(focusedRow()) == -1);     // a row of the game's
+    tell(g_widgets[0], kFocusLostVt);
+    CHECK(focusedRow() == -1);
+    tell(g_widgets[6], kFocusGainedVt);
+    CHECK(focusedRow() == 6 && ownRow(focusedRow()) == 0);
+    tell(g_widgets[7], kFocusGainedVt);
+    tell(g_widgets[6], kFocusLostVt);                           // the row left hears of it after the next one
+    CHECK(focusedRow() == 7 && ownRow(focusedRow()) == 1);
+    tell(g_widgets[0], kAcceptEventVt);                         // any other message
+    CHECK(focusedRow() == 7);
+    tell(mk(), kFocusGainedVt);                                 // a widget outside the list, as on a page of the menu
+    CHECK(focusedRow() == -1);
+    tell(g_widgets[6], kFocusGainedVt);
+    openMenu(gameSource(), nullptr, nullptr);                   // a new list: the note is of a row of the old one
+    CHECK(focusedRow() == -1);
+    g_sent = 0;
+    tell(g_widgets[6], kFocusGainedVt);
+    tell(g_widgets[6], kAcceptEventVt);
+    sendDetour(nullptr, nullptr);
+    CHECK(g_sent == 3 && focusedRow() == 6);                    // the game gets every message
+}
 }  // namespace
 
 int main() {
@@ -547,6 +584,7 @@ int main() {
     namesRunOut();
     secondOpeningStartsAgain();
     acceptTests();
+    focusIsFollowed();
     extenderIcons();   // last: the rows stay taken from the extender
     if (g_failed) { printf("%d checks failed\n", g_failed); return 1; }
     printf("pause row checks passed\n");

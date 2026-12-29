@@ -69,6 +69,12 @@ std::atomic<int> g_activate{-1};   // 0 Mods, 1 Exit: the row Accept was pressed
 // Runs on the game's thread for each press of Accept. On one of our rows it is ours, and the game never sees it.
 bool acceptOnOurRow() {
     int row = pausehook::ownRow(pausemenu::selectedRow());
+    // The highlight tells nothing while the game greys out a row of its own, as it does with Map when it cannot be opened: that row looks
+    // different from the others too. The Accept goes to the row that has the focus, so that one counts then.
+    if (row < 0 && pausemenu::listVisible()) {
+        row = pausehook::ownRow(pausehook::focusedRow());
+        if (row >= 0) log("exit-game: the highlight does not tell the selected row, the focus is on %s", row == 0 ? "Mods" : "Exit game");
+    }
     if (row < 0) return false;
     g_activate = row;
     return true;

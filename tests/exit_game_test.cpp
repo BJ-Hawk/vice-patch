@@ -6,8 +6,8 @@
 #include <vector>
 
 static uintptr_t g_gameBase;
-static int g_row = -1, g_closed, g_modsOpened, g_questions, g_released, g_refreshed, g_addedRows;
-static bool g_dialogUp, g_menuAlive = true;
+static int g_row = -1, g_focusedRow = -1, g_closed, g_modsOpened, g_questions, g_released, g_refreshed, g_addedRows;
+static bool g_dialogUp, g_menuAlive = true, g_listUp = true;
 static vp::question::Answer g_answer = vp::question::Answer::None;
 static bool (*g_accept)();
 static std::wstring g_words[2], g_title, g_yes;
@@ -30,6 +30,7 @@ bool installed() { return true; }
 bool addRows(const Row* rows, int count) { g_addedRows = count; return rows[0].label == 700 && rows[0].icon == 1 && rows[1].label == 701 && rows[1].icon == 2; }
 void refreshLabels() { g_refreshed++; }
 int ownRow(int place) { return place >= 6 ? place - 6 : -1; }
+int focusedRow() { return g_focusedRow; }
 void onAccept(bool (*fn)()) { g_accept = fn; }
 uintptr_t list() { return 0; }
 }
@@ -42,7 +43,7 @@ const char* settingsText() { return nullptr; }
 namespace pausemenu {
 int selectedRow() { return g_row; }
 bool alive() { return g_menuAlive; }
-bool listVisible() { return true; }
+bool listVisible() { return g_listUp; }
 bool deselect(int) { return true; }
 void restore() {}
 void explain() {}
@@ -76,6 +77,18 @@ int main() {
     CHECK(!g_questions && !g_modsOpened);
     CHECK(accept(6));
     CHECK(g_modsOpened == 1 && !g_questions);
+
+    // The game greyed out a row of its own, so two rows look different and the highlight tells none: the focus does.
+    g_focusedRow = 6;
+    CHECK(accept(-1) && g_modsOpened == 2);
+    g_focusedRow = 0;
+    CHECK(!accept(-1) && !accept(0));        // the focus is on a row of the game's
+    g_focusedRow = 6;
+    g_listUp = false;
+    CHECK(!accept(-1));                      // the list is not on screen: what is known of its focus is old
+    g_listUp = true;
+    g_focusedRow = -1;
+    CHECK(!accept(-1) && g_modsOpened == 2 && !g_questions);
 
     CHECK(accept(7));
     CHECK(g_questions == 1 && g_title == L"Exit game?" && g_yes == L"Yes" && !g_closed);

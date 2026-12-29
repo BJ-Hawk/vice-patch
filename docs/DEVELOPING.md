@@ -63,7 +63,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `input.cpp` | the last input device (keyboard or mouse against pad, and which pad) for the prompts and the pointer, from `devices.cpp` |
 | `pad.cpp` | pad buttons from SDL3 and XInput, for the keys our own screens answer to |
 | `inputblock.cpp` | hiding input from the game on every path (the launcher's table, the game's own pad and key functions, SDL, XInput, keyboard messages and polling), and adding pad buttons to what it reads; with a launcher that keeps that table in a DLL of its own, taking `GameInputCreate` while the pad is needed |
-| `pausehook.cpp` | adding rows to the game's own pause list as it builds it, telling them from the rows of other mods, and noticing Accept on them (the method is in [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `pausehook.cpp` | adding rows to the game's own pause list as it builds it, telling them from the rows of other mods, following the game's focus, and noticing Accept on them (the method is in [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | asking a script extender for the two pause rows, when one with rows of its own is loaded |
 | `texthook.cpp` | texts of our own for the game's labels |
 | `pausemenu.cpp` | which pause row is selected, and (for the fallback) drawing a row as unselected with the game's own code |

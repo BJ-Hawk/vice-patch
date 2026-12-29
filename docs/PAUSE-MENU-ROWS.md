@@ -21,7 +21,7 @@ A row is added by copying the Settings row's source with the game's own copy fun
 3. Give the row a label of your own. The label is a hash the game looks up in its text tables. Pick a hash outside the game's and answer it in the text lookup hook (Vice Patch uses `0x56504D00` plus a slot number). That label is also the row's identity: from then on the row is the one that shows it.
 4. Find your row by what it is, not by where it stands. The list is not always the source row for row, because other mods can add widgets straight to the list after it is attached. A freshly attached copy still shows the Settings label, and the game's own Settings row comes before it. So the added rows are the last ones that still show the Settings label. Once labelled, recognize the row by its own label.
 5. Set the label and the icon after the original attach function returns. Hooks installed before yours then have already done their work, and what they put on your row does not stay.
-6. Take Accept only on your row. In the command hook, check that the selected row is yours by its label, and pass every other command on untouched. Read the selected row from the game's memory (see `pausemenu::selectedRow()`), not from where the pointer is.
+6. Take Accept only on your row. In the command hook, check that the selected row is yours by its label, and pass every other command on untouched. Read the selected row from the game's memory (see `pausemenu::selectedRow()`), not from where the pointer is. Do not count on only one row looking different: a row the game greys out (Map, for example, when it cannot be opened) has a look of its own too. The game tells its widgets when the focus comes and goes, and that settles it (see `pausehook::focusedRow()`).
 7. Leave rows you did not add alone. No label, icon, name or action on a row that is not yours.
 8. Hook with other mods in mind. Mods start together and hook the same functions. When the function already begins with a jump, chain onto it: your hook calls what that jump reaches as the original. Read the first 8 bytes once, build the trampoline from that copy, and write the jump only if the bytes are still the same (a compare-and-swap); if not, start again from what is there. `hook::installOrChain` does this.
 9. If a check fails, change nothing. When the bytes are not the expected ones, or the list or the rows are not found, the pause menu is left as the game makes it.
@@ -36,5 +36,5 @@ Start the game with your mod and one or more mods that add rows. The order in wh
 
 - every row shows its own text and icon;
 - one highlight bar lights at a time, and the arrows pass through all the rows;
-- every row opens its own screen, and the Settings row opens Settings;
+- every row opens its own screen, and the Settings row opens Settings, also while the game greys some of them out (Map is while the police are after the player);
 - the log of your mod shows the hooks installed and no fault.
