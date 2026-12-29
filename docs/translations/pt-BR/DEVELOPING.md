@@ -12,6 +12,8 @@ src
 ├── shared            código usado por mais de uma feature
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
+│   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
 │   ├── gamelang.cpp
@@ -29,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -43,6 +46,7 @@ src
     └── update
 tests                 as verificações executadas pelo test.bat
 scripts               sign-update.ps1, que assina um release
+tools                 programas para trabalhar no mod, nenhum vai na DLL (tools/docs/README.pt-BR.md)
 ```
 
 `main.cpp` inicia uma thread que chama o `init` de cada feature uma vez e depois o `tick` em um loop. Uma `Feature` é um nome, um `init`, um `tick` e, opcionalmente, um `start`, um `busy` e uma marca `first` (veja `src/shared/feature.h`). A inicialização do jogo tem dois blocos: as features marcadas com `first` começam quando o jogo iniciou (`gamestart.cpp`) e as demais só quando nenhuma delas está mais `busy`. Hoje o primeiro bloco é o atualizador e o pad cursor (o ponteiro precisa ficar escondido sobre a página do atualizador). A entrada do jogo é encontrada e escondida dele assim que o jogo inicia, para que as páginas do primeiro bloco possam impedir que o jogo reaja a elas.
@@ -60,6 +64,7 @@ Para adicionar uma correção, crie `src/features/<name>/`, escreva uma `Feature
 | `pad.cpp` | botões do controle por SDL3 e XInput, para as teclas a que nossas telas respondem |
 | `inputblock.cpp` | esconder a entrada do jogo em todos os caminhos (a tabela do launcher, SDL, XInput, mensagens e consulta de teclado) e somar botões de controle ao que ele lê |
 | `pausehook.cpp` | adicionar linhas à lista de pausa do jogo enquanto ele a monta, distingui-las das linhas de outros mods e perceber o Aceitar nelas (o método está em [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `extenderrows.cpp` | pedir as duas linhas de pausa a um extensor de scripts quando há um carregado com linhas próprias |
 | `texthook.cpp` | textos nossos para os rótulos do jogo |
 | `pausemenu.cpp` | qual linha de pausa está selecionada e (no caminho alternativo) desenhar uma linha como não selecionada com o código do próprio jogo |
 | `gamelang.cpp` | o idioma definido no jogo, lido do texto do menu de pausa |
@@ -69,6 +74,8 @@ Para adicionar uma correção, crie `src/features/<name>/`, escreva uma `Feature
 | `inifile.cpp` | monta uma seção desse arquivo com um título e uma descrição acima de cada grupo de configurações e uma explicação depois de cada valor, para que possa ser editado à mão (`setValue` mantém essa explicação quando um valor muda); `src/settings_layout.cpp` lista os grupos da seção do Vice Patch (uma feature que guarda ali uma configuração nova adiciona o seu grupo) e `main.cpp` o executa uma vez no início |
 | `ui.cpp` | a fonte de títulos do jogo, os comandos da barra inferior e as teclas e botões que respondem a eles |
 | `question.cpp` | o painel de pergunta no estilo do jogo, com as respostas, usado por Sair do jogo e pelo atualizador |
+| `effect.cpp` | o que é uma vibração, sem depender de controle: a força de cada motor ao longo do tempo, escrita em uma linha, como `Effect().ms(35).right(9)` |
+| `rumble.cpp` | toca essas vibrações no controle em uso, em uma thread própria (XInput para Xbox, relatórios HID de saída para os controles da Sony), e guarda a tabela dos efeitos do mod, que uma tela pede pelo nome, como em `rumble::play(rumble::Pulse::Move)`; o [Voltz](../../../tools/voltz/docs/README.pt-BR.md) os testa sem o jogo |
 | `layered.h` | posicionar uma janela transparente sobre o layout 1080p do jogo e desenhar nela |
 | `palms.cpp`, `palms_data.cpp` | as silhuetas de palmeiras das páginas em tela cheia, a partir de duas máscaras |
 | `update/` | encontrar uma versão mais nova, verificar e substituir arquivos, e como os mods de um mesmo processo dividem a verificação (veja [UPDATING.md](UPDATING.md)) |

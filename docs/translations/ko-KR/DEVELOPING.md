@@ -12,6 +12,8 @@ src
 ├── shared            둘 이상의 기능이 쓰는 코드
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
+│   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
 │   ├── gamelang.cpp
@@ -29,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -43,6 +46,7 @@ src
     └── update
 tests                 test.bat이 실행하는 검사
 scripts               릴리스에 서명하는 sign-update.ps1
+tools                 모드 작업용 프로그램, DLL에는 들어가지 않음 (tools/docs/README.ko-KR.md)
 ```
 
 `main.cpp`는 스레드를 시작해 모든 기능의 `init`을 한 번 호출한 뒤 루프에서 `tick`을 호출합니다. `Feature`는 이름, `init`, `tick`, 그리고 선택적으로 `start`, `busy`, `first` 플래그로 이루어집니다(`src/shared/feature.h` 참고). 게임 시작에는 두 단계가 있습니다. `first`로 표시한 기능은 게임이 시작되면(`gamestart.cpp`) 시작하고, 나머지는 그중 어느 것도 `busy`가 아니게 된 뒤에 시작합니다. 지금 첫 단계는 업데이터와 pad cursor입니다(업데이터 페이지 위에서는 포인터가 계속 숨어 있어야 합니다). 게임이 시작되자마자 입력을 찾아 게임에서 가리므로, 첫 단계의 페이지는 게임이 반응하지 않게 막을 수 있습니다.
@@ -60,6 +64,7 @@ scripts               릴리스에 서명하는 sign-update.ps1
 | `pad.cpp` | 우리 화면이 반응하는 키를 위한 SDL3와 XInput의 패드 버튼 |
 | `inputblock.cpp` | 모든 경로(런처의 테이블, SDL, XInput, 키보드 메시지와 폴링)에서 게임의 입력을 가리고, 게임이 읽는 값에 패드 버튼을 더함 |
 | `pausehook.cpp` | 게임이 일시정지 목록을 만드는 동안 줄을 추가하고, 다른 모드의 줄과 구별하며, 그 줄의 확인 입력을 감지(방법은 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `extenderrows.cpp` | 자체 줄이 있는 스크립트 확장기가 로드되어 있으면 일시정지 줄 두 개를 확장기에 요청 |
 | `texthook.cpp` | 게임 라벨에 쓰는 자체 글 |
 | `pausemenu.cpp` | 어떤 일시정지 줄이 선택되었는지, 그리고(대체 방식에서) 게임의 코드로 줄을 선택되지 않은 상태로 그리기 |
 | `gamelang.cpp` | 게임에서 설정한 언어를 일시정지 메뉴 글에서 읽음 |
@@ -69,6 +74,8 @@ scripts               릴리스에 서명하는 sign-update.ps1
 | `inifile.cpp` | 그 파일의 섹션을 설정 묶음마다 위에 제목과 설명, 값마다 뒤에 설명이 오도록 배치해 직접 고칠 수 있게 함(`setValue`는 값이 바뀌어도 설명을 유지). `src/settings_layout.cpp`는 Vice Patch 섹션의 묶음을 나열하고(새 설정을 두는 기능은 자기 묶음을 추가), `main.cpp`가 시작할 때 한 번 실행 |
 | `ui.cpp` | 게임의 제목 글꼴, 하단 바의 안내, 그에 답하는 키와 버튼 |
 | `question.cpp` | 게임 스타일의 질문 패널과 답. 게임 종료와 업데이터가 사용 |
+| `effect.cpp` | 패드와 상관없이 진동이 무엇인지 정의: 시간에 따른 각 모터의 세기를 `Effect().ms(35).right(9)`처럼 한 줄로 작성 |
+| `rumble.cpp` | 이를 사용 중인 패드에서 전용 스레드로 재생(Xbox는 XInput, Sony 패드는 HID 출력 보고서)하고, 화면이 `rumble::play(rumble::Pulse::Move)`처럼 이름으로 요청하는 모드의 효과 표를 담음. [Voltz](../../../tools/voltz/docs/README.ko-KR.md)에서 게임 없이 시험 가능 |
 | `layered.h` | 게임의 1080p 배치 위에 투명한 창을 놓고 그리기 |
 | `palms.cpp`, `palms_data.cpp` | 두 개의 마스크로 만든 전체 화면 페이지의 야자수 실루엣 |
 | `update/` | 새 릴리스 찾기, 파일 검증과 교체, 한 프로세스의 모드들이 확인을 나누는 방식([UPDATING.md](UPDATING.md) 참고) |

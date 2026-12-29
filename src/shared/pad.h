@@ -12,5 +12,6 @@ bool connected();   // a pad is plugged in (XInput, or one the launcher opened t
 bool down(Button b);
 int sideways();    // -1 left, +1 right, 0 neither: the D-pad or the left stick
 int direction();   // -1 up, +1 down, 0 neither: the D-pad or the left stick
+int rightDirection();   // the same for the right stick alone
 uint64_t signature();   // changes when any button or stick moves (a stick's drift is ignored)
 }

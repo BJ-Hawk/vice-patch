@@ -23,11 +23,14 @@ As versões seguintes podem atualizar-se sozinhas: a DLL procura uma versão nov
 - **Filtros de ecrã:** a vinheta escura, o tom amarelo-esverdeado, o grão, os efeitos de lente e a miragem de calor, cada um reduzido ou desligado na página Mods.
 - **Saltar o ecrã inicial:** passa sozinho o ecrã de título escuro.
 - **Cursor com comando:** quando joga com um comando, o ponteiro do rato deixa de aparecer no jogo. Volta ao primeiro toque no teclado ou no rato.
+- **Vibração:** com um comando, os ecrãs do próprio mod respondem a cada movimento e escolha com um impulso curto.
 - **Atualizações:** uma página em ecrã inteiro avisa no jogo quando há uma versão nova e instala-a se aceitar. Tem o seu próprio seletor de idioma.
 
 [docs/FEATURES.md](FEATURES.md) descreve cada um.
 
-O Vice Patch funciona com comandos Xbox e PlayStation (DualSense), além do teclado e do rato. Um comando PlayStation não precisa do Steam para percorrer as linhas Mods e Sair do jogo: o Vice Patch lê o comando a partir do que o próprio jogo lê.
+O Vice Patch confirma se a linha Definições do menu de pausa está lá antes de acrescentar Mods e Sair do jogo. Assim, as descrições e os contadores de artigos das lojas não aparecem mais do que uma vez quando é o próprio Vice Patch a acrescentar as linhas.
+
+O Vice Patch funciona com comandos Xbox e PlayStation (DualSense), além do teclado e do rato. Um comando PlayStation não precisa do Steam para percorrer as linhas Mods e Sair do jogo: o Vice Patch lê o comando a partir do que o próprio jogo lê. O mesmo se aplica a um launcher que cria o seu próprio programa de Windows a partir do jogo.
 
 ## Registos
 

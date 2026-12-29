@@ -23,11 +23,14 @@ Kolejne wersje mogą aktualizować się same: biblioteka szuka nowej wersji przy
 - **Filtry ekranu:** ciemna winieta, żółtozielony odcień, ziarno filmowe, efekty obiektywu i mgiełka upału, każdy osłabiany lub wyłączany na stronie Mods.
 - **Pomijanie startu:** samo przechodzi przez ciemny ekran tytułowy.
 - **Kursor przy padzie:** gdy grasz na padzie, wskaźnik myszy nie pojawia się już w grze. Wraca przy pierwszym użyciu klawiatury lub myszy.
+- **Wibracje:** przy grze na padzie własne ekrany moda odpowiadają na każdy ruch i wybór krótkim impulsem.
 - **Aktualizacje:** pełnoekranowa strona informuje w grze o nowej wersji i instaluje ją, jeśli się zgodzisz. Ma własny wybór języka.
 
 [docs/FEATURES.md](FEATURES.md) opisuje każdą z funkcji.
 
-Vice Patch działa z padami Xbox i PlayStation (DualSense) oraz z klawiaturą i myszą. Pad PlayStation nie potrzebuje Steam, aby poruszać się po wierszach Mods i Wyjdź z gry: Vice Patch odczytuje go z tego, co czyta sama gra.
+Vice Patch sprawdza, czy w menu pauzy jest wiersz Ustawienia, zanim doda Mods i Wyjdź z gry. Dzięki temu opisy i liczniki przedmiotów w sklepach nie pojawiają się po kilka razy, gdy Vice Patch sam dodaje wiersze.
+
+Vice Patch działa z padami Xbox i PlayStation (DualSense) oraz z klawiaturą i myszą. Pad PlayStation nie potrzebuje Steam, aby poruszać się po wierszach Mods i Wyjdź z gry: Vice Patch odczytuje go z tego, co czyta sama gra. To samo dotyczy launchera, który tworzy z gry własny program dla Windows.
 
 ## Logi
 

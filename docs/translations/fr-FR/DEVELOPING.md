@@ -12,6 +12,8 @@ src
 ├── shared            le code utilisé par plusieurs fonctions
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
+│   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
 │   ├── gamelang.cpp
@@ -29,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -43,6 +46,7 @@ src
     └── update
 tests                 les vérifications lancées par test.bat
 scripts               sign-update.ps1, qui signe une release
+tools                 programmes pour travailler sur le mod, aucun n'est dans la DLL (tools/docs/README.fr-FR.md)
 ```
 
 `main.cpp` démarre un thread qui appelle une fois l'`init` de chaque fonction puis son `tick` en boucle. Une `Feature` est un nom, un `init`, un `tick` et, en option, un `start`, un `busy` et un indicateur `first` (voir `src/shared/feature.h`). Le démarrage du jeu compte deux blocs : les fonctions marquées `first` commencent quand le jeu a démarré (`gamestart.cpp`) et les autres seulement quand plus aucune d'elles n'est `busy`. Aujourd'hui, le premier bloc est la mise à jour et pad cursor (le pointeur doit rester masqué sur la page de mise à jour). Les commandes du jeu sont trouvées et lui sont masquées dès son démarrage, pour que les pages du premier bloc puissent l'empêcher d'y réagir.
@@ -60,6 +64,7 @@ Pour ajouter un correctif, créez `src/features/<name>/`, écrivez une `Feature`
 | `pad.cpp` | les boutons de la manette par SDL3 et XInput, pour les touches auxquelles répondent nos écrans |
 | `inputblock.cpp` | masquer les commandes au jeu sur tous les chemins (la table du launcher, SDL, XInput, messages et interrogation du clavier) et ajouter des boutons de manette à ce qu'il lit |
 | `pausehook.cpp` | ajouter des lignes à la liste de pause du jeu pendant qu'il la construit, les distinguer de celles d'autres mods et repérer la validation dessus (la méthode est dans [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `extenderrows.cpp` | demander les deux lignes de pause à un extenseur de scripts quand un extenseur avec ses propres lignes est chargé |
 | `texthook.cpp` | nos propres textes pour les libellés du jeu |
 | `pausemenu.cpp` | quelle ligne de pause est sélectionnée et (pour la solution de repli) dessiner une ligne comme non sélectionnée avec le code du jeu |
 | `gamelang.cpp` | la langue réglée dans le jeu, lue dans le texte du menu pause |
@@ -69,6 +74,8 @@ Pour ajouter un correctif, créez `src/features/<name>/`, écrivez une `Feature`
 | `inifile.cpp` | met en page une section de ce fichier avec un titre et une description au-dessus de chaque groupe de réglages et une explication après chaque valeur, pour qu'il puisse être modifié à la main (`setValue` garde cette explication quand une valeur change) ; `src/settings_layout.cpp` liste les groupes de la section Vice Patch (une fonction qui y range un nouveau réglage ajoute son groupe) et `main.cpp` l'exécute une fois au début |
 | `ui.cpp` | la police des titres du jeu, les invites de la barre du bas et les touches et boutons qui y répondent |
 | `question.cpp` | le panneau de question dans le style du jeu, avec ses réponses, utilisé par Quitter le jeu et par la mise à jour |
+| `effect.cpp` | ce qu'est une vibration, indépendamment de toute manette : la force de chaque moteur au fil du temps, écrite en une ligne, comme `Effect().ms(35).right(9)` |
+| `rumble.cpp` | joue ces vibrations sur la manette utilisée, depuis son propre thread (XInput pour Xbox, rapports HID de sortie pour les manettes Sony), et contient la table des effets du mod, qu'un écran demande par leur nom, comme dans `rumble::play(rumble::Pulse::Move)` ; [Voltz](../../../tools/voltz/docs/README.fr-FR.md) les essaie sans le jeu |
 | `layered.h` | placer une fenêtre transparente sur la disposition 1080p du jeu et y dessiner |
 | `palms.cpp`, `palms_data.cpp` | les silhouettes de palmiers des pages en plein écran, à partir de deux masques |
 | `update/` | trouver une version plus récente, vérifier et remplacer les fichiers, et la façon dont les mods d'un même processus partagent la vérification (voir [UPDATING.md](UPDATING.md)) |

@@ -8,6 +8,7 @@
 #include "shared/inputblock.h"
 #include "shared/log.h"
 #include "shared/pad.h"
+#include "shared/rumble.h"
 #include "shared/settings.h"
 #include "shared/ui.h"
 #include "strings.h"
@@ -174,6 +175,8 @@ void tick(const Context& c) {
     };
     if (g_selected < 0) g_selected = firstSelectable(*tab);
     g_selected = std::clamp(g_selected, 0, (int)tab->rows.size() - 1);
+    const int wasTab = g_tab, wasRow = g_selected, wasValue = tab->rows[g_selected].item.value;
+    bool confirmed = false;
 
     ui::Keys k = ui::readKeys(), was = g_was;
     g_was = k;
@@ -181,15 +184,16 @@ void tick(const Context& c) {
     bool q = key('Q') || pad::down(pad::Button::LeftShoulder), e = key('E') || pad::down(pad::Button::RightShoulder);
     bool wasQ = g_wasQ, wasE = g_wasE;
     g_wasQ = q; g_wasE = e;
+    const bool l1 = q && !wasQ, r1 = e && !wasE;
 
-    if ((k.east && !was.east) || (k.back && !was.back)) { close(); return; }
+    if ((k.east && !was.east) || (k.back && !was.back)) { rumble::play(rumble::Pulse::Back); close(); return; }
     if (k.dir != was.dir && k.dir != 0) g_selected = move(*tab, g_selected, k.dir);   // the list wraps, as the game's do
-    if (q && !wasQ) switchTab(g_tab - 1);
-    if (e && !wasE) switchTab(g_tab + 1);
+    if (l1) switchTab(g_tab - 1);
+    if (r1) switchTab(g_tab + 1);
     Row& row = tab->rows[g_selected];
     if (selectable(row)) {
-        if ((k.south && !was.south) || (k.enter && !was.enter)) activate(row);
-        if ((k.west && !was.west) || (k.extra && !was.extra)) row.set(row.def);   // put the selected one back to its default
+        if ((k.south && !was.south) || (k.enter && !was.enter)) { activate(row); confirmed = true; }
+        if ((k.west && !was.west) || (k.extra && !was.extra)) { row.set(row.def); confirmed = true; }   // put the selected one back to its default
     }
 
     int side = sideways();
@@ -219,6 +223,11 @@ void tick(const Context& c) {
     // What the page shows is built again, with the values as they are after the input above.
     tabs = build(t);
     tab = &tabs[g_tab];
+    // A pulse for what the input did: L1 and R1 on their own side; else the selection moved, or the selected setting changed. Nothing
+    // at the end of a slider.
+    const bool moved = g_tab != wasTab || g_selected != wasRow;
+    if (l1 || r1) rumble::play(l1 ? rumble::Pulse::Left : rumble::Pulse::Right);
+    else if (moved || tab->rows[g_selected].item.value != wasValue) rumble::play(confirmed && !moved ? rumble::Pulse::Confirm : rumble::Pulse::Move);
     page::View v;
     v.title = L"Mods";
     for (const Tab& tb : tabs) v.tabs.push_back(tb.name);
@@ -245,6 +254,7 @@ void open() {
     g_sideSince = 0;
     g_selected = -1;   // the first setting is picked on the first tick
     g_updates = settings::getInt(kSection, settings::kUpdatesKey, 1, 0, 1);
+    rumble::play(rumble::Pulse::Confirm);
     inputblock::install(true);
     inputblock::hold(true);
     gamelang::start();

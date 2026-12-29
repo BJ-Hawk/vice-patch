@@ -18,7 +18,7 @@ O segundo bloco não espera mais de 15 segundos por uma verificação sem respos
 
 ## A página
 
-Um pôr do sol com silhuetas de palmeiras, desenhado em código a partir de duas máscaras (`src/shared/palms_data.cpp`), disposto como o ecrã de gravação do jogo: o título no canto superior esquerdo, os mods à esquerda, os detalhes e as notas de versão do mod selecionado à direita, os comandos no canto inferior direito. É uma janela transparente sobre toda a janela do jogo, que nunca toma o foco e mantém a entrada do jogo escondida enquanto está aberta.
+Um pôr do sol com silhuetas de palmeiras, desenhado em código a partir de duas máscaras (`src/shared/palms_data.cpp`), disposto como o ecrã de gravação do jogo: o título no canto superior esquerdo, os mods à esquerda, os detalhes e as notas de versão do mod selecionado à direita, os comandos no canto inferior direito. É uma janela transparente sobre toda a janela do jogo, que nunca toma o foco e mantém a entrada do jogo escondida enquanto está aberta. Cada coluna tem o seu controlo: cima e baixo (direcional, manípulo esquerdo ou setas) escolhem o mod, e o manípulo direito, Page Up e Page Down ou a roda do rato deslocam as notas.
 
 O céu demora algumas centenas de milissegundos a desenhar, por isso é desenhado uma vez por tamanho de janela e copiado depois. Se alguma janela ficar por cima da página, esta volta para o topo e regista-o.
 
@@ -26,7 +26,7 @@ Passos:
 
 1. **Perguntar:** uma linha por mod com a versão instalada e a nova. Confirmar atualiza; voltar significa mais tarde (não volta a perguntar durante um dia).
 2. **A atualizar:** enquanto um mod é instalado, a sua linha mostra a parte que já chegou e uma barra em baixo; um mod à espera da vez tem um anel vazio; um mod concluído tem um visto azul-esverdeado e um que falhou, um ponto de exclamação laranja. Os detalhes à direita dizem o mesmo por palavras. A seleção pode passar de um mod para outro a qualquer momento. Voltar esconde a página e a atualização continua.
-3. **Resultado:** "reinicie o jogo para concluir", ou que nada foi alterado. Fechar o jogo termina o jogo (e força ao fim de 10 segundos), continuar jogando esconde a página. Depois de uma atualização bem-sucedida, um terceiro comando propõe abrir o repositório no navegador para lhe dar uma estrela. É proposto uma vez por mod: `star=1` na secção do mod no `hexabyss-update.ini` impede que volte.
+3. **Resultado:** "reinicie o jogo para concluir", ou que nada foi alterado. Fechar o jogo termina o jogo (termina o processo assim que a janela dele desaparece, ou ao fim de 10 segundos), continuar jogando esconde a página. Depois de uma atualização bem-sucedida, um terceiro comando propõe abrir o repositório no navegador para lhe dar uma estrela. É proposto uma vez por mod: `star=1` na secção do mod no `hexabyss-update.ini` impede que volte.
 
 ## Idioma
 

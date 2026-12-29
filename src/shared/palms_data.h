@@ -1,4 +1,4 @@
-// The palm masks the page's background is drawn from: grey PNGs, white where the palm is (see tools/make_palms_data.py).
+// The palm masks the page's background is drawn from: grey PNGs, white where the palm is (see tools/design/palm-masks/make_palms_data.py).
 #pragma once
 #include <cstddef>
 

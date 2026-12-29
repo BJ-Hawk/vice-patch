@@ -10,6 +10,8 @@ Adresy i przesunięcia tej wersji gry są w [`src/shared/pausehook.cpp`](../../.
 
 Za każdym otwarciem menu pauzy gra czyta opis układu: sześć wierszy (od Mapy do Ustawień), każdy z własnymi elementami potomnymi, a na końcu ukryty panel stosu. Funkcja parsera czyta opis, a chwilę później podpinane są widżety. Lista ma jeden widżet wiersza na każdy wiersz opisu.
 
+Parser widzi też panele sklepów o tym samym kształcie. Zanim poprosisz o wiersze lub je skopiujesz, sprawdź, czy rodzic jest panelem stosowym, a wewnętrzna nazwa szóstego elementu to `PREFAB_List_Item_Settings`. W sklepie ten element może zawierać opis i licznik. Gdy widżety mają już etykiety do sprawdzenia, kopie są już w układzie.
+
 Wiersz dodaje się, kopiując opis wiersza Ustawień funkcją kopiującą samej gry i wpinając kopię do opisu, zanim przeczyta go parser. Gra buduje, ustawia i animuje wtedy kopię jak własne wiersze. Kopia zaczyna z trzema rzeczami, które należą do Ustawień i muszą się zmienić: nazwą, etykietą i ikoną.
 
 ## Zasady

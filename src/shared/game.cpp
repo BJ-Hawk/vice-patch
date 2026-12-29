@@ -1,11 +1,23 @@
 #include "shared/game.h"
 #include <windows.h>
+#include <cstring>
 #include "shared/log.h"
+#include "shared/pausecode.h"
 
 namespace {
 // The supported build, as its PE header says (link time and image size).
 constexpr uint32_t kBuildStamp = 0x6af783d4, kImageSize = 0x0b06d000;
-constexpr uintptr_t kLookPull = 0x00e4e3d0;   // a function whose first bytes identify the build when the header does not
+// When the header does not say it, the code does: functions this mod uses, most of which have to be where the build has them. Their
+// first bytes are left out, because a launcher or another mod writes its jump there.
+struct Code { uintptr_t at; const uint8_t* bytes; size_t size; };
+using namespace vp::pausehook;
+const Code kCode[] = {{kParse, kParseBytes, sizeof kParseBytes},       {kAttach, kAttachBytes, sizeof kAttachBytes},
+                      {kIsPanel, kIsPanelBytes, sizeof kIsPanelBytes}, {kCopy, kCopyBytes, sizeof kCopyBytes},
+                      {kInsert, kInsertBytes, sizeof kInsertBytes},    {kRoute, kRouteBytes, sizeof kRouteBytes}};
+constexpr size_t kJump = 5;
+constexpr int kEnough = 3;
+// The other check of the releases up to 1.2.0, kept so that no image they accepted is refused.
+constexpr uintptr_t kLookPull = 0x00e4e3d0;
 constexpr uint8_t kPrologue[8] = {0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x55, 0x53};
 constexpr uintptr_t kFrontend = 0x09848c01, kUserPause = 0x0abbe2e0, kMenuPause = 0x0abbe2e1, kSysPause = 0x07446278,
                     kExtraPause = 0x07453ed0;
@@ -83,17 +95,46 @@ bool headerMatches(uintptr_t base) {
            nt.FileHeader.TimeDateStamp == kBuildStamp && nt.OptionalHeader.SizeOfImage == kImageSize;
 }
 
-// The header is asked first: other mods hook the game's code (the function checked below among it) and leave the header alone.
-// The code still counts, for a launcher that rewrites the header.
-bool isGame(uintptr_t base) {
+int codeMatches(uintptr_t base) {
+    int n = 0;
+    for (const Code& c : kCode) {
+        uint8_t found[32];
+        size_t size = c.size - kJump;
+        if (game::copy(found, base + c.at + kJump, size) && !memcmp(found, c.bytes + kJump, size)) n++;
+    }
+    return n;
+}
+
+bool prologueMatches(uintptr_t base) {
+    uint8_t found[sizeof kPrologue];
+    return game::copy(found, base + kLookPull, sizeof found) && !memcmp(found, kPrologue, sizeof found);
+}
+
+// Whether the code there can be run. A launcher may keep a second copy of the game, byte for byte, that it only reads: that is
+// not the game being played, and its state says nothing.
+bool runs(uintptr_t addr) {
+    MEMORY_BASIC_INFORMATION mbi;
+    return VirtualQuery(reinterpret_cast<void*>(addr), &mbi, sizeof mbi) && mbi.State == MEM_COMMIT &&
+           (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY));
+}
+
+// Any of the three is enough, in code that can be run. The functions count for a launcher that runs its own copy of the game,
+// with another header. `matches`, when given, gets how many of them are there.
+bool isGame(uintptr_t base, int* matches = nullptr) {
     uint16_t mz;
     if (!readable(base, 2) || !peek(base, mz) || mz != 0x5A4D) return false;
-    if (headerMatches(base)) return true;
-    if (!readable(base + kLookPull, 8)) return false;
-    for (int i = 0; i < 8; i++) {
-        uint8_t b;
-        if (!peek(base + kLookPull + i, b) || b != kPrologue[i]) return false;
-    }
+    int n = codeMatches(base);
+    if (matches) *matches = n;
+    return (n >= kEnough || headerMatches(base) || prologueMatches(base)) && runs(base + kLookPull);
+}
+
+bool take(uintptr_t base) {
+    MEMORY_BASIC_INFORMATION mbi{};
+    VirtualQuery(reinterpret_cast<void*>(base), &mbi, sizeof mbi);
+    g_base = base;
+    vp::log("game image at %p (header %s, %d of %d functions, %s memory)", reinterpret_cast<void*>(base),
+            headerMatches(base) ? "matches" : "differs", codeMatches(base), static_cast<int>(ARRAYSIZE(kCode)),
+            mbi.Type == MEM_IMAGE ? "image" : mbi.Type == MEM_MAPPED ? "mapped" : "private");
     return true;
 }
 }  // namespace
@@ -125,25 +166,33 @@ bool copy(void* dst, uintptr_t src, size_t n) {
 }
 uintptr_t hudComponent(uint32_t hash) { return g_base ? findComponent(hash) : 0; }
 // Finds the title's image. It is mapped by the launcher's own loader, so it is not in the module list: look at the start of
-// every allocation for a PE header with the right function inside.
+// every allocation for a PE header with the game's code inside. Of several, the one loaded as a program wins over a mapped or
+// private one, wherever each is.
 bool attach() {
     if (g_base) return true;
-    static bool reported;
+    static int closest = -1;   // the most functions an image has had, as last logged: what a report of "not found" is read by
     if (isGame(0x140000000ull)) return g_base = 0x140000000ull, vp::log("game image at the preferred base"), true;
     MEMORY_BASIC_INFORMATION mbi;
+    int best = -1;
+    void* bestAt = nullptr;
+    uintptr_t other = 0;   // the game, but not loaded as a program: taken when none is
     for (uintptr_t p = 0x10000; p < 0x7FFFFFFE0000ull && VirtualQuery(reinterpret_cast<void*>(p), &mbi, sizeof mbi); p += mbi.RegionSize) {
         uintptr_t at = reinterpret_cast<uintptr_t>(mbi.BaseAddress);
         uint16_t mz;
         if (mbi.State != MEM_COMMIT || mbi.AllocationBase != mbi.BaseAddress || !peek(at, mz) || mz != 0x5A4D) continue;
-        if (isGame(at)) return g_base = at, vp::log("game image at %p (header %s)", mbi.BaseAddress, headerMatches(at) ? "matches" : "differs"), true;
-        if (!reported) {
-            uint8_t b[8] = {};
-            if (readable(at + kLookPull, 8)) for (int i = 0; i < 8; i++) peek(at + kLookPull + i, b[i]);
-            vp::log("a PE image at %p (type %lx) is not the supported build: bytes at the check %02x %02x %02x %02x %02x %02x %02x %02x",
-                    mbi.BaseAddress, mbi.Type, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        int n = 0;
+        if (isGame(at, &n)) {
+            if (mbi.Type == MEM_IMAGE) return take(at);
+            if (!other) other = at;
         }
+        if (n > best) best = n, bestAt = mbi.BaseAddress;
     }
-    if (!reported) vp::log("no game image found yet"), reported = true;
+    if (other) return take(other);
+    if (best > closest) {
+        closest = best;
+        vp::log("no game image found yet: the closest, at %p, has %d of %d functions%s", bestAt, best, static_cast<int>(ARRAYSIZE(kCode)),
+                best >= kEnough && !runs(reinterpret_cast<uintptr_t>(bestAt) + kLookPull) ? ", in memory that does not run" : "");
+    }
     return false;
 }
 

@@ -2,6 +2,7 @@
 // are made of plain memory here, laid out as the code reads them, and the game's own functions (copy, link, find an attribute) are small
 // stand-ins. Nothing needs the game.
 #include "../src/shared/pausehook.cpp"
+#include "../src/shared/texthook.cpp"   // for the stand-in of the game's text lookup
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -60,8 +61,8 @@ const char* nameText(void* row) {
     return "";
 }
 // The pause list's source as the game ships it: six rows and the hidden stack panel, inside a stack panel of its own.
-void* gameSource() {
-    static const char* names[6] = {"pm_map_000", "pm_game_00", "pm_store_0", "pm_help_00", "pm_photo_0", "pm_setting"};
+void* gameSource(const char* settingsName = "PREFAB_List_Item_Settings") {
+    const char* names[6] = {"pm_map_000", "pm_game_00", "pm_store_0", "pm_help_00", "pm_photo_0", settingsName};
     void* holder = stackNode();
     void* element = mk();
     addChild(holder, element);
@@ -110,7 +111,8 @@ void standInInsert(void* copy, void* previous) {
 }
 int g_routed;
 int standInRoute(void*, void*) { g_routed++; return 0; }
-void standInParse(void*, void*, void*) {}
+int g_parses;
+void standInParse(void*, void*, void*) { g_parses++; }
 void (*g_insideAttach)(void* list);   // what the hooks of other mods do while the game attaches the widgets
 void* g_list_under_test;
 void standInAttach(void*, void*, uint8_t) { if (g_insideAttach) g_insideAttach(g_list_under_test); }
@@ -205,6 +207,7 @@ void reset() {
     g_insert = standInInsert;
     g_route = standInRoute;
     g_parse = standInParse;
+    g_parses = 0;
     g_attach = standInAttach;
     g_insideAttach = nullptr;
     g_looking = 0;
@@ -367,6 +370,59 @@ void sourceChecks() {
     CHECK(isListSource(many));   // rows of other mods do not hide the list
 }
 
+// The shop's product panel has the same stack shape as a pause list extended by three mods.
+// The two passes must both reach the game without adding copies or starting a pause widget search.
+void shopLayoutStaysIntact() {
+    reset();
+    void* panel = stackNode();
+    nameAttr(panel, "PRE_Product_Info_Panel");
+    void* element = mk();
+    addChild(panel, element);
+    const char* counter = "GRD_Description_And_Counter_Container";
+    for (int i = 0; i < 9; i++) addChild(element, sourceRow(i == 5 ? counter : "product_item", 0x300u + i));
+    addChild(element, stackNode());
+    void* original[10];
+    for (int i = 0; i < 10; i++) original[i] = sourceAt(element, i);
+    CHECK(!isListSource(element));
+    for (int pass = 0; pass < 2; pass++) {
+        parseDetour(nullptr, element, nullptr);
+        CHECK(rowsOf(element) == 10);
+        CHECK(g_doneAt == 0 && g_looking == 0);
+    }
+    CHECK(g_parses == 2);
+    for (int i = 0; i < 10; i++) CHECK(sourceAt(element, i) == original[i]);
+    CHECK(strcmp(nameText(original[5]), counter) == 0);
+    CHECK(g_rowsOn && g_ok);
+    openMenu(gameSource(), nullptr, nullptr);
+    CHECK(places(0) == 6 && places(1) == 7);
+}
+
+void onlyTheSettingsSourceMatches() {
+    reset();
+    // Keep the label hash and shape of a real pause list. Only the source name differs.
+    for (const char* name : {"GRD_Description_And_Counter_Container", "PREFAB_List_Item_SettingsExtra",
+                             "PREFAB_List_Item_Settin~V", "other_row"}) {
+        void* element = gameSource(name);
+        parseDetour(nullptr, element, nullptr);
+        CHECK(rowsOf(element) == 7 && g_doneAt == 0 && g_looking == 0);
+    }
+    void* element = gameSource();
+    void* attr = at<void*>(sourceAt(element, 5), kSourceFirst);
+    at<const char*>(attr, 0) = "Other";
+    CHECK(!isListSource(element));
+    at<const char*>(attr, 0) = "Name";
+    at<uint32_t>(attr, 0x5c) = 1;   // invalid buffer
+    CHECK(!isListSource(element));
+    at<uint32_t>(attr, 0x5c) = 64;
+    at<uint32_t>(attr, 0x58)++;     // extra trailing null in the source buffer
+    CHECK(isListSource(element));
+    void* holder = at<void*>(element, kSourceParent);
+    at<const char*>(at<void*>(holder, kSourceFirst), 8) = "rage__fwuiGrid";
+    CHECK(!isListSource(element));
+    parseDetour(nullptr, element, nullptr);
+    CHECK(g_doneAt == 0 && g_looking == 0);
+}
+
 void namesRunOut() {
     reset();
     void* element = gameSource();
@@ -397,6 +453,61 @@ void secondOpeningStartsAgain() {
     foreignSourceRow(again, 0);
     openMenu(again, nullptr, foreignRelabelsSeventh);
     CHECK(places(0) == 7 && places(1) == 8 && ownRow(7) == 0 && ownRow(8) == 1);
+}
+
+// The extender's rows: their words are answered by its text lookup, and our icons are on them from the first opening.
+struct Words { const void* const* vtable; const char* text; };
+bool readWords(void* self, int, void* record) {
+    memcpy(static_cast<uint8_t*>(record) + 0x18, &static_cast<Words*>(self)->text, sizeof(char*));
+    return true;
+}
+const void* const kWordsVt[2] = {nullptr, reinterpret_cast<const void*>(&readWords)};
+Words g_modsWords = {kWordsVt, "Mods"}, g_exitWords = {kWordsVt, "Exit game"};
+constexpr uint32_t kTheirMods = 0x4C415251, kTheirExit = 0x4C415252;
+void* standInLookup(void*, uint32_t hash, uint8_t, void*) {
+    return hash == kTheirMods ? &g_modsWords : hash == kTheirExit ? &g_exitWords : nullptr;
+}
+int standInRowAdd(void*, const char*, uint32_t* id) { *id = 1; return 0; }
+int standInRowRemove(void*, uint32_t) { return 0; }
+int standInTable(void* out, uint32_t size) {
+    vp::extenderrows::Api api = {};
+    api.size = size;
+    api.available = 1;
+    api.rowAdd = standInRowAdd;
+    api.rowRemove = standInRowRemove;
+    memcpy(out, &api, size);
+    return 1;
+}
+void extenderIcons() {
+    reset();
+    CHECK(vp::extenderrows::takeFrom(standInTable, "Mods", "Exit game"));
+    vp::texthook::g_original = standInLookup;
+    vp::texthook::g_installed = true;
+    void* list = mk();
+    at<uint8_t>(list, kPanelMark) = 1;
+    g_widgets.clear();
+    for (int i = 0; i < 5; i++) g_widgets.push_back(widgetRow(0x1000u + i, false));
+    g_widgets.push_back(widgetRow(kSettingsLabel, true));
+    g_widgets.push_back(widgetRow(kTheirMods, true));
+    g_widgets.push_back(widgetRow(kTheirExit, true));
+    publish(list);
+    adopt(list);   // nothing was drawn yet
+    CHECK(iconOf(g_widgets[5]) == kFromSettings.plain);
+    CHECK(iconOf(g_widgets[6]) == kIcon[1].plain && iconOf(g_widgets[7]) == kIcon[2].plain);
+
+    // The language changes in the game: the rows say it, though the extender still holds the words it was asked with.
+    auto says = [](uint32_t label) {
+        uint64_t table = 0, found = 0;
+        return std::string(vp::texthook::wordsOf(vp::texthook::detour(&table, label, 0, &found)));
+    };
+    CHECK(says(kTheirExit) == "Exit game");
+    vp::texthook::set(1, L"Sair do jogo");
+    CHECK(says(kTheirExit) == "Sair do jogo" && says(kTheirMods) == "Mods");
+    g_rowsOn = true;
+    g_list = reinterpret_cast<uintptr_t>(list);
+    at<uint64_t>(at<void**>(g_widgets[7], kChildArray)[1], kResolvedOffset) = 0xABCD;
+    refreshLabels();   // the menu is up: the row looks its words up again
+    CHECK(resolvedOf(g_widgets[7]) == 0 && labelOf(g_widgets[7]) == kTheirExit);
 }
 
 void acceptTests() {
@@ -431,9 +542,12 @@ int main() {
     refreshOnlyTouchesOurRows();
     nothingChangesWhenTheListIsNotThere();
     sourceChecks();
+    shopLayoutStaysIntact();
+    onlyTheSettingsSourceMatches();
     namesRunOut();
     secondOpeningStartsAgain();
     acceptTests();
+    extenderIcons();   // last: the rows stay taken from the extender
     if (g_failed) { printf("%d checks failed\n", g_failed); return 1; }
     printf("pause row checks passed\n");
     return 0;

@@ -95,6 +95,9 @@ Keys readKeys() {
     int side = 0;
     if (key(VK_LEFT) || pad::down(pad::Button::LeftShoulder)) side = -1;
     else if (key(VK_RIGHT) || pad::down(pad::Button::RightShoulder)) side = 1;
-    return {pad::down(pad::Button::South), pad::down(pad::Button::East), pad::down(pad::Button::West), key(VK_RETURN), key(VK_ESCAPE) || key(VK_BACK), key('X'), key(VK_LBUTTON), dir, side};
+    int scroll = pad::rightDirection();
+    if (key(VK_PRIOR)) scroll = -1;
+    else if (!scroll && key(VK_NEXT)) scroll = 1;
+    return {pad::down(pad::Button::South), pad::down(pad::Button::East), pad::down(pad::Button::West), key(VK_RETURN), key(VK_ESCAPE) || key(VK_BACK), key('X'), key(VK_LBUTTON), dir, side, scroll};
 }
 }  // namespace vp::ui

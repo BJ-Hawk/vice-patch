@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        shell: cmd
+        run: call test.bat
+      - name: Build the DLL
+        shell: cmd
+        run: call build.bat
+      - name: Build Voltz
+        shell: cmd
+        run: call tools\voltz\build.bat no-run
+      - name: Check Voltz
+        shell: cmd
+        run: call tools\voltz\test.bat

@@ -18,8 +18,10 @@
 #include "shared/pausehook.h"
 #include "shared/pausemenu.h"
 #include "shared/question.h"
+#include "shared/rumble.h"
 #include "shared/texthook.h"
 #include "shared/save_sprite.h"
+#include "shared/window.h"
 #include <cmath>
 
 namespace vp::exit_game {
@@ -134,6 +136,7 @@ void startSave(const Context& c) {
     if (closeAt || failureChoice || saving) return;   // already working: the row is greyed, a click does nothing
     saving = true;
     needRequest = true;
+    rumble::play(rumble::Pulse::Confirm);
     paused = haveHeld = cancelledOnPause = inflightOnPause = false;
     stripAt = exitAt = 0;
     held = autosave::Outcome::None;
@@ -201,6 +204,7 @@ void openQuitConfirm() {
     confirmQuit = true;
     if (question::isOpen()) question::close();
     shownStage = 0;
+    rumble::play(rumble::Pulse::Confirm);
     question::open({L"Are you sure you want to quit without saving?", L"", L"Quit without saving", L"Keep saving"});
 }
 
@@ -309,7 +313,7 @@ void tick(const Context& c) {
             shownStage = 0;
             closeAt = 0;
             log("exit-game: requesting normal window close");
-            PostMessageW(c.window, WM_CLOSE, 0, 0);
+            closeGame(c.window, c.now);
         } else {
             closeAt = 0;
             question::notice(L"Exit unavailable", L"The game window could not be found.", false);
@@ -330,7 +334,7 @@ void tick(const Context& c) {
             log("exit-game: player confirmed quit without saving");
             confirmQuit = false;
             question::close();
-            PostMessageW(c.window, WM_CLOSE, 0, 0);
+            closeGame(c.window, c.now);
         } else if (answer != question::Answer::None) {
             log("exit-game: player kept saving");
             confirmQuit = false;
@@ -344,7 +348,7 @@ void tick(const Context& c) {
             question::close();
             if (answer == question::Answer::Yes && c.focused && c.window) {
                 log("exit-game: player chose quit without saving");
-                PostMessageW(c.window, WM_CLOSE, 0, 0);
+                closeGame(c.window, c.now);
             } else {
                 log("exit-game: returned to game after unconfirmed save");
             }

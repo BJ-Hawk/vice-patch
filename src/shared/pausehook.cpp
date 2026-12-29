@@ -14,17 +14,20 @@
 #include <atomic>
 #include <cstring>
 #include <string>
+#include "extenderrows.h"
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "pausecode.h"
+#include "texthook.h"
 
 namespace vp::pausehook {
 namespace {
 // One game build: the supported one. The bytes are checked before anything is written.
-constexpr uintptr_t kParse = 0x4062610, kAttach = 0x57E5AB0, kIsPanel = 0x593240, kAttr = 0x44FDF0;
-constexpr uintptr_t kCopy = 0x40786E0, kInsert = 0x4FB59E0, kRoute = 0x22BEE30;   // copy a source element, link it after another; route a command
+constexpr uintptr_t kAttr = 0x44FDF0;
 constexpr uintptr_t kRowVt = 0x6310470, kTextVt = 0x61A2C90, kTextDerivedVt = 0x61A38E0;
 constexpr uint32_t kSettingsLabel = 0x2226FB22u;   // the text hash of the Settings row's label
+constexpr int kSettingsIndex = 5;   // the source row we copy
 constexpr size_t kLabelOffset = 0x198, kChildCount = 0x16C, kChildArray = 0x170;
 constexpr size_t kSourceFirst = 0x48, kSourceNext = 0x30, kSourceParent = 0x28;   // the layout source's children are a linked list
 constexpr uintptr_t kAcceptEventVt = 0x6318160;   // the vtable of the command a press of Accept sends
@@ -34,13 +37,7 @@ constexpr uint64_t kPauseIconSet = 0xF12C8D5E71C5119Bull;   // the texture set o
 constexpr uint32_t kHighlightLatch = 0x2000;
 constexpr int kAttaches = 20;   // attaches searched after the source is met: the one that carries the list is not always the first
 
-const uint8_t kParseBytes[] = {0x55, 0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0xA8, 0, 0, 0};
-const uint8_t kAttachBytes[] = {0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x50, 0x80, 0xB9, 0x7E, 0x01, 0, 0, 0};
-const uint8_t kIsPanelBytes[] = {0x56, 0x57, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x8D, 0x7C, 0x24, 0x24, 0x48, 0x89, 0xCE, 0x48, 0x89, 0xF9};
 const uint8_t kAttrBytes[] = {0x48, 0x83, 0xC1, 0x08, 0xE9};
-const uint8_t kCopyBytes[] = {0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x89, 0xCF, 0xB9, 0x68, 0, 0, 0};
-const uint8_t kInsertBytes[] = {0x56, 0x57, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x39, 0xCA, 0x74, 0x38, 0x48, 0x89, 0xD6, 0x48, 0x89, 0xCF};
-const uint8_t kRouteBytes[] = {0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x89, 0xCF, 0x48, 0x89, 0xD6, 0x8B, 0x49, 0x1C};
 
 
 using ParseFn = void (*)(void*, void*, void*);
@@ -94,25 +91,6 @@ void* childAt(void* node, int index) {
     return c;
 }
 
-// The list's source: the first six children rows with children of their own, the last a stack panel, and any rows other mods added
-// between them. The parser is given every array of every file the game loads, so most calls end at the first check.
-bool isListSource(void* element) {
-    __try {
-        int n = childCount(element);
-        if (n < 7) return false;
-        for (int i = 0; i < 6; i++) {
-            void* row = childAt(element, i);
-            if (!row || childCount(row) == 0) return false;
-        }
-        void* stack = childAt(element, n - 1);
-        if (!stack || childCount(stack) == 0) return false;
-        void* attr = g_findAttr(stack, "type");   // kind 0 = a string value
-        if (!attr || rd<uint8_t>(attr, 0x10) != 0) return false;
-        const char* type = rd<const char*>(attr, 8);
-        return type && strcmp(type, "rage__fwuiStackPanel") == 0;
-    } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-}
-
 // Only a panel has a child list at +0x16C/+0x170; a leaf has other data there.
 bool holdsChildren(void* node) { return node && g_isPanel(node) != nullptr; }
 
@@ -140,6 +118,29 @@ bool nameOf(void* row, char*& bytes, uint32_t& size, uint32_t& room) {
     return false;
 }
 
+// The list's source: six rows with children of their own, the sixth named as the Settings row is, then any rows other mods added, a
+// stack panel last, and a stack panel as its parent. The parser is given every array of every file the game loads, so most calls end at
+// the first check. Two other layouts have this shape: a screen the game loads at boot has it inside a grid, and the shop's product
+// panel has its description and counter where Settings is. The label check at widget attach time comes too late for either.
+bool isListSource(void* element) {
+    __try {
+        int n = childCount(element);
+        if (n < 7) return false;   // other mods can add rows between Settings and the last panel
+        for (int i = 0; i < kSettingsIndex; i++) {
+            void* row = childAt(element, i);
+            if (!row || childCount(row) == 0) return false;
+        }
+        void* settings = childAt(element, kSettingsIndex);
+        if (!settings || childCount(settings) == 0) return false;
+        void* stack = childAt(element, n - 1);
+        if (!stack || childCount(stack) == 0 || !isStack(stack)) return false;
+        char* name = nullptr;
+        uint32_t size = 0, room = 0;
+        return nameOf(settings, name, size, room) && strcmp(name, "PREFAB_List_Item_Settings") == 0 &&
+               isStack(rd<void*>(element, kSourceParent));
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+
 bool renameCopy(void* source, void* copy, void* list) {
     char *from = nullptr, *to = nullptr;
     uint32_t fromSize = 0, toSize = 0, fromRoom = 0, toRoom = 0;
@@ -163,7 +164,7 @@ bool renameCopy(void* source, void* copy, void* list) {
 // Copies the Settings row's source (the sixth child) once for each added row and links the copies after the last row, before the
 // hidden panel. Other mods put theirs next to Settings, so a mod that counts on the seventh row does not land on these.
 void insertRows(void* element) {
-    void* source = childAt(element, 5);
+    void* source = childAt(element, kSettingsIndex);
     void* previous = childAt(element, childCount(element) - 2);
     for (int i = 0; source && previous && i < g_rowCount; i++) {
         void* copy = g_copy(source);
@@ -212,12 +213,10 @@ bool find(Walk& w, void* root) {
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 
-// Our rows go into the pause list only: a screen the game loads at boot has a list of the same shape inside a grid, where a copy of the
-// Settings row would break the layout. The list's own parent is a stack panel too.
+// The sizing and fill passes share a verified pause list. Insert once.
 void addRowsTo(void* element) {
     __try {
         for (void* done : g_done) if (done == element) return;
-        if (!isStack(rd<void*>(element, kSourceParent))) return;
         g_done[g_doneAt++ % 4] = element;
         insertRows(element);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -226,10 +225,20 @@ void addRowsTo(void* element) {
     }
 }
 
+// With a script extender loaded the two rows are asked from it, before it reads this list, and none is copied here.
+bool fromExtender(void* element) {
+    for (void* done : g_done) if (done == element) return false;   // it has our copies already
+    __try { return g_rowCount == 2 && extenderrows::take(texthook::text(0), texthook::text(1)); }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        log("pausehook: asking the extender for the rows faulted, ours are added");
+        return false;
+    }
+}
+
 void parseDetour(void* parser, void* element, void* destination) {
     if (g_ok && element && isListSource(element)) {
         g_looking = kAttaches;
-        if (g_rowsOn) addRowsTo(element);
+        if (g_rowsOn && !fromExtender(element)) addRowsTo(element);
     }
     g_parse(parser, element, destination);
 }
@@ -268,6 +277,51 @@ void reicon(void* node, const IconPair& to, int depth) {
 }
 
 bool isRow(void* node) { return node && rd<uintptr_t>(node, 0) == g_base + kRowVt; }
+
+// The label that tells our row `i` apart: the one given to it here, or the extender's.
+uint32_t labelOf(int i) { return extenderrows::taken() ? texthook::extenderHash(i) : g_rows[i].label; }
+
+// Looks up the texts under `node`, so the extender's words are matched to their labels before the menu first draws them.
+void resolveLabels(void* node, int depth) {
+    if (!node || depth > 8) return;
+    uintptr_t vt = rd<uintptr_t>(node, 0);
+    if (vt == g_base + kTextVt || vt == g_base + kTextDerivedVt) {
+        texthook::resolve(rd<uint32_t>(node, kLabelOffset));
+        return;
+    }
+    if (!holdsChildren(node)) return;
+    uint32_t count = rd<uint32_t>(node, kChildCount);
+    void* const* children = rd<void* const*>(node, kChildArray);
+    if (!children || count == 0 || count > 512) return;
+    for (uint32_t i = 0; i < count; i++) resolveLabels(children[i], depth + 1);
+}
+
+// The rows are the extender's: they get our icons. When the list came without them, they are given back and ours are copied
+// into the next one.
+void adopt(void* list) {
+    __try {
+        uint32_t count = rd<uint32_t>(list, kChildCount);
+        void* const* children = rd<void* const*>(list, kChildArray);
+        int rows = 0;
+        for (uint32_t i = 0; i < count; i++) {
+            if (!isRow(children[i])) continue;
+            rows++;
+            resolveLabels(children[i], 0);
+            for (int r = 0; r < g_rowCount; r++) {
+                const Row& want = g_rows[r];
+                if (labelOf(r) && hasLabel(children[i], labelOf(r), 0) && want.icon > 0 &&
+                    want.icon < static_cast<int>(sizeof kIcon / sizeof kIcon[0]))
+                    reicon(children[i], kIcon[want.icon], 0);
+            }
+        }
+        if (rows < 6 + g_rowCount) {
+            log("pausehook: the extender's rows did not show (%d rows), ours are added from the next opening", rows);
+            extenderrows::drop();
+        } else log("pausehook: %d rows in the list, the extender's among them", rows);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        log("pausehook: setting up the extender's rows faulted");
+    }
+}
 
 // The added rows are the last ones that still show the Settings label: the game's own comes before them, and the rows other mods added
 // have their own text by now. They are found by what they are, not by where they stand, because a mod may put a row anywhere in the
@@ -327,7 +381,10 @@ void attachDetour(void* node, void* root, uint8_t first) {
         } else if (--g_looking == 0) log("pausehook: the pause list was not among the widgets of the attaches after its source");
     }
     g_attach(node, root, first);
-    if (found && g_rowsOn) customize(found);   // after the hooks of other mods, so a label they put on an added row does not stay
+    if (found && g_rowsOn) {   // after the hooks of other mods, so a label they put on an added row does not stay
+        if (extenderrows::taken()) adopt(found);
+        else customize(found);
+    }
 }
 }  // namespace
 
@@ -384,7 +441,7 @@ void refreshLabels() {
         void* const* children = rd<void* const*>(reinterpret_cast<void*>(list), kChildArray);
         for (uint32_t i = 0; i < count; i++)
             for (int r = 0; r < g_rowCount; r++)
-                if (isRow(children[i]) && hasLabel(children[i], g_rows[r].label, 0)) relabel(children[i], g_rows[r].label, 0);
+                if (isRow(children[i]) && labelOf(r) && hasLabel(children[i], labelOf(r), 0)) relabel(children[i], labelOf(r), 0);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
@@ -396,7 +453,7 @@ int ownRow(int place) {
         void* const* children = rd<void* const*>(reinterpret_cast<void*>(list), kChildArray);
         if (static_cast<uint32_t>(place) >= count || !isRow(children[place])) return -1;
         for (int i = 0; i < g_rowCount; i++)
-            if (hasLabel(children[place], g_rows[i].label, 0)) return i;
+            if (labelOf(i) && hasLabel(children[place], labelOf(i), 0)) return i;
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return -1;
 }

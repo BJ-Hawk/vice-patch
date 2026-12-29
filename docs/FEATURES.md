@@ -11,6 +11,7 @@ Everything Vice Patch does, one section per feature. Each feature also has a REA
 | [Screen filters](#screen-filters) | takes the game's vignette, colour tint, grain, lens effects and heat haze off |
 | [Skip start](#skip-start) | passes the dark title screen by itself |
 | [Pad cursor](#pad-cursor) | hides the mouse pointer while a pad is in use |
+| [Vibration](#vibration) | the pad answers what you do on Vice Patch's screens |
 
 The game's language is read from its own pause-menu text, so the Exit game row and its question follow the language set in the game.
 
@@ -54,3 +55,15 @@ Details: [src/features/mods-menu/README.md](../src/features/mods-menu/README.md)
 The game puts a dark vignette on the edges and top of the screen, a warm yellow-green tint over the picture, and, in some effects, film grain, lens fringes and distortion, and heat haze over hot ground. Each one has a slider on the Vice Patch tab of the Mods page: 0 takes it off, 10 keeps the game's own (the default). The choice is remembered.
 
 Details: [src/features/filters/README.md](../src/features/filters/README.md).
+
+## Vibration
+
+When you play with a pad, Vice Patch's own screens answer with a short pulse of its motors.
+
+- Mods page: a pulse when it opens, on each move between rows, on each change of a value and on going back. L1 (LB) is felt on the left side of the pad and R1 (RB) on the right.
+- Exit game: a pulse when the question opens, and on Yes or No.
+- Update page: a double pulse when it appears, a pulse on each choice, and one at the end that tells whether the update worked.
+- Keyboard and mouse never make the pad vibrate, and there is no setting to turn vibration off.
+- It is made for Xbox pads, DualSense, DualSense Edge and DualShock 4, over USB or Bluetooth. So far it has been tried on a DualSense over USB.
+
+Details: [DEVELOPING.md](DEVELOPING.md).

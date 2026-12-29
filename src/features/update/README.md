@@ -18,7 +18,7 @@ The second block does not wait longer than 15 seconds for a check that has not a
 
 ## The page
 
-A sunset with palm silhouettes, drawn in code from two masks (`src/shared/palms_data.cpp`), laid out like the game's save screen: the title at the top left, the mods on the left, the selected mod's details and release notes on the right, the prompts at the bottom right. It is a transparent window over the game's whole window that never takes focus, and it keeps the game's input hidden while it is up.
+A sunset with palm silhouettes, drawn in code from two masks (`src/shared/palms_data.cpp`), laid out like the game's save screen: the title at the top left, the mods on the left, the selected mod's details and release notes on the right, the prompts at the bottom right. It is a transparent window over the game's whole window that never takes focus, and it keeps the game's input hidden while it is up. Each column has its own control: up and down (D-pad, left stick or arrow keys) pick the mod, and the right stick, Page Up and Page Down or the mouse wheel scroll its notes.
 
 The sky takes a few hundred milliseconds to draw, so it is drawn once per window size and copied afterwards. If any window ends up above the page, it puts itself back on top and logs it.
 
@@ -26,7 +26,7 @@ Steps:
 
 1. **Ask:** one row per mod with the installed and the new version. Confirm updates; back means later (not again for a day).
 2. **Updating:** while a mod installs, its row shows the share that has arrived and a bar along its bottom; a mod waiting for its turn has a hollow ring; a mod that is done has a teal check and one that failed an orange exclamation mark. The details on the right say the same in words. The selection can move between mods at any time. Back hides the page and the update goes on.
-3. **Result:** "restart the game to finish", or that nothing was changed. Close game ends the game (and forces it after 10 seconds), keep playing hides the page. After an update that worked, a third prompt offers to open the repository in the browser to star it. It is offered once per mod: `star=1` in the mod's section of `hexabyss-update.ini` stops it coming back.
+3. **Result:** "restart the game to finish", or that nothing was changed. Close game ends the game (ending the process as soon as its window is gone, or after 10 seconds), keep playing hides the page. After an update that worked, a third prompt offers to open the repository in the browser to star it. It is offered once per mod: `star=1` in the mod's section of `hexabyss-update.ini` stops it coming back.
 
 ## Language
 

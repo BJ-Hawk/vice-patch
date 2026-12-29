@@ -12,6 +12,8 @@ src
 ├── shared            多个功能使用的代码
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
+│   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
 │   ├── gamelang.cpp
@@ -29,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -43,6 +46,7 @@ src
     └── update
 tests                 由 test.bat 运行的检查
 scripts               sign-update.ps1，用于签名发行版
+tools                 开发模组用的程序，均不包含在 DLL 中 (tools/docs/README.zh-CN.md)
 ```
 
 `main.cpp` 启动一个线程，对每个功能调用一次 `init`，然后循环调用其 `tick`。一个 `Feature` 由名称、`init`、`tick` 组成，并可选带 `start`、`busy` 和 `first` 标志（见 `src/shared/feature.h`）。游戏启动分为两个阶段：标记为 `first` 的功能在游戏启动后开始（`gamestart.cpp`），其余功能要等它们都不再 `busy` 时才开始。目前第一阶段是更新器和 pad cursor（指针在更新页面上必须保持隐藏）。游戏一启动就会找到它的输入并对游戏隐藏，使第一阶段的页面能阻止游戏对输入作出反应。
@@ -60,6 +64,7 @@ scripts               sign-update.ps1，用于签名发行版
 | `pad.cpp` | 来自 SDL3 和 XInput 的手柄按钮，用于我们自己画面响应的按键 |
 | `inputblock.cpp` | 在每条路径上对游戏隐藏输入（启动器的表、SDL、XInput、键盘消息和轮询），并向游戏读取的内容添加手柄按钮 |
 | `pausehook.cpp` | 在游戏构建暂停列表时添加行，将它们与其他模组的行区分开，并察觉在其上的确认（方法见 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)） |
+| `extenderrows.cpp` | 当加载了自带暂停行的脚本扩展器时，向它申请两个暂停行 |
 | `texthook.cpp` | 游戏标签使用的自定义文字 |
 | `pausemenu.cpp` | 哪一行暂停项被选中，以及（备用方式中）用游戏自身代码把某行画成未选中 |
 | `gamelang.cpp` | 游戏中设置的语言，从暂停菜单文字读取 |
@@ -69,6 +74,8 @@ scripts               sign-update.ps1，用于签名发行版
 | `inifile.cpp` | 排版该文件的一个段，每组设置上方有标题和说明，每个值后面有解释，便于手动编辑（值改变时 `setValue` 保留解释）；`src/settings_layout.cpp` 列出 Vice Patch 段的分组（在此保存新设置的功能需添加自己的分组），`main.cpp` 在启动时运行一次 |
 | `ui.cpp` | 游戏的标题字体、底栏的提示以及响应它们的按键和按钮 |
 | `question.cpp` | 游戏风格的提问面板及其答案，由退出游戏和更新器使用 |
+| `effect.cpp` | 与具体手柄无关的振动描述：每个马达随时间变化的强度，用一行写成，例如 `Effect().ms(35).right(9)` |
+| `rumble.cpp` | 在当前使用的手柄上播放这些振动，使用独立线程（Xbox 用 XInput，索尼手柄用 HID 输出报告），并保存模组的效果表，界面按名称调用，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-CN.md)可以不开游戏测试它们 |
 | `layered.h` | 在游戏的 1080p 布局上放置透明窗口并在其中绘制 |
 | `palms.cpp`, `palms_data.cpp` | 全屏页面的棕榈树剪影，来自两个蒙版 |
 | `update/` | 查找更新的发行版、验证和替换文件，以及同一进程中的模组如何共享检查（见 [UPDATING.md](UPDATING.md)） |

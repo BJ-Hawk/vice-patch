@@ -23,11 +23,14 @@ Later versions can update themselves: the DLL checks for a new release when the 
 - **Screen filters:** the dark vignette, the yellow-green tint, film grain, lens effects and heat haze, each turned down or off from the Mods page.
 - **Skip start:** passes the dark title screen by itself.
 - **Pad cursor:** when you play with a controller (a pad), the mouse pointer no longer shows up in the game. It comes back at the first keyboard or mouse input.
+- **Vibration:** with a controller, the mod's own screens answer each move and choice with a short pulse.
 - **Updates:** a full-screen page tells you in the game when a new version is out and installs it if you say yes. It has its own language switch.
 
 [docs/FEATURES.md](docs/FEATURES.md) describes each one.
 
-Vice Patch works with Xbox and PlayStation (DualSense) controllers as well as the keyboard and mouse. A PlayStation controller does not need Steam to move through the Mods and Exit rows: Vice Patch reads it from what the game itself reads.
+Vice Patch checks for the pause menu's Settings row before adding Mods and Exit game. This keeps shop descriptions and item counters from appearing more than once when Vice Patch adds the rows itself.
+
+Vice Patch works with Xbox and PlayStation (DualSense) controllers as well as the keyboard and mouse. A PlayStation controller does not need Steam to move through the Mods and Exit rows: Vice Patch reads it from what the game itself reads. The same goes for a launcher that makes its own Windows program from the game.
 
 ## Logs
 

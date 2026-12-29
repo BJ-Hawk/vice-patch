@@ -18,7 +18,7 @@ Le second bloc n'attend pas plus de 15 secondes une vérification restée sans r
 
 ## La page
 
-Un coucher de soleil avec des silhouettes de palmiers, dessiné en code à partir de deux masques (`src/shared/palms_data.cpp`), disposé comme l'écran de sauvegarde du jeu : le titre en haut à gauche, les mods à gauche, les détails et les notes de version du mod sélectionné à droite, les invites en bas à droite. C'est une fenêtre transparente sur toute la fenêtre du jeu, qui ne prend jamais le focus et garde les commandes du jeu masquées tant qu'elle est affichée.
+Un coucher de soleil avec des silhouettes de palmiers, dessiné en code à partir de deux masques (`src/shared/palms_data.cpp`), disposé comme l'écran de sauvegarde du jeu : le titre en haut à gauche, les mods à gauche, les détails et les notes de version du mod sélectionné à droite, les invites en bas à droite. C'est une fenêtre transparente sur toute la fenêtre du jeu, qui ne prend jamais le focus et garde les commandes du jeu masquées tant qu'elle est affichée. Chaque colonne a sa propre commande : haut et bas (croix, stick gauche ou flèches) choisissent le mod, et le stick droit, Page précédente et Page suivante ou la molette font défiler ses notes.
 
 Le ciel met quelques centaines de millisecondes à se dessiner, il est donc dessiné une fois par taille de fenêtre puis recopié. Si une fenêtre passe au-dessus de la page, celle-ci revient au premier plan et le journalise.
 
@@ -26,7 +26,7 @@ Le ciel met quelques centaines de millisecondes à se dessiner, il est donc dess
 
 1. **Demander :** une ligne par mod avec la version installée et la nouvelle. Valider met à jour ; retour veut dire plus tard (pas redemandé pendant un jour).
 2. **Mise à jour :** pendant qu'un mod s'installe, sa ligne montre la part déjà arrivée et une barre en bas ; un mod qui attend son tour a un anneau vide ; un mod terminé a une coche bleu-vert et un mod en échec un point d'exclamation orange. Les détails à droite disent la même chose en mots. La sélection peut passer d'un mod à l'autre à tout moment. Retour masque la page et la mise à jour continue.
-3. **Résultat :** « redémarrez le jeu pour terminer », ou rien n'a été modifié. Fermer le jeu termine le jeu (et le force après 10 secondes), continuer à jouer masque la page. Après une mise à jour réussie, une troisième invite propose d'ouvrir le dépôt dans le navigateur pour lui mettre une étoile. Elle est proposée une fois par mod : `star=1` dans la section du mod de `hexabyss-update.ini` l'empêche de revenir.
+3. **Résultat :** « redémarrez le jeu pour terminer », ou rien n'a été modifié. Fermer le jeu termine le jeu (le processus est terminé dès que sa fenêtre disparaît, ou après 10 secondes), continuer à jouer masque la page. Après une mise à jour réussie, une troisième invite propose d'ouvrir le dépôt dans le navigateur pour lui mettre une étoile. Elle est proposée une fois par mod : `star=1` dans la section du mod de `hexabyss-update.ini` l'empêche de revenir.
 
 ## Langue
 

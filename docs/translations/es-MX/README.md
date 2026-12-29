@@ -23,11 +23,14 @@ Las versiones posteriores pueden actualizarse solas: la DLL busca una versión n
 - **Filtros de pantalla:** la viñeta oscura, el tono amarillo verdoso, el grano de película, los efectos de lente y el espejismo de calor, cada uno reducido o desactivado desde la página Mods.
 - **Saltar el inicio:** pasa sola la pantalla de título oscura.
 - **Cursor con control:** cuando juegas con un control, el puntero del mouse deja de aparecer en el juego. Regresa al primer uso del teclado o del mouse.
+- **Vibración:** con un control, las pantallas propias del mod responden a cada movimiento y elección con un pulso corto.
 - **Actualizaciones:** una página de pantalla completa te avisa dentro del juego cuando hay una versión nueva y la instala si aceptas. Tiene su propio selector de idioma.
 
 [docs/FEATURES.md](FEATURES.md) describe cada función.
 
-Vice Patch funciona con controles de Xbox y PlayStation (DualSense), además del teclado y el mouse. Un control de PlayStation no necesita Steam para moverse por las filas Mods y Salir del juego: Vice Patch lo lee a partir de lo que lee el propio juego.
+Vice Patch revisa que la fila Ajustes del menú de pausa esté ahí antes de agregar Mods y Salir del juego. Así, las descripciones y los contadores de artículos de las tiendas no aparecen más de una vez cuando es el propio Vice Patch el que agrega las filas.
+
+Vice Patch funciona con controles de Xbox y PlayStation (DualSense), además del teclado y el mouse. Un control de PlayStation no necesita Steam para moverse por las filas Mods y Salir del juego: Vice Patch lo lee a partir de lo que lee el propio juego. Lo mismo aplica para un launcher que arma su propio programa de Windows a partir del juego.
 
 ## Registros
 

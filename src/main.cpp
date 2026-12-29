@@ -75,6 +75,10 @@ DWORD WINAPI run(LPVOID) {
 
         ULONGLONG now = GetTickCount64();
         vp::inputblock::heartbeat();   // if this loop stalls, what is hidden from the game is given back
+        if (vp::closeDue(now)) {
+            vp::log("close: the game did not end by itself, ending the process");
+            ExitProcess(0);
+        }
         if (!attached) {
             if (now < nextAttach) continue;
             nextAttach = now + 500;
@@ -127,6 +131,8 @@ DWORD WINAPI run(LPVOID) {
             if (on[i] && (f.first ? vp::gamestart::started() : secondBlock)) f.tick(c);
             if (ULONGLONG took = GetTickCount64() - began; took > 100) vp::log("%s: a tick took %llu ms", f.name, took);
         }
+        // The pause menu and the updater's page read the pad before they block it: the reading has to be there when a panel opens.
+        vp::inputblock::sync(c.pauseMenuOpen || !secondBlock);
     }
 }
 }  // namespace

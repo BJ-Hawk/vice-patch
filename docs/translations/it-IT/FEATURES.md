@@ -11,6 +11,7 @@ Tutto quello che fa Vice Patch, una sezione per funzione. Ogni funzione ha anche
 | [Filtri dello schermo](#filtri-dello-schermo) | toglie vignettatura, tinta, grana, effetti lente e foschia da calore del gioco |
 | [Salta l'apertura](#salta-lapertura) | supera da sola la schermata del titolo scura |
 | [Puntatore col controller](#puntatore-col-controller) | nasconde il puntatore del mouse mentre si usa un controller |
+| [Vibrazione](#vibrazione) | il controller risponde a ciò che fai nelle schermate di Vice Patch |
 
 La lingua del gioco viene letta dal testo del suo menu di pausa, quindi la riga Esci dal gioco e la sua domanda seguono la lingua impostata nel gioco.
 
@@ -54,3 +55,15 @@ Dettagli: [src/features/mods-menu/README.md](../../../src/features/mods-menu/doc
 Il gioco mette una vignettatura scura sui bordi e in alto, una tinta calda giallo-verde sull'immagine e, in alcuni effetti, grana, frange e distorsione della lente e foschia da calore sopra il terreno rovente. Ognuno ha un cursore nella scheda di Vice Patch della pagina Mods: 0 lo toglie, 10 tiene quello del gioco (il predefinito). La scelta viene ricordata.
 
 Dettagli: [src/features/filters/README.md](../../../src/features/filters/docs/README.it-IT.md).
+
+## Vibrazione
+
+Quando giochi con un controller, le schermate di Vice Patch rispondono con un breve impulso dei motori.
+
+- Pagina Mods: un impulso all'apertura, a ogni spostamento tra le righe, a ogni cambio di valore e quando torni indietro. L1 (LB) si sente sul lato sinistro del controller, R1 (RB) su quello destro.
+- Esci dal gioco: un impulso quando si apre la domanda, e su Sì o No.
+- Pagina di aggiornamento: un doppio impulso quando compare, un impulso a ogni scelta e uno alla fine che dice se l'aggiornamento è riuscito.
+- Tastiera e mouse non fanno mai vibrare il controller, e non c'è un'impostazione per disattivare la vibrazione.
+- È pensata per controller Xbox, DualSense, DualSense Edge e DualShock 4, via USB o Bluetooth. Finora è stata provata su un DualSense via USB.
+
+Dettagli: [DEVELOPING.md](DEVELOPING.md).

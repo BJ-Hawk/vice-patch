@@ -12,6 +12,8 @@ src
 ├── shared            code that more than one feature uses
 │   ├── devices.cpp
 │   ├── diagnostic.cpp
+│   ├── effect.cpp
+│   ├── extenderrows.cpp
 │   ├── feature.h
 │   ├── game.cpp
 │   ├── gamelang.cpp
@@ -29,6 +31,7 @@ src
 │   ├── pausehook.cpp
 │   ├── pausemenu.cpp
 │   ├── question.cpp
+│   ├── rumble.cpp
 │   ├── settings.cpp
 │   ├── texthook.cpp
 │   ├── ui.cpp
@@ -43,6 +46,7 @@ src
     └── update
 tests                 the checks run by test.bat
 scripts               sign-update.ps1, which signs a release
+tools                 programs for working on the mod, none of them in the DLL (tools/README.md)
 ```
 
 `main.cpp` starts a thread that calls every feature's `init` once and then its `tick` in a loop. A `Feature` is a name, an `init`, a `tick` and, optionally, a `start`, a `busy` and a `first` flag (see `src/shared/feature.h`). The game's startup has two blocks: the features marked `first` begin when the game has started (`gamestart.cpp`) and the rest only when none of them is `busy` any more. Today the first block is the updater and the pad cursor (the pointer has to stay hidden over the updater's page). The game's input is found and hidden from the game as soon as the game has started, so the first block's pages can keep the game from reacting to them.
@@ -58,8 +62,9 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `devices.cpp` | the device of the latest real input, found by the mod alone: keyboard and mouse through low-level hooks, pads through XInput and Windows.Gaming.Input (PlayStation told from Xbox by vendor) |
 | `input.cpp` | the last input device (keyboard or mouse against pad, and which pad) for the prompts and the pointer, from `devices.cpp` |
 | `pad.cpp` | pad buttons from SDL3 and XInput, for the keys our own screens answer to |
-| `inputblock.cpp` | hiding input from the game on every path (the launcher's table, SDL, XInput, keyboard messages and polling), and adding pad buttons to what it reads |
+| `inputblock.cpp` | hiding input from the game on every path (the launcher's table, SDL, XInput, keyboard messages and polling), and adding pad buttons to what it reads; with a launcher that keeps that table in a DLL of its own, taking `GameInputCreate` while the pad is needed |
 | `pausehook.cpp` | adding rows to the game's own pause list as it builds it, telling them from the rows of other mods, and noticing Accept on them (the method is in [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `extenderrows.cpp` | asking a script extender for the two pause rows, when one with rows of its own is loaded |
 | `texthook.cpp` | texts of our own for the game's labels |
 | `pausemenu.cpp` | which pause row is selected, and (for the fallback) drawing a row as unselected with the game's own code |
 | `gamelang.cpp` | the language set in the game, read from its pause-menu text |
@@ -69,6 +74,8 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `inifile.cpp` | lays out a section of that file with a title and a description above each group of settings and an explanation after each value, so it can be edited by hand (`setValue` keeps that explanation when a value changes); `src/settings_layout.cpp` lists the groups of the Vice Patch section (a feature that keeps a new setting there adds its group) and `main.cpp` runs it once at the start |
 | `ui.cpp` | the game's heading font, the bottom bar's prompts and the keys and buttons that answer them |
 | `question.cpp` | the question panel in the game's style, with its answers, used by Exit game and the updater |
+| `effect.cpp` | what a vibration is, apart from any pad: the strength of each motor over time, written in one line such as `Effect().ms(35).right(9)` |
+| `rumble.cpp` | playing those on the pad in use, from a thread of its own (XInput for Xbox, HID output reports for Sony's pads), and the table of the mod's effects, which a screen asks for by name, as in `rumble::play(rumble::Pulse::Move)`; [Voltz](../tools/voltz/README.md) tries them without the game |
 | `layered.h` | placing a transparent window over the game's 1080p layout, and drawing into it |
 | `palms.cpp`, `palms_data.cpp` | the palm silhouettes of the full-screen pages, from two masks |
 | `update/` | finding a newer release, verifying and replacing files, and how mods in one process share the check (see [UPDATING.md](UPDATING.md)) |

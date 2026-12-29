@@ -11,6 +11,7 @@ using std::min;
 #include "shared/inputblock.h"
 #include "shared/layered.h"
 #include "shared/pad.h"
+#include "shared/rumble.h"
 #include "shared/ui.h"
 #include "shared/save_sprite.h"
 
@@ -397,8 +398,8 @@ Answer poll(HWND game, Device device) {
         }
         return Answer::None;
     }
-    if (g_hasYes && (click == 1 || (k.south && !was.south) || (k.enter && !was.enter))) return Answer::Yes;
-    if (g_hasNo && (click == 2 || (k.east && !was.east) || (k.back && !was.back))) return Answer::No;
+    if (g_hasYes && (click == 1 || (k.south && !was.south) || (k.enter && !was.enter))) { rumble::play(rumble::Pulse::Confirm); return Answer::Yes; }
+    if (g_hasNo && (click == 2 || (k.east && !was.east) || (k.back && !was.back))) { rumble::play(rumble::Pulse::Back); return Answer::No; }
     return Answer::None;
 }
 

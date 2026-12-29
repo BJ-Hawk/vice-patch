@@ -10,6 +10,8 @@ Les adresses et décalages de cette version du jeu sont dans [`src/shared/pauseh
 
 À chaque ouverture du menu pause, le jeu lit une description de mise en page : six lignes (de Carte à Paramètres), chacune avec ses propres enfants, et un panneau empilé masqué en dernier. Une fonction d'analyse lit la description, puis les widgets sont attachés un instant plus tard. La liste contient un widget de ligne pour chaque ligne de la description.
 
+L'analyseur voit aussi des panneaux de boutique de la même forme. Avant de demander ou de copier des lignes, vérifiez que le parent est un panneau empilé et que le nom interne du sixième enfant est `PREFAB_List_Item_Settings`. Dans une boutique, cet enfant peut contenir la description et le compteur. Quand les widgets ont enfin des libellés à vérifier, les copies sont déjà dans la mise en page.
+
 On ajoute une ligne en copiant la description de la ligne Paramètres avec la fonction de copie du jeu et en liant la copie dans la description avant que l'analyseur la lise. Le jeu construit, place et anime alors la copie comme ses propres lignes. Une copie commence avec trois choses qui appartiennent à Paramètres et doivent changer : un nom, un libellé et une icône.
 
 ## Règles

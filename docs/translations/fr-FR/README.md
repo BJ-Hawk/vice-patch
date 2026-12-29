@@ -23,11 +23,14 @@ Les versions suivantes peuvent se mettre à jour toutes seules : la DLL cherche 
 - **Filtres d'écran :** le vignettage sombre, la teinte jaune-vert, le grain de film, les effets d'objectif et le mirage de chaleur, chacun atténué ou désactivé depuis la page Mods.
 - **Passer l'écran d'accueil :** franchit tout seul l'écran titre sombre.
 - **Pointeur et manette :** quand vous jouez à la manette, le pointeur de la souris n'apparaît plus dans le jeu. Il revient à la première action au clavier ou à la souris.
+- **Vibrations :** à la manette, les écrans propres au mod répondent à chaque déplacement et à chaque choix par une brève impulsion.
 - **Mises à jour :** une page en plein écran vous prévient en jeu quand une nouvelle version sort et l'installe si vous acceptez. Elle a son propre choix de langue.
 
 [docs/FEATURES.md](FEATURES.md) décrit chaque fonction.
 
-Vice Patch fonctionne avec les manettes Xbox et PlayStation (DualSense), ainsi qu'au clavier et à la souris. Une manette PlayStation n'a pas besoin de Steam pour parcourir les lignes Mods et Quitter le jeu : Vice Patch la lit à partir de ce que lit le jeu lui-même.
+Vice Patch vérifie que la ligne Paramètres du menu pause est bien là avant d'ajouter Mods et Quitter le jeu. Ainsi, les descriptions et les compteurs d'articles des boutiques n'apparaissent pas plusieurs fois quand Vice Patch ajoute lui-même les lignes.
+
+Vice Patch fonctionne avec les manettes Xbox et PlayStation (DualSense), ainsi qu'au clavier et à la souris. Une manette PlayStation n'a pas besoin de Steam pour parcourir les lignes Mods et Quitter le jeu : Vice Patch la lit à partir de ce que lit le jeu lui-même. Il en va de même avec un launcher qui fabrique son propre programme Windows à partir du jeu.
 
 ## Journaux
 
