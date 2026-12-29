@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          le point d'entrée de la DLL et la boucle ; ne connaît aucune fonction
+├── main.cpp          le point d'entrée de la DLL (désactive le passage de l'écran titre et la ligne de sortie du launcher) et la boucle ; ne connaît aucune fonction
 ├── features.cpp      la liste des fonctions, une ligne chacune
 ├── features.h
 ├── shared            le code utilisé par plusieurs fonctions
@@ -62,7 +62,7 @@ Pour ajouter un correctif, créez `src/features/<name>/`, écrivez une `Feature`
 | `devices.cpp` | le périphérique de la dernière vraie entrée, déterminé par le mod lui-même : clavier et souris par des hooks de bas niveau, manettes par XInput et Windows.Gaming.Input (PlayStation distinguée de Xbox par le fabricant) |
 | `input.cpp` | le dernier périphérique d'entrée (clavier ou souris contre manette, et quelle manette) pour les invites et le pointeur, à partir de `devices.cpp` |
 | `pad.cpp` | les boutons de la manette par SDL3 et XInput, pour les touches auxquelles répondent nos écrans |
-| `inputblock.cpp` | masquer les commandes au jeu sur tous les chemins (la table du launcher, SDL, XInput, messages et interrogation du clavier) et ajouter des boutons de manette à ce qu'il lit |
+| `inputblock.cpp` | masquer les commandes au jeu sur tous les chemins (la table du launcher, les fonctions de manette et de clavier du jeu, SDL, XInput, messages et interrogation du clavier) et ajouter des boutons de manette à ce qu'il lit |
 | `pausehook.cpp` | ajouter des lignes à la liste de pause du jeu pendant qu'il la construit, les distinguer de celles d'autres mods et repérer la validation dessus (la méthode est dans [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | demander les deux lignes de pause à un extenseur de scripts quand un extenseur avec ses propres lignes est chargé |
 | `texthook.cpp` | nos propres textes pour les libellés du jeu |

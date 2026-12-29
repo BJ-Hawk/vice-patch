@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          DLL의 진입점과 루프. 어떤 기능도 알지 못함
+├── main.cpp          DLL의 진입점(런처 자체의 타이틀 건너뛰기와 종료 줄을 끔)과 루프. 어떤 기능도 알지 못함
 ├── features.cpp      기능 목록, 한 줄에 하나
 ├── features.h
 ├── shared            둘 이상의 기능이 쓰는 코드
@@ -62,7 +62,7 @@ tools                 모드 작업용 프로그램, DLL에는 들어가지 않�
 | `devices.cpp` | 마지막 실제 입력의 장치를 모드가 직접 판별: 키보드와 마우스는 저수준 훅, 게임패드는 XInput과 Windows.Gaming.Input(PlayStation은 제조사로 Xbox와 구분) |
 | `input.cpp` | 버튼 안내와 포인터를 위한 마지막 입력 장치(키보드/마우스인지 패드인지, 어떤 패드인지), `devices.cpp` 기반 |
 | `pad.cpp` | 우리 화면이 반응하는 키를 위한 SDL3와 XInput의 패드 버튼 |
-| `inputblock.cpp` | 모든 경로(런처의 테이블, SDL, XInput, 키보드 메시지와 폴링)에서 게임의 입력을 가리고, 게임이 읽는 값에 패드 버튼을 더함 |
+| `inputblock.cpp` | 모든 경로(런처의 테이블, 게임 자체의 패드·키 함수, SDL, XInput, 키보드 메시지와 폴링)에서 게임의 입력을 가리고, 게임이 읽는 값에 패드 버튼을 더함 |
 | `pausehook.cpp` | 게임이 일시정지 목록을 만드는 동안 줄을 추가하고, 다른 모드의 줄과 구별하며, 그 줄의 확인 입력을 감지(방법은 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | 자체 줄이 있는 스크립트 확장기가 로드되어 있으면 일시정지 줄 두 개를 확장기에 요청 |
 | `texthook.cpp` | 게임 라벨에 쓰는 자체 글 |

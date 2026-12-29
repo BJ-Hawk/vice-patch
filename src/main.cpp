@@ -133,6 +133,10 @@ DWORD WINAPI run(LPVOID) {
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
+        // A launcher that makes its own Windows program from the game can pass the start screen itself and add its own Exit row, both of
+        // which are this mod's job. It reads these switches right after loading its mods, so our thread could be too late to set them.
+        SetEnvironmentVariableW(L"LARP_FAST_STARTUP", L"0");
+        SetEnvironmentVariableW(L"LARP_EXIT_GAME", L"0");
         CloseHandle(CreateThread(nullptr, 0, run, nullptr, 0, nullptr));  // not in the loader lock: the windows and the poll run there
     }
     return TRUE;

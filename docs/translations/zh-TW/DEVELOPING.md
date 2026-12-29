@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          DLL 的進入點與迴圈；不知道任何功能
+├── main.cpp          DLL 的進入點（關閉啟動器內建的標題略過與離開項目）與迴圈；不知道任何功能
 ├── features.cpp      功能清單，每行一個
 ├── features.h
 ├── shared            多個功能使用的程式碼
@@ -62,7 +62,7 @@ tools                 開發模組用的程式，均不包含在 DLL 中 (tools/
 | `devices.cpp` | 最近一次真實輸入的裝置，由模組自行判斷：鍵盤與滑鼠透過低階掛鉤，手把透過 XInput 與 Windows.Gaming.Input（依廠商區分 PlayStation 與 Xbox） |
 | `input.cpp` | 供按鍵提示與指標使用的最後輸入裝置（鍵盤滑鼠或手把，以及哪種手把），來自 `devices.cpp` |
 | `pad.cpp` | 來自 SDL3 與 XInput 的手把按鈕，用於我們自己畫面回應的按鍵 |
-| `inputblock.cpp` | 在每條路徑上對遊戲隱藏輸入（啟動器的表、SDL、XInput、鍵盤訊息與輪詢），並向遊戲讀取的內容加入手把按鈕 |
+| `inputblock.cpp` | 在每條路徑上對遊戲隱藏輸入（啟動器的表、遊戲本身的手把與按鍵函式、SDL、XInput、鍵盤訊息與輪詢），並向遊戲讀取的內容加入手把按鈕 |
 | `pausehook.cpp` | 在遊戲建立暫停清單時加入列，將它們與其他模組的列區分開，並察覺在其上的確認（方法見 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)） |
 | `extenderrows.cpp` | 當載入了自帶暫停列的指令碼擴充器時，向它要求兩個暫停列 |
 | `texthook.cpp` | 遊戲標籤使用的自訂文字 |

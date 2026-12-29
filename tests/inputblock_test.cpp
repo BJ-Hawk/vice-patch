@@ -23,6 +23,9 @@ static BOOL fill(MODULEENTRY32W* m) {
 }
 static BOOL WINAPI fakeFirst(HANDLE, MODULEENTRY32W* m) { g_next = 0; return fill(m); }
 static BOOL WINAPI fakeNext(HANDLE, MODULEENTRY32W* m) { return fill(m); }
+// The game image the engine's functions are looked for in; 0 until a scenario has one.
+static uintptr_t g_gameBase;
+namespace game { uintptr_t base() { return g_gameBase; } }
 #define GetModuleHandleW fakeHandle
 #define CreateToolhelp32Snapshot fakeSnapshot
 #undef Module32FirstW
@@ -209,6 +212,188 @@ void leavesAnotherModsImport() {
     CHECK(*entry == theirs);
 }
 
+// What a launcher with functions of its own leaves in the game's pad object and key table, written out as the game has them
+// rather than taken from the code: button 5 is B, 6 is A, 12 is up, 15 is left; sticks are down-positive.
+EnginePad g_engine;
+int g_engineKeyTable;
+void __fastcall launcherPad(EnginePad* pad) { *pad = g_engine; pad->buttons = pad->pressed; }
+void __fastcall launcherKeys() {
+    auto* t = reinterpret_cast<uint8_t*>(g_gameBase + 0x09ab17e8) + 256 * g_engineKeyTable;
+    memset(t, 0, 256);
+    t[VK_UP] = t[VK_DOWN] = t['A'] = 0x80;
+    *reinterpret_cast<uint32_t*>(g_gameBase + 0x09ab1ae8) = g_engineKeyTable;
+}
+
+// A game image with the two functions: as the game has them (their first pushes, undone here before going on to the stand-in),
+// with a launcher's jump in their place, or as something else altogether.
+enum class Functions { Game, Launcher, Other };
+BYTE* engineImage(Functions how, bool table = false) {
+    auto* m = static_cast<BYTE*>(VirtualAlloc(nullptr, 0x09ab3000, MEM_RESERVE, PAGE_READWRITE));
+    BYTE* plain = image(table);
+    VirtualAlloc(m, 0x3000, MEM_COMMIT, PAGE_READWRITE);
+    memcpy(m, plain, 0x3000);
+    if (table) for (int i = 0; i < 25; i++) tableOf(m)[i] += m - plain;   // its entries point into this image's code
+    VirtualAlloc(m + 0x09ab1000, 0x1000, MEM_COMMIT, PAGE_READWRITE);
+    const uint8_t pushes[12] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53};
+    const uint8_t pops[12] = {0x5B, 0x5D, 0x5F, 0x5E, 0x41, 0x5C, 0x41, 0x5D, 0x41, 0x5E, 0x41, 0x5F};
+    const uint8_t jump[6] = {0xFF, 0x25, 0, 0, 0, 0};
+    for (auto f : {std::make_pair(0x007a4150, reinterpret_cast<uintptr_t>(&launcherPad)),
+                   std::make_pair(0x043a1c30, reinterpret_cast<uintptr_t>(&launcherKeys))}) {
+        BYTE* at = m + f.first;
+        VirtualAlloc(at, 48, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (how == Functions::Other) { memset(at, 0xC3, 16); continue; }
+        if (how == Functions::Game) {
+            memcpy(at, pushes, sizeof pushes);
+            memcpy(at + 12, pops, sizeof pops);
+            at += 24;
+        }
+        memcpy(at, jump, sizeof jump);
+        memcpy(at + 6, &f.second, sizeof f.second);
+    }
+    return m;
+}
+
+void installOn(BYTE* game) {
+    g_gameBase = reinterpret_cast<uintptr_t>(game);
+    g_host = game;
+    g_modules = {{game, L"C:\\game\\game.exe"}};
+    g_installed = false;
+    g_engineOn = false;
+    g_tableReadAt = 0;
+    g_tries = 0;
+    g_nextTry = 0;
+    g_createSlot = nullptr;
+    vp::inputblock::install();
+}
+
+void changesTheEnginesPad(Functions how) {
+    namespace ib = vp::inputblock;
+    BYTE* game = engineImage(how);                         // no reading table: the game's own pad is all there is
+    installOn(game);
+    CHECK(g_engineOn && !ib::canPress());                  // without a table a press does not reach the title screen
+
+    auto update = reinterpret_cast<EnginePadFn>(game + 0x007a4150);
+    auto readKeys = reinterpret_cast<EngineKeysFn>(game + 0x043a1c30);
+    EnginePad pad{};
+    auto read = [&] { update(&pad); return pad.pressed; };
+    g_engine = {};
+    g_engine.there = 1;
+    g_engine.pressed = 1u << 6 | 1u << 15;
+    g_engine.amount[6] = 0.4f;
+    g_engine.amount[15] = 1;
+    g_engine.ly = -0.9f;                                   // pushed up
+    ib::release();
+    ib::heartbeat();
+    CHECK(read() == (1u << 6 | 1u << 15) && pad.amount[6] == 0.4f && pad.ly == -0.9f);   // nothing asked: as it was
+    uint32_t buttons;
+    float lx, ly;
+    CHECK(ib::gameRead(buttons, lx, ly) && buttons == (0x4 | 0x100) && ly == 0.9f);
+
+    ib::hold(true);
+    ib::heartbeat();
+    CHECK(read() == 0 && pad.buttons == 0 && pad.amount[6] == 0 && pad.ly == 0);
+    CHECK(ib::gameRead(buttons, lx, ly) && buttons == (0x4 | 0x100));   // we still see it
+    ib::hold(false);
+    ib::heartbeat();
+    CHECK(read() == 0);                                    // held since the panel: hidden until let go
+    g_engine.pressed = 0;
+    read();
+    g_engine.pressed = 1u << 5;
+    CHECK(read() == 1u << 5);
+
+    g_engine.pressed = 1u << 12;
+    ib::maskMove(true, false);
+    ib::heartbeat();
+    CHECK(read() == 0 && pad.ly == 0);
+    ib::release();
+
+    g_engine.pressed = 0;
+    ib::press(0x4);                                        // the title screen
+    CHECK(read() == 1u << 6 && pad.buttons == 1u << 6 && pad.amount[6] == 1);
+    ib::press(0);
+
+    g_engine.there = 0;                                    // an object without a pad is not touched
+    g_engine.pressed = 1u << 6;
+    ib::hold(true);
+    ib::heartbeat();
+    CHECK(read() == 1u << 6);
+    ib::hold(false);
+    g_keysQuietUntil = 0;
+
+    auto* keys = game + 0x09ab17e8;
+    ib::release();
+    ib::heartbeat();
+    g_engineKeyTable = 1;
+    readKeys();
+    CHECK(keys[256 + VK_UP] && keys[256 + 'A']);
+    ib::maskMove(true, false);
+    ib::heartbeat();
+    readKeys();
+    CHECK(!keys[256 + VK_UP] && keys[256 + VK_DOWN] && keys[256 + 'A']);
+    ib::release();
+    ib::hold(true);
+    ib::heartbeat();
+    g_engineKeyTable = 0;
+    readKeys();
+    CHECK(!keys[VK_UP] && !keys[VK_DOWN] && !keys['A']);
+    ib::hold(false);
+    g_keysQuietUntil = 0;
+    g_held = 0;
+}
+
+// A game that reads through the table: the change is made there, and the pad object is left as it came.
+void leavesTheTablesReadingsToTheTable() {
+    namespace ib = vp::inputblock;
+    BYTE* game = engineImage(Functions::Game, true);
+    uintptr_t reading = tableOf(game)[22];
+    installOn(game);
+    CHECK(g_engineOn && g_installed && ib::canPress() && tableOf(game)[22] != reading);
+    g_pad = fakePad;
+    g_keyCount = fakeKeyCount;
+    g_keyState = fakeKeyState;
+    auto update = reinterpret_cast<EnginePadFn>(game + 0x007a4150);
+    EnginePad obj{};
+    g_engine = {};
+    g_engine.there = 1;
+    g_engine.pressed = 1u << 6;
+    g_real = {0x4, 0, 0, 0, 0, 0, 0};
+    ib::hold(true);
+    ib::heartbeat();
+    CHECK(pad().buttons == 0);                             // hidden where the game reads it
+    update(&obj);
+    CHECK(obj.pressed == 1u << 6);                         // and not a second time, which would forget what is held
+    uint32_t buttons;
+    float lx, ly;
+    CHECK(ib::gameRead(buttons, lx, ly) && buttons == 0x4);
+    g_tableReadAt = 0;                                     // the game no longer reads through it
+    update(&obj);
+    CHECK(obj.pressed == 0);
+    ib::hold(false);
+    g_keysQuietUntil = 0;
+    g_held = 0;
+}
+
+// A launcher that reads the pads itself: its table is taken too. Before the player has a pad the game asks the launcher's own function for
+// one, and the launcher only sees our press there through what we took.
+void takesTheLaunchersTableToo() {
+    BYTE* game = engineImage(Functions::Launcher, true);
+    uintptr_t reading = tableOf(game)[22];
+    installOn(game);
+    CHECK(g_engineOn && g_installed && vp::inputblock::canPress() && tableOf(game)[22] != reading);
+}
+
+// Functions that are neither the game's nor a jump: the reading table is used, as before.
+void fallsBackToTheTable() {
+    BYTE* game = engineImage(Functions::Other, true);
+    uintptr_t reading = tableOf(game)[22];
+    installOn(game);
+    CHECK(g_installed && !g_engineOn && tableOf(game)[22] != reading);
+    CHECK(game[0x007a4150] == 0xC3);
+    g_gameBase = 0;
+    g_host = nullptr;
+    g_modules.clear();
+}
+
 void findsTheTable() {
     BYTE* with = image(true);
     BYTE* other = image(true);
@@ -245,6 +430,11 @@ int main() {
     asksOnlyWhileNeeded();
     leavesAnUnmappedImport();
     leavesAnotherModsImport();
+    changesTheEnginesPad(Functions::Game);
+    changesTheEnginesPad(Functions::Launcher);
+    leavesTheTablesReadingsToTheTable();
+    takesTheLaunchersTableToo();
+    fallsBackToTheTable();
     namespace ib = vp::inputblock;
     g_pad = fakePad;
     g_keyCount = fakeKeyCount;

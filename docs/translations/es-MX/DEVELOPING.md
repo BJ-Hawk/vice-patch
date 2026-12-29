@@ -6,7 +6,7 @@
 
 ```
 src
-├── main.cpp          la entrada de la DLL y el ciclo; no conoce ninguna función
+├── main.cpp          la entrada de la DLL (desactiva el salto del título y la fila de salida del propio launcher) y el ciclo; no conoce ninguna función
 ├── features.cpp      la lista de funciones, una línea cada una
 ├── features.h
 ├── shared            código que usa más de una función
@@ -62,7 +62,7 @@ Para agregar una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `devices.cpp` | el dispositivo de la última entrada real, averiguado por el propio mod: teclado y mouse mediante hooks de bajo nivel, controles mediante XInput y Windows.Gaming.Input (PlayStation se distingue de Xbox por el fabricante) |
 | `input.cpp` | el último dispositivo de entrada (teclado o mouse contra control, y qué control) para las indicaciones y el puntero, a partir de `devices.cpp` |
 | `pad.cpp` | botones del control mediante SDL3 y XInput, para las teclas a las que responden nuestras pantallas |
-| `inputblock.cpp` | ocultarle la entrada al juego por todas las vías (la tabla del launcher, SDL, XInput, mensajes y consulta de teclado) y sumar botones de control a lo que lee |
+| `inputblock.cpp` | ocultarle la entrada al juego por todas las vías (la tabla del launcher, las funciones de control y teclado del propio juego, SDL, XInput, mensajes y consulta de teclado) y sumar botones de control a lo que lee |
 | `pausehook.cpp` | agregar filas a la lista de pausa del juego mientras la construye, distinguirlas de las de otros mods y detectar Aceptar sobre ellas (el método está en [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | pedir las dos filas de pausa a un extensor de scripts cuando hay uno cargado con filas propias |
 | `texthook.cpp` | textos propios para las etiquetas del juego |

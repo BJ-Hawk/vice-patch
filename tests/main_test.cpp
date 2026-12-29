@@ -1,10 +1,31 @@
-// The language the DLL starts with (src/main.cpp): the launcher's, else the system's.
+// The language the DLL starts with (src/main.cpp): the launcher's, else the system's. And what loading it does at once: a launcher's own
+// start screen skip and Exit row are switched off before anything of the mod's runs. The mod's thread is a stand-in that only looks.
+#include <windows.h>
+#include <string>
+
+static std::wstring env(const wchar_t* name) {
+    wchar_t v[8] = L"";
+    GetEnvironmentVariableW(name, v, 8);
+    return v;
+}
+static std::wstring g_fast, g_exit;
+static HANDLE WINAPI fakeThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE, LPVOID, DWORD, LPDWORD) {
+    g_fast = env(L"LARP_FAST_STARTUP");
+    g_exit = env(L"LARP_EXIT_GAME");
+    return nullptr;
+}
+#define CreateThread fakeThread
 #include "../src/main.cpp"
 #include "check.h"
 #include <fstream>
 #include <iterator>
 
 int main() {
+    SetEnvironmentVariableW(L"LARP_FAST_STARTUP", L"1");   // as a launcher set to start fast leaves it
+    SetEnvironmentVariableW(L"LARP_EXIT_GAME", nullptr);   // unset means on
+    DllMain(nullptr, DLL_PROCESS_ATTACH, nullptr);
+    CHECK(g_fast == L"0" && g_exit == L"0");
+
     auto with = [](const wchar_t* value) {
         SetEnvironmentVariableW(L"LARP_GAME_LANGUAGE", value);
         return gameLocale();

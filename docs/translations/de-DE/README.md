@@ -30,7 +30,7 @@ Spätere Versionen können sich selbst aktualisieren: Die DLL sucht beim Spielst
 
 Vice Patch prüft, ob die Zeile Einstellungen im Pausenmenü vorhanden ist, bevor es Mods und Spiel beenden hinzufügt. So erscheinen Beschreibungen und Artikelzähler in Läden nicht mehrfach, wenn Vice Patch die Zeilen selbst hinzufügt.
 
-Vice Patch funktioniert mit Xbox- und PlayStation-Controllern (DualSense) sowie mit Tastatur und Maus. Ein PlayStation-Controller braucht kein Steam, um sich durch die Zeilen Mods und Spiel beenden zu bewegen: Vice Patch liest ihn aus dem, was das Spiel selbst liest. Das gilt auch für einen Launcher, der aus dem Spiel ein eigenes Windows-Programm erzeugt.
+Vice Patch funktioniert mit Xbox- und PlayStation-Controllern (DualSense) sowie mit Tastatur und Maus. Ein PlayStation-Controller braucht kein Steam, um sich durch die Zeilen Mods und Spiel beenden zu bewegen: Vice Patch liest ihn aus dem, was das Spiel selbst liest. Das gilt auch für einen Launcher, der aus dem Spiel ein eigenes Windows-Programm erzeugt. Ein solcher Launcher kann auch den Titelbildschirm selbst überspringen oder eine eigene Zeile zum Beenden hinzufügen. Vice Patch schaltet beides beim Laden ab, damit jedes nur einmal passiert. Das schnellere erste Laden des Launchers wird mit dem ersten abgeschaltet.
 
 ## Protokolle
 

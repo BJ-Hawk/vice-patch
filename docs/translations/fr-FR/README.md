@@ -30,7 +30,7 @@ Les versions suivantes peuvent se mettre à jour toutes seules : la DLL cherche 
 
 Vice Patch vérifie que la ligne Paramètres du menu pause est bien là avant d'ajouter Mods et Quitter le jeu. Ainsi, les descriptions et les compteurs d'articles des boutiques n'apparaissent pas plusieurs fois quand Vice Patch ajoute lui-même les lignes.
 
-Vice Patch fonctionne avec les manettes Xbox et PlayStation (DualSense), ainsi qu'au clavier et à la souris. Une manette PlayStation n'a pas besoin de Steam pour parcourir les lignes Mods et Quitter le jeu : Vice Patch la lit à partir de ce que lit le jeu lui-même. Il en va de même avec un launcher qui fabrique son propre programme Windows à partir du jeu.
+Vice Patch fonctionne avec les manettes Xbox et PlayStation (DualSense), ainsi qu'au clavier et à la souris. Une manette PlayStation n'a pas besoin de Steam pour parcourir les lignes Mods et Quitter le jeu : Vice Patch la lit à partir de ce que lit le jeu lui-même. Il en va de même avec un launcher qui fabrique son propre programme Windows à partir du jeu. Ce launcher peut aussi passer l'écran titre tout seul ou ajouter sa propre ligne de sortie. Vice Patch désactive les deux à son chargement, pour que chaque chose n'arrive qu'une fois. Le premier chargement plus rapide du launcher est désactivé avec la première.
 
 ## Journaux
 
