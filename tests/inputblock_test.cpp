@@ -10,6 +10,8 @@ struct FakeModule { BYTE* base; std::wstring path; };
 static BYTE* g_host;
 static std::vector<FakeModule> g_modules;
 static size_t g_next;
+// Where the supported build imports GameInputCreate, written out rather than taken from the code, so that a changed constant is noticed.
+static const size_t kGameImportsCreateAt = 0x06793f10;
 static HMODULE WINAPI fakeHandle(LPCWSTR name) { return name ? ::GetModuleHandleW(name) : reinterpret_cast<HMODULE>(g_host); }
 static HANDLE WINAPI fakeSnapshot(DWORD, DWORD) { return CreateEventW(nullptr, FALSE, FALSE, nullptr); }
 static BOOL fill(MODULEENTRY32W* m) {
@@ -65,7 +67,7 @@ uint32_t keys(std::vector<uint8_t>* vks = nullptr) {
 }
 // Headers, a code section and a data section; with `table`, the data holds one of the shape the search looks for.
 BYTE* image(bool table) {
-    auto* m = static_cast<BYTE*>(VirtualAlloc(nullptr, kCreateImport + 0x1000, MEM_RESERVE, PAGE_READWRITE));   // room for the game's import
+    auto* m = static_cast<BYTE*>(VirtualAlloc(nullptr, kGameImportsCreateAt + 0x1000, MEM_RESERVE, PAGE_READWRITE));   // room for the game's import
     VirtualAlloc(m, 0x3000, MEM_COMMIT, PAGE_READWRITE);
     reinterpret_cast<IMAGE_DOS_HEADER*>(m)->e_lfanew = 0x80;
     auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(m + 0x80);
@@ -89,7 +91,7 @@ uintptr_t* tableOf(BYTE* m) { return reinterpret_cast<uintptr_t*>(m + 0x2040); }
 
 // Puts `value` where the supported build imports GameInputCreate, and returns that entry.
 uintptr_t* importCreate(BYTE* m, uintptr_t value) {
-    auto* entry = reinterpret_cast<uintptr_t*>(m + kCreateImport);
+    auto* entry = reinterpret_cast<uintptr_t*>(m + kGameImportsCreateAt);
     VirtualAlloc(entry, sizeof *entry, MEM_COMMIT, PAGE_READWRITE);
     *entry = value;
     return entry;
