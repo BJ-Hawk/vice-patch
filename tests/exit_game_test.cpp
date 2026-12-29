@@ -84,6 +84,7 @@ int main() {
     g_focusedRow = 0;
     CHECK(!accept(-1) && !accept(0));        // the focus is on a row of the game's
     g_focusedRow = 6;
+    CHECK(!accept(3));                       // the highlight is clearly on a row of the game's: an old focus does not override it
     g_listUp = false;
     CHECK(!accept(-1));                      // the list is not on screen: what is known of its focus is old
     g_listUp = true;
