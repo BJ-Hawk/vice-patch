@@ -22,4 +22,6 @@ Se il ciclo della patch si ferma per un quarto di secondo, l'input nascosto vien
 
 Limiti: se la tabella di input non viene trovata in questo launcher, il log lo dice, e anche il gioco vede la risposta. L'occultamento funziona su ogni percorso con cui un pulsante raggiunge il gioco: la tabella dei controller del launcher, SDL, XInput (compreso un controller virtuale di Steam), la tabella della tastiera, i messaggi di finestra e raw input e la lettura dei tasti, come descrive `shared/inputblock.cpp`.
 
+Alcuni launcher ricavano dal gioco un proprio programma Windows e tengono la tabella dei comandi in una loro DLL. Chiedono il controller a un mod solo finché l'import `GameInputCreate` del gioco punta a lui, e in quel caso gli lasciano anche il mouse. Vice Patch prende l'import solo mentre è aperto il menu di pausa, la pagina dell'aggiornamento o uno dei suoi pannelli, oppure mentre preme un tasto nella schermata del titolo, e poi lo restituisce. Con gli altri launcher non succede nulla di tutto questo.
+
 File: `exit_game.cpp` (il comportamento), `overlay.cpp` (il disegno, per il ripiego), `strings.cpp` (il testo; le traduzioni sono di questo progetto, non del gioco, a parte i nomi delle voci in portoghese e inglese controllati sul gioco).

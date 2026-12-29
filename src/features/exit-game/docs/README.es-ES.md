@@ -22,4 +22,6 @@ Si el bucle del parche se detiene un cuarto de segundo, la entrada oculta se dev
 
 Límites: si la tabla de entrada no se encuentra en este launcher, el registro lo dice, y el juego también ve la respuesta. La ocultación funciona en todas las vías por las que un botón llega al juego: la tabla de mandos del launcher, SDL, XInput (incluido un mando virtual de Steam), la tabla del teclado, los mensajes de ventana y de raw input y la consulta de teclas, como describe `shared/inputblock.cpp`.
 
+Algunos launchers crean su propio programa de Windows a partir del juego y guardan la tabla de entrada en una DLL propia. Solo piden el mando a un mod mientras la importación `GameInputCreate` del juego apunta a él, y entonces también le dejan el ratón. Vice Patch toma la importación solo mientras está abierto el menú de pausa, la página del actualizador o uno de sus paneles, o mientras pulsa un botón en la pantalla de título, y la devuelve después. Con los demás launchers no ocurre nada de esto.
+
 Archivos: `exit_game.cpp` (el comportamiento), `overlay.cpp` (el dibujo, para la vía alternativa), `strings.cpp` (el texto; las traducciones son de este proyecto, no del juego, salvo los nombres de los elementos en portugués e inglés contrastados con el juego).

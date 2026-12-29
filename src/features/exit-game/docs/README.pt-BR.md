@@ -22,4 +22,6 @@ Se o loop do patch travar por um quarto de segundo, a entrada escondida é devol
 
 Limites: se a tabela de entrada não for encontrada neste launcher, o log avisa, e o jogo também enxerga a resposta. A ocultação funciona em todos os caminhos pelos quais um botão chega ao jogo: a tabela de controle do launcher, SDL, XInput (inclusive um controle virtual do Steam), a tabela de teclado, as mensagens de janela e de raw input e a consulta de teclas, como `shared/inputblock.cpp` descreve.
 
+Alguns launchers montam o próprio programa de Windows a partir do jogo e guardam a tabela de entrada em uma DLL deles. Eles só pedem o controle a um mod enquanto a importação `GameInputCreate` do jogo aponta para ele, e então deixam o mouse com o mod também. O Vice Patch toma a importação apenas enquanto o menu de pausa, a página do atualizador ou um dos painéis dele está aberto, ou enquanto aperta um botão na tela de título, e a devolve depois. Nos outros launchers nada disso acontece.
+
 Arquivos: `exit_game.cpp` (o comportamento), `overlay.cpp` (o desenho, para o caminho alternativo), `strings.cpp` (o texto; as traduções são deste projeto, não do jogo, fora os nomes dos itens em português e inglês conferidos com o jogo).

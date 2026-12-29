@@ -1,6 +1,7 @@
 #include "shared/inputblock.h"
 #include <windows.h>
 #include <xinput.h>
+#include <tlhelp32.h>
 #include <atomic>
 #include <cstdint>
 #include <vector>
@@ -10,6 +11,7 @@ namespace {
 // The launcher's GameInput reading (the object the game gets a pad's or the keyboard's state from) has one table of 25 entries,
 // in the order of Microsoft's public header. The ones used here are:
 constexpr int kKeyCount = 14, kKeyState = 15, kGamepadState = 22;
+constexpr uintptr_t kCreateImport = 0x06793f10;   // where the supported game build imports GameInputCreate (GameInput.dll, ordinal 1)
 struct PadState { uint32_t buttons; float lt, rt, lx, ly, rx, ry; };
 
 using KeyCountFn = uint32_t(__stdcall*)(void*);
@@ -66,6 +68,13 @@ uint32_t __stdcall keyState(void* self, uint32_t n, void* out) {
     return kept;
 }
 
+// A launcher whose table is in a DLL of its own reads the pad and the keys through it only while the game's GameInputCreate is not
+// its own, and leaves the mouse to whoever took it. So the import is pointed here while there is something to read or change, and
+// given back after (see sync). Null with the launchers whose game reads the table itself.
+using CreateFn = HRESULT(__stdcall*)(void**);
+CreateFn g_create;          // the launcher's own
+uintptr_t* g_createSlot;
+
 bool __stdcall padState(void* self, PadState* out) {
     bool ok = g_pad(self, out);
     if (void (*fn)() = g_onRead) fn();
@@ -83,6 +92,8 @@ bool __stdcall padState(void* self, PadState* out) {
     bool block = blockOn();
     if (block) held |= real;       // every button pressed while the panel is up stays hidden until it is let go
     g_held = held;
+    // Asked for by us only (see g_createSlot): "no reading" leaves the launcher with its own when there is nothing to change.
+    if (g_createSlot && !(block || held || g_inject || maskUp() || maskDown())) return false;
     if (block) *out = PadState{};
     else {
         out->buttons = real & ~held;
@@ -119,8 +130,25 @@ bool looksLikeReadingTable(const uintptr_t* p, const std::vector<Range>& code) {
     return p[kKeyCount] != p[kKeyState] && p[kKeyState] != p[kGamepadState];
 }
 
-uintptr_t* findReadingTable() {
-    auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+bool readable(const MEMORY_BASIC_INFORMATION& mbi) { return mbi.State == MEM_COMMIT && !(mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)); }
+
+// Adds the tables found in [from, to), reading only the pages that can be read.
+void scan(uintptr_t from, uintptr_t to, const std::vector<Range>& code, std::vector<uintptr_t*>& found) {
+    MEMORY_BASIC_INFORMATION mbi;
+    uintptr_t start = from;
+    for (uintptr_t at = from; at < to;) {
+        bool ok = VirtualQuery(reinterpret_cast<void*>(at), &mbi, sizeof mbi) && readable(mbi);
+        uintptr_t next = ok ? reinterpret_cast<uintptr_t>(mbi.BaseAddress) + mbi.RegionSize : at;
+        if (ok && next < to) { at = next; continue; }   // the readable run goes on
+        uintptr_t end = ok ? to : at;
+        for (uintptr_t a = (start + 7) & ~uintptr_t(7); a + 25 * 8 <= end; a += 8)
+            if (looksLikeReadingTable(reinterpret_cast<const uintptr_t*>(a), code)) found.push_back(reinterpret_cast<uintptr_t*>(a));
+        if (ok) break;
+        start = at = (at & ~uintptr_t(0xFFF)) + 0x1000;   // past the page that cannot be read
+    }
+}
+
+void tablesIn(uintptr_t base, std::vector<uintptr_t*>& found, bool logRanges) {
     auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
     auto nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + dos->e_lfanew);
     auto sec = IMAGE_FIRST_SECTION(nt);
@@ -130,18 +158,62 @@ uintptr_t* findReadingTable() {
         if (sec[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) code.push_back(r);
         else if (sec[i].Characteristics & IMAGE_SCN_MEM_READ) data.push_back(r);
     }
-    static bool rangesLogged;
-    if (!rangesLogged) {
-        rangesLogged = true;
+    if (logRanges) {
         vp::log("inputblock: %zu code and %zu data ranges in the host image", code.size(), data.size());
         for (const Range& r : data) vp::log("inputblock:   data %p-%p", reinterpret_cast<void*>(r.from), reinterpret_cast<void*>(r.to));
     }
+    for (const Range& r : data) scan(r.from, r.to, code, found);
+}
+
+// The table is in the host image with most launchers. One that keeps the game's image apart from its own code has it in a DLL of
+// its own, so when the host has none the other modules are searched, Windows' own left out.
+uintptr_t* findReadingTable() {
+    auto host = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    static bool rangesLogged;
     std::vector<uintptr_t*> found;
-    for (const Range& r : data)
-        for (uintptr_t a = (r.from + 7) & ~uintptr_t(7); a + 25 * 8 <= r.to; a += 8)
-            if (looksLikeReadingTable(reinterpret_cast<const uintptr_t*>(a), code)) found.push_back(reinterpret_cast<uintptr_t*>(a));
+    tablesIn(host, found, !rangesLogged);
+    rangesLogged = true;
     vp::log("inputblock: %zu candidate reading tables in the host image", found.size());
+    if (found.empty()) {
+        wchar_t windows[MAX_PATH];
+        UINT wl = GetWindowsDirectoryW(windows, MAX_PATH);
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
+        if (snap != INVALID_HANDLE_VALUE) {
+            MODULEENTRY32W m = {sizeof m};
+            for (BOOL ok = Module32FirstW(snap, &m); ok; ok = Module32NextW(snap, &m)) {
+                auto base = reinterpret_cast<uintptr_t>(m.modBaseAddr);
+                if (base != host && (!wl || _wcsnicmp(m.szExePath, windows, wl) != 0)) tablesIn(base, found, false);
+            }
+            CloseHandle(snap);
+        }
+        vp::log("inputblock: %zu candidate reading tables in the other modules", found.size());
+    }
     return found.size() == 1 ? found[0] : nullptr;
+}
+
+uintptr_t allocationOf(uintptr_t a) {
+    MEMORY_BASIC_INFORMATION mbi;
+    return VirtualQuery(reinterpret_cast<void*>(a), &mbi, sizeof mbi) ? reinterpret_cast<uintptr_t>(mbi.AllocationBase) : 0;
+}
+
+// Keeps the game's import of GameInputCreate to ask through, when the table is in another module and the import is that module's own.
+// The image such a launcher makes of the game can leave this import out of the list Windows reads, so its place is known like the
+// game's other addresses; what is there has to point into the table's module, or nothing is taken.
+void findCreate(const uintptr_t* table) {
+    auto at = reinterpret_cast<uintptr_t>(table);
+    auto host = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
+    if (allocationOf(at) == allocationOf(host)) return;
+    auto slot = reinterpret_cast<uintptr_t*>(host + kCreateImport);
+    MEMORY_BASIC_INFORMATION mbi;
+    bool there = VirtualQuery(slot, &mbi, sizeof mbi) && readable(mbi);
+    if (!there || !*slot || allocationOf(*slot) != allocationOf(at)) {
+        vp::log("inputblock: GameInputCreate cannot be taken (%p holds %p, table %p), the pad will not be reached through the table",
+                static_cast<void*>(slot), reinterpret_cast<void*>(there ? *slot : 0), static_cast<const void*>(table));
+        return;
+    }
+    g_create = reinterpret_cast<CreateFn>(*slot);
+    g_createSlot = slot;
+    vp::log("inputblock: the pad is asked for through GameInputCreate while needed");
 }
 
 bool swap(uintptr_t* slot, void* mine, void** original) {
@@ -165,12 +237,29 @@ void install(bool keepTrying) {
               swap(&t[kKeyState], reinterpret_cast<void*>(&keyState), reinterpret_cast<void**>(&g_keyState)) &&
               swap(&t[kGamepadState], reinterpret_cast<void*>(&padState), reinterpret_cast<void**>(&g_pad));
     g_installed = ok;
+    if (ok) findCreate(t);
     log("inputblock: %s", ok ? "installed" : "the table could not be written");
 }
 
 void report() {
     log("inputblock: in the last second the game read the pad %u times (%u with a button down, last %08x) and the keyboard %u times (%u key reads, %u keys hidden)",
         g_padCalls.exchange(0), g_padPressed.exchange(0), g_lastButtons.load(), g_keyCalls.exchange(0), g_stateCalls.exchange(0), g_keysSeen.exchange(0));
+}
+
+namespace {
+HRESULT __stdcall create(void** out) { return g_create(out); }
+}  // namespace
+
+void sync(bool reading) {
+    if (!g_createSlot) return;
+    bool wanted = reading || g_blockOn || g_holds > 0 || g_inject || g_held || g_maskUpOn || g_maskDownOn || GetTickCount64() < g_keysQuietUntil;
+    auto mine = reinterpret_cast<uintptr_t>(&create), theirs = reinterpret_cast<uintptr_t>(g_create);
+    uintptr_t from = wanted ? theirs : mine, to = wanted ? mine : theirs;
+    DWORD old;
+    // Only over what we know: a mod that took the import after us keeps it.
+    if (*g_createSlot != from || !VirtualProtect(g_createSlot, sizeof *g_createSlot, PAGE_READWRITE, &old)) return;
+    InterlockedCompareExchangePointer(reinterpret_cast<void**>(g_createSlot), reinterpret_cast<void*>(to), reinterpret_cast<void*>(from));
+    VirtualProtect(g_createSlot, sizeof *g_createSlot, old, &old);
 }
 
 bool gameRead(uint32_t& buttons, float& lx, float& ly) {

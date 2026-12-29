@@ -30,7 +30,7 @@ As versões seguintes podem atualizar-se sozinhas: a DLL procura uma versão nov
 
 O Vice Patch confirma se a linha Definições do menu de pausa está lá antes de acrescentar Mods e Sair do jogo. Assim, as descrições e os contadores de artigos das lojas não aparecem mais do que uma vez quando é o próprio Vice Patch a acrescentar as linhas.
 
-O Vice Patch funciona com comandos Xbox e PlayStation (DualSense), além do teclado e do rato. Um comando PlayStation não precisa do Steam para percorrer as linhas Mods e Sair do jogo: o Vice Patch lê o comando a partir do que o próprio jogo lê.
+O Vice Patch funciona com comandos Xbox e PlayStation (DualSense), além do teclado e do rato. Um comando PlayStation não precisa do Steam para percorrer as linhas Mods e Sair do jogo: o Vice Patch lê o comando a partir do que o próprio jogo lê. O mesmo se aplica a um launcher que cria o seu próprio programa de Windows a partir do jogo.
 
 ## Registos
 

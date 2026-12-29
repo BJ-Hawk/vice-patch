@@ -22,4 +22,6 @@ Si la boucle du patch se bloque un quart de seconde, les commandes masquées son
 
 Limites : si la table des commandes n'est pas trouvée dans ce launcher, le journal le dit, et le jeu voit aussi la réponse. Le masquage agit sur tous les chemins par lesquels un bouton atteint le jeu : la table des manettes du launcher, SDL, XInput (manette virtuelle Steam comprise), la table du clavier, les messages de fenêtre et d'entrée brute et l'interrogation des touches, comme le décrit `shared/inputblock.cpp`.
 
+Certains launchers fabriquent leur propre programme Windows à partir du jeu et gardent la table des commandes dans une DLL à eux. Ils ne demandent la manette à un mod que tant que l'import `GameInputCreate` du jeu pointe vers lui, et lui laissent alors aussi la souris. Vice Patch ne prend cet import que lorsque le menu pause, la page de mise à jour ou l'un de ses panneaux est affiché, ou pendant qu'il appuie sur un bouton à l'écran titre, puis il le rend. Avec les autres launchers, rien de tout cela n'a lieu.
+
 Fichiers : `exit_game.cpp` (le comportement), `overlay.cpp` (le dessin, pour la solution de repli), `strings.cpp` (le texte ; les traductions sont celles de ce projet, pas du jeu, hormis les noms d'éléments en portugais et en anglais vérifiés dans le jeu).
