@@ -22,4 +22,6 @@ Stockt die Schleife des Patches eine Viertelsekunde, wird die verborgene Eingabe
 
 Grenzen: Wird die Eingabetabelle in diesem Launcher nicht gefunden, sagt das Protokoll es, und das Spiel sieht die Antwort mit. Das Verbergen wirkt auf allen Wegen, auf denen eine Taste das Spiel erreicht: die Controllertabelle des Launchers, SDL, XInput (auch ein virtueller Steam-Controller), die Tastaturtabelle, Fenster- und Raw-Input-Nachrichten und die Tastenabfrage, wie `shared/inputblock.cpp` es beschreibt.
 
+Manche Launcher erzeugen aus dem Spiel ein eigenes Windows-Programm und halten die Eingabetabelle in einer eigenen DLL. Sie fragen einen Mod nur dann nach dem Controller, wenn der `GameInputCreate`-Import des Spiels auf ihn zeigt, und überlassen ihm dann auch die Maus. Vice Patch übernimmt den Import nur, solange das Pausenmenü, die Seite des Updaters oder eines seiner eigenen Fenster offen ist oder während es auf dem Titelbildschirm eine Taste drückt, und gibt ihn danach zurück. Bei den anderen Launchern geschieht nichts davon.
+
 Dateien: `exit_game.cpp` (das Verhalten), `overlay.cpp` (das Zeichnen, für die Ersatzlösung), `strings.cpp` (der Text; die Übersetzungen stammen von diesem Projekt, nicht vom Spiel, außer den am Spiel geprüften portugiesischen und englischen Eintragsnamen).

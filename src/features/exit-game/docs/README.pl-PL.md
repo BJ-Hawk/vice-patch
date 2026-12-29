@@ -22,4 +22,6 @@ Jeśli pętla łatki zatrzyma się na ćwierć sekundy, ukryte sterowanie samo w
 
 Ograniczenia: jeśli w tym launcherze nie zostanie znaleziona tabela wejścia, log to powie, a gra też zobaczy odpowiedź. Ukrywanie działa na każdej drodze, którą przycisk dociera do gry: tabela padów launchera, SDL, XInput (w tym wirtualny pad Steam), tabela klawiatury, komunikaty okna i raw input oraz odpytywanie klawiszy, tak jak opisuje `shared/inputblock.cpp`.
 
+Niektóre launchery tworzą z gry własny program dla Windows i trzymają tablicę wejścia we własnej bibliotece DLL. Pytają moda o pada tylko wtedy, gdy import `GameInputCreate` gry wskazuje na niego, i wtedy zostawiają mu też mysz. Vice Patch przejmuje ten import tylko wtedy, gdy otwarte jest menu pauzy, strona aktualizacji albo któryś z jego paneli, lub gdy naciska przycisk na ekranie tytułowym, a potem go oddaje. Przy pozostałych launcherach nic z tego się nie dzieje.
+
 Pliki: `exit_game.cpp` (zachowanie), `overlay.cpp` (rysowanie, dla rozwiązania zapasowego), `strings.cpp` (teksty; tłumaczenia są tego projektu, nie gry, poza portugalskimi i angielskimi nazwami pozycji sprawdzonymi w grze).

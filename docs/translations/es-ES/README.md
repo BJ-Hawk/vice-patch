@@ -30,7 +30,7 @@ Las versiones posteriores pueden actualizarse solas: la DLL busca una versión n
 
 Vice Patch comprueba que la fila Ajustes del menú de pausa esté antes de añadir Mods y Salir del juego. Así, las descripciones y los contadores de artículos de las tiendas no aparecen más de una vez cuando es el propio Vice Patch el que añade las filas.
 
-Vice Patch funciona con mandos de Xbox y PlayStation (DualSense), además del teclado y el ratón. Un mando de PlayStation no necesita Steam para moverse por las filas Mods y Salir del juego: Vice Patch lo lee a partir de lo que lee el propio juego.
+Vice Patch funciona con mandos de Xbox y PlayStation (DualSense), además del teclado y el ratón. Un mando de PlayStation no necesita Steam para moverse por las filas Mods y Salir del juego: Vice Patch lo lee a partir de lo que lee el propio juego. Lo mismo vale para un launcher que crea su propio programa de Windows a partir del juego.
 
 ## Registros
 

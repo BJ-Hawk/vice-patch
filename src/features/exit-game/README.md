@@ -22,4 +22,6 @@ If the patch's loop stalls for a quarter of a second, the hidden input is given 
 
 Limits: if the input table is not found in this launcher, the log says so, and the game sees the answer too. Hiding works on every path a button reaches the game by: the launcher's pad table, SDL, XInput (a Steam virtual pad included), the keyboard table, window and raw-input messages and key polling, as `shared/inputblock.cpp` describes.
 
+Some launchers make their own Windows program from the game and keep the input table in a DLL of their own. They ask a mod for the pad only while the game's `GameInputCreate` import points to it, and leave the mouse to that mod. Vice Patch takes the import only while the pause menu, the updater's page or one of its own panels is up, or while it presses a button at the title screen, and gives it back after. With the other launchers none of this happens.
+
 Files: `exit_game.cpp` (the behaviour), `overlay.cpp` (the drawing, for the fallback), `strings.cpp` (the text; the translations are this project's, not the game's, apart from the Portuguese and English item names checked against the game).

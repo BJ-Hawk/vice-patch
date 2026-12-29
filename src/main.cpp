@@ -124,6 +124,8 @@ DWORD WINAPI run(LPVOID) {
             if (on[i] && (f.first ? vp::gamestart::started() : secondBlock)) f.tick(c);
             if (ULONGLONG took = GetTickCount64() - began; took > 100) vp::log("%s: a tick took %llu ms", f.name, took);
         }
+        // The pause menu and the updater's page read the pad before they block it: the reading has to be there when a panel opens.
+        vp::inputblock::sync(c.pauseMenuOpen || !secondBlock);
     }
 }
 }  // namespace
