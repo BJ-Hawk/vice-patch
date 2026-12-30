@@ -65,7 +65,7 @@ Para añadir una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `input.cpp` | el último dispositivo de entrada (teclado o ratón frente a mando, y qué mando) para las indicaciones y el puntero, a partir de `devices.cpp` |
 | `pad.cpp` | botones del mando mediante SDL3 y XInput, para las teclas a las que responden nuestras pantallas |
 | `inputblock.cpp` | ocultar la entrada al juego por todas las vías (la tabla del launcher, las funciones de mando y teclado del propio juego, SDL, XInput, mensajes y consulta de teclado) y añadir botones de mando a lo que lee |
-| `pausehook.cpp` | añadir filas a la lista de pausa del juego mientras la construye, distinguirlas de las de otros mods y detectar Aceptar sobre ellas (el método está en [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
+| `pausehook.cpp` | añadir filas a la lista de pausa del juego mientras la construye, distinguirlas de las de otros mods , seguir el foco del juego y detectar Aceptar sobre ellas (el método está en [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)) |
 | `extenderrows.cpp` | pedir las dos filas de pausa a un extensor de scripts cuando hay uno cargado con filas propias |
 | `texthook.cpp` | textos propios para las etiquetas del juego |
 | `pausemenu.cpp` | qué fila de pausa está seleccionada y (en la vía alternativa) dibujar una fila como no seleccionada con el código del propio juego |

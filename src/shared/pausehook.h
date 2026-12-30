@@ -13,6 +13,7 @@ bool addRows(const Row* rows, int count);   // 1 to 4 rows after the game's sixt
 void refreshLabels();                       // our rows of the list built last ask for their texts again (call only while the list still stands)
 bool nativeRows();                          // addRows worked
 int ownRow(int place);                      // which of the added rows (0 for the first given to addRows) is the row at that place in the list, told by its label; -1 when none is
+int focusedRow();                           // the place in the list of the row that has the game's focus, -1 when none has it (call only while the list still stands)
 // Where an Accept goes: on to whoever hooked the game's router before this mod and then to the game; nowhere else; or to the game
 // alone, past those hooks.
 enum class Press { Others, Mine, Game };

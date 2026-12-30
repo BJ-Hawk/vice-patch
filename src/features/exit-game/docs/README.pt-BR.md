@@ -16,7 +16,7 @@ Adiciona duas linhas ao menu de pausa, "Mods" e "Sair do jogo" (nessa ordem), e,
 - Não: círculo no controle / B no Xbox, Esc ou Backspace, ou um clique no comando.
 - Os comandos mostram as teclas, os símbolos do PlayStation ou as letras do Xbox, conforme o dispositivo usado por último (`shared/devices.cpp`). Com um controle em uso, o ponteiro não aparece sobre a pergunta.
 - O idioma vem de `shared/gamelang.cpp`, que lê o texto do menu de pausa do jogo uma vez a cada abertura do menu. Se não encontrar nada, usa o idioma do sistema.
-- A linha selecionada é lida da memória do jogo (`pausemenu::selectedRow()`), então está certa não importa o que moveu a seleção, e o rótulo da linha diz se é uma destas duas.
+- A linha selecionada é lida da memória do jogo (`pausemenu::selectedRow()`), então está certa não importa o que moveu a seleção, e o rótulo da linha diz se é uma destas duas. A linha selecionada é a que tem aparência diferente das outras, e isso não diz nada enquanto o jogo deixa linhas dele em cinza (Mapa e Estúdio de fotos, por exemplo, enquanto a polícia está atrás do jogador). Nesse caso vale a linha que está com o foco do jogo (`pausehook::focusedRow()`).
 - Os hooks se encadeiam com os que outros mods já colocaram nas mesmas funções e não quebram quando vários mods instalam os seus no mesmo instante (`shared/hook.cpp`).
 
 Enquanto a pergunta está na tela, o jogo não recebe entrada de controle nem de teclado (`shared/inputblock.cpp`), então respondê-la não aperta também voltar ou confirmar no menu de pausa. Um botão mantido pressionado durante a resposta continua escondido até ser solto.

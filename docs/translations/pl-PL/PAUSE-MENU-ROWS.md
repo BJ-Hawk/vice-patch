@@ -21,7 +21,7 @@ Wiersz dodaje się, kopiując opis wiersza Ustawień funkcją kopiującą samej 
 3. Daj wierszowi własną etykietę. Etykieta to hash, którego gra szuka w tabelach tekstów. Wybierz hash spoza tabel gry i odpowiedz na niego w hooku wyszukiwania tekstu (Vice Patch używa `0x56504D00` plus numer miejsca). Ta etykieta jest też tożsamością wiersza: odtąd wiersz to ten, który ją pokazuje.
 4. Znajduj swój wiersz po tym, czym jest, a nie gdzie stoi. Lista nie zawsze odpowiada opisowi wiersz w wiersz, bo inne mody mogą dodać widżety prosto do listy po jej podpięciu. Świeżo podpięta kopia nadal pokazuje etykietę Ustawień, a wiersz Ustawień samej gry stoi przed nią. Dodane wiersze to więc ostatnie, które wciąż pokazują etykietę Ustawień. Po nadaniu etykiety rozpoznawaj wiersz po niej.
 5. Ustaw etykietę i ikonę po powrocie z oryginalnej funkcji podpinającej. Hooki założone przed twoim zrobiły już wtedy swoje, a to, co umieszczają na twoim wierszu, nie zostaje.
-6. Przejmuj zatwierdzenie tylko na swoim wierszu. W hooku poleceń sprawdź po etykiecie, czy zaznaczony wiersz jest twój, i przekazuj każde inne polecenie bez zmian. Zaznaczony wiersz czytaj z pamięci gry (zobacz `pausemenu::selectedRow()`), a nie z położenia wskaźnika.
+6. Przejmuj zatwierdzenie tylko na swoim wierszu. W hooku poleceń sprawdź po etykiecie, czy zaznaczony wiersz jest twój, i przekazuj każde inne polecenie bez zmian. Zaznaczony wiersz czytaj z pamięci gry (zobacz `pausemenu::selectedRow()`), a nie z położenia wskaźnika. Nie zakładaj, że tylko jeden wiersz wygląda inaczej: wiersz wyszarzony przez grę (na przykład Mapa, gdy nie można jej otworzyć) też ma własny wygląd. Gra informuje swoje widżety, kiedy fokus przychodzi i odchodzi, i to rozstrzyga sprawę (zobacz `pausehook::focusedRow()`).
 7. Nie ruszaj wierszy, których nie dodałeś. Żadnej etykiety, ikony, nazwy ani akcji na cudzym wierszu.
 8. Zakładaj hooki z myślą o innych modach. Mody startują razem i przechwytują te same funkcje. Gdy funkcja już zaczyna się skokiem, dołącz do niego: twój hook wywołuje jako oryginał to, do czego prowadzi ten skok. Przeczytaj pierwsze 8 bajtów raz, zbuduj trampolinę z tej kopii i zapisz skok tylko, gdy bajty są nadal te same (compare-and-swap); w przeciwnym razie zacznij od nowa od tego, co tam jest. Robi to `hook::installOrChain`.
 9. Jeśli sprawdzenie się nie powiedzie, niczego nie zmieniaj. Gdy bajty nie są oczekiwane albo lista lub wiersze nie zostaną znalezione, menu pauzy zostaje takie, jakie robi gra.
@@ -36,5 +36,5 @@ Uruchom grę ze swoim modem i jednym lub kilkoma modami dodającymi wiersze. Kol
 
 - każdy wiersz pokazuje własny tekst i ikonę;
 - świeci tylko jeden pasek podświetlenia naraz, a strzałki przechodzą przez wszystkie wiersze;
-- każdy wiersz otwiera własny ekran, a wiersz Ustawień otwiera Ustawienia;
+- każdy wiersz otwiera własny ekran, a wiersz Ustawień otwiera Ustawienia, także gdy gra wyszarza niektóre z nich (Mapa jest wyszarzona, gdy policja ściga gracza);
 - log twojego moda pokazuje założone hooki i brak błędów.

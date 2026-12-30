@@ -16,7 +16,7 @@ Adds two rows to the pause menu, "Mods" and "Exit game" (in that order), and, be
 - No: pad circle / Xbox B, Esc or Backspace, or a click on the prompt.
 - The prompts show the keys, the PlayStation shapes or the Xbox letters, whichever device was used last (`shared/devices.cpp`). With a pad in use the pointer is not shown over the question.
 - The language comes from `shared/gamelang.cpp`, which reads the game's pause-menu text once per opening of the menu. If it finds nothing it uses the system language.
-- Which row is selected is read from the game's memory (`pausemenu::selectedRow()`), so it is right whatever moved the selection, and the row's label says whether it is one of these two.
+- Which row is selected is read from the game's memory (`pausemenu::selectedRow()`), so it is right whatever moved the selection, and the row's label says whether it is one of these two. The selected row is the one that looks different from the others, and that tells nothing while the game greys out rows of its own (Map and Photo Studio, for example, while the police are after the player). The row that has the game's focus counts then (`pausehook::focusedRow()`).
 - The hooks follow the ones other mods already put on the same functions, and do not break when several mods install theirs at the same moment (`shared/hook.cpp`).
 
 While the question is up the game gets no pad or keyboard input (`shared/inputblock.cpp`), so answering it does not also press back or confirm in the pause menu. A button held through the answer stays hidden until it is let go.

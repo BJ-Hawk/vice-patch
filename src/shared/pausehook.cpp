@@ -8,7 +8,8 @@
 // duplicates the Settings row's source and links the copies after it, so the game builds, lays out and animates them as its own. At
 // the attach each copy gets its label, and an icon of the game's, in place of the Settings ones. A third hook, on the function that
 // routes the commands the pad and the mouse send to the focused widget, lets the caller take the Accept for a row of ours so the
-// Settings page the copy would open never opens.
+// Settings page the copy would open never opens. A fourth, on the function that hands a widget its messages, notes which one has the
+// focus.
 #include "pausehook.h"
 #include <windows.h>
 #include <atomic>
@@ -31,6 +32,7 @@ constexpr int kSettingsIndex = 5;   // the source row we copy
 constexpr size_t kLabelOffset = 0x198, kChildCount = 0x16C, kChildArray = 0x170;
 constexpr size_t kSourceFirst = 0x48, kSourceNext = 0x30, kSourceParent = 0x28;   // the layout source's children are a linked list
 constexpr uintptr_t kAcceptEventVt = 0x6318160;   // the vtable of the command a press of Accept sends
+constexpr uintptr_t kFocusGainedVt = 0x6317300, kFocusLostVt = 0x6317340;   // the vtables of the messages a widget gets when the focus comes and goes
 constexpr size_t kResolvedOffset = 0x190, kStyleFlags = 0x148, kTextureSetOffset = 0x188, kTextureHashOffset = 0x190;
 constexpr uintptr_t kIconVt = 0x619DBA0;
 constexpr uint64_t kPauseIconSet = 0xF12C8D5E71C5119Bull;   // the texture set of the pause menu's icons
@@ -53,6 +55,7 @@ using AttrFn = void* (*)(void*, const char*);
 using CopyFn = void* (*)(void*);
 using InsertFn = void (*)(void*, void*);
 using RouteFn = int (*)(void*, void*);
+using SendFn = void (*)(void*, void*);
 
 ParseFn g_parse;
 AttachFn g_attach;
@@ -61,6 +64,7 @@ AttrFn g_findAttr;
 CopyFn g_copy;
 InsertFn g_insert;
 RouteFn g_route;
+SendFn g_send;
 RouteFn g_gameRoute;   // the game's router without any mod's hook; null when it could not be made
 Row g_rows[4];
 int g_rowCount;
@@ -73,6 +77,7 @@ bool g_tried, g_installed;
 std::atomic<bool> g_ok{false};          // the hooks may act; false after a fault
 std::atomic<int> g_looking{0};          // attaches left to search, after the parser met the source
 std::atomic<uintptr_t> g_list{0};
+std::atomic<void*> g_focused{nullptr};  // the widget the game gave its focus last; it may be gone by now, so it is compared and never read
 
 template <class T> T rd(const void* base, size_t offset) { return *reinterpret_cast<const T*>(static_cast<const uint8_t*>(base) + offset); }
 
@@ -371,6 +376,19 @@ int routeDetour(void* router, void* event) {
     return g_route(router, event);
 }
 
+// Noted before the game's own code runs, which may move the focus on from there.
+void sendDetour(void* widget, void* message) {
+    uintptr_t kind = 0;
+    __try { if (message) kind = rd<uintptr_t>(message, 0); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    if (kind == g_base + kFocusGainedVt) {
+        g_focused = widget;
+    } else if (kind == g_base + kFocusLostVt) {
+        void* was = widget;
+        g_focused.compare_exchange_strong(was, nullptr);   // unless another widget has it already
+    }
+    g_send(widget, message);
+}
+
 void attachDetour(void* node, void* root, uint8_t first) {
     void* found = nullptr;
     if (g_ok && root && g_looking > 0) {
@@ -426,6 +444,8 @@ bool addRows(const Row* rows, int count) {
             g_insert = reinterpret_cast<InsertFn>(g_base + kInsert);
             g_gameRoute = reinterpret_cast<RouteFn>(hook::pastHooks(g_base + kRoute, kRouteBytes, sizeof kRouteBytes));
             ready = hook::installOrChain(g_base + kRoute, kRouteBytes, 7, reinterpret_cast<void*>(&routeDetour), reinterpret_cast<void**>(&g_route));
+            if (ready && !hook::installOrChain(g_base + kSend, kSendBytes, 6, reinterpret_cast<void*>(&sendDetour), reinterpret_cast<void**>(&g_send)))
+                log("pausehook: the focus cannot be followed, the selected row is told by its highlight only");
         }
     }
     if (!ready) return false;
@@ -463,6 +483,20 @@ int ownRow(int place) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return -1;
 }
+
+int focusedRow() {
+    uintptr_t list = g_list;
+    void* widget = g_focused;
+    if (!list || !widget) return -1;
+    __try {
+        uint32_t count = rd<uint32_t>(reinterpret_cast<void*>(list), kChildCount);
+        void* const* children = rd<void* const*>(reinterpret_cast<void*>(list), kChildArray);
+        for (uint32_t i = 0; i < count && i < 512; i++)
+            if (children[i] == widget) return static_cast<int>(i);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return -1;
+}
+
 void onAccept(Press (*fn)()) { g_accept = fn; }
 
 uintptr_t list() { return g_list; }

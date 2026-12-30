@@ -16,7 +16,7 @@ Aggiunge due righe al menu di pausa, "Mods" ed "Esci dal gioco" (in quest'ordine
 - No: cerchio sul controller / B di Xbox, Esc o Backspace, o un clic sul comando.
 - I comandi mostrano i tasti, i simboli PlayStation o le lettere Xbox, secondo l'ultimo dispositivo usato (`shared/devices.cpp`). Con un controller in uso il puntatore non compare sopra la domanda.
 - La lingua arriva da `shared/gamelang.cpp`, che legge il testo del menu di pausa del gioco una volta a ogni apertura del menu. Se non trova niente usa la lingua di sistema.
-- La riga selezionata viene letta dalla memoria del gioco (`pausemenu::selectedRow()`), quindi è corretta qualunque cosa abbia spostato la selezione, e l'etichetta della riga dice se è una di queste due.
+- La riga selezionata viene letta dalla memoria del gioco (`pausemenu::selectedRow()`), quindi è corretta qualunque cosa abbia spostato la selezione, e l'etichetta della riga dice se è una di queste due. La riga selezionata è quella che ha un aspetto diverso dalle altre, e questo non dice nulla mentre il gioco mette in grigio delle sue righe (Mappa e Studio fotografico, per esempio, mentre la polizia insegue il giocatore). In quel caso vale la riga che ha il focus del gioco (`pausehook::focusedRow()`).
 - Gli hook si accodano a quelli che altri mod hanno già messo sulle stesse funzioni e non si rompono quando più mod installano i loro nello stesso istante (`shared/hook.cpp`).
 
 Mentre la domanda è a schermo il gioco non riceve input da controller o tastiera (`shared/inputblock.cpp`), quindi rispondere non preme anche indietro o conferma nel menu di pausa. Un pulsante tenuto premuto durante la risposta resta nascosto finché non viene rilasciato.

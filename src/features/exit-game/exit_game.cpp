@@ -71,7 +71,14 @@ std::atomic<int> g_activate{-1};   // 0 Mods, 1 Exit: the row Accept was pressed
 // Runs on the game's thread for each press of Accept. On one of our rows it is ours, and the game never sees it.
 pausehook::Press acceptOnOurRow() {
     using pausehook::Press;
-    int row = pausehook::ownRow(pausemenu::selectedRow());
+    const int place = pausemenu::selectedRow();
+    int row = pausehook::ownRow(place);
+    // The highlight tells nothing while the game greys out a row of its own, as it does with Map when it cannot be opened: that row looks
+    // different from the others too. The Accept goes to the row that has the focus, so that one counts then.
+    if (place < 0 && pausemenu::listVisible()) {
+        row = pausehook::ownRow(pausehook::focusedRow());
+        if (row >= 0) log("exit-game: the highlight does not tell the selected row, the focus is on %s", row == 0 ? "Mods" : "Exit game");
+    }
     if (row < 0) return Press::Others;
     if (quit_screen::isOpen()) return Press::Others;   // the press belongs to the screen
     // Our Mods row is a copy of Settings: left to the game, the press opens Settings, with our page in it. A script extender's row is a

@@ -65,7 +65,7 @@ tools                 開發模組用的程式，均不包含在 DLL 中 (tools/
 | `input.cpp` | 供按鍵提示與指標使用的最後輸入裝置（鍵盤滑鼠或手把，以及哪種手把），來自 `devices.cpp` |
 | `pad.cpp` | 來自 SDL3 與 XInput 的手把按鈕，用於我們自己畫面回應的按鍵 |
 | `inputblock.cpp` | 在每條路徑上對遊戲隱藏輸入（啟動器的表、遊戲本身的手把與按鍵函式、SDL、XInput、鍵盤訊息與輪詢），並向遊戲讀取的內容加入手把按鈕 |
-| `pausehook.cpp` | 在遊戲建立暫停清單時加入列，將它們與其他模組的列區分開，並察覺在其上的確認（方法見 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)） |
+| `pausehook.cpp` | 在遊戲建立暫停清單時加入列，將它們與其他模組的列區分開，追蹤遊戲的焦點，並察覺在其上的確認（方法見 [PAUSE-MENU-ROWS.md](PAUSE-MENU-ROWS.md)） |
 | `extenderrows.cpp` | 當載入了自帶暫停列的指令碼擴充器時，向它要求兩個暫停列 |
 | `texthook.cpp` | 遊戲標籤使用的自訂文字 |
 | `pausemenu.cpp` | 哪一列暫停項目被選取，以及（備用方式中）用遊戲自身的程式碼把某列畫成未選取 |
