@@ -41,12 +41,12 @@ Detalles: [src/features/pad-cursor/README.md](../../../src/features/pad-cursor/d
 
 ## Página Mods
 
-Una fila "Mods" queda arriba de "Salir del juego" al final del menú de pausa. Confirmarla (o hacer clic) abre una página hecha como la de Ajustes del juego: los mods son las pestañas de arriba, los ajustes del mod seleccionado son las filas de la izquierda y a la derecha hay una nota sobre la fila seleccionada.
+Una fila "Mods" queda arriba de "Salir del juego" al final del menú de pausa. Confirmarla (o hacer clic) abre la propia pantalla de Ajustes del juego con una sola pestaña, Vice Patch: los filtros de pantalla y, debajo, "Buscar al iniciar" (Actualizaciones).
 
-- Arriba y abajo cambian de fila, izquierda y derecha cambian un valor (si mantienes, se repiten), los botones superiores o Q y E cambian de mod, el botón o la tecla X regresa la fila a su valor predeterminado, y Atrás cierra la página.
-- Todo se puede usar también con clic. La página tiene deslizadores, interruptores, elecciones y botones de opción, al estilo del juego.
-- La pestaña de Vice Patch tiene los filtros de pantalla y, debajo, "Buscar al iniciar" (Actualizaciones). Las elecciones se guardan en `hexabyss-update.ini`, que explica cada una en comentarios por si prefieres editarlo a mano.
-- La página está en el idioma del juego y cubre el menú de pausa mientras está abierta; el juego no recibe entrada mientras tanto.
+- El juego dibuja y maneja esta pantalla como el resto de los Ajustes, con la nota de la fila seleccionada y las indicaciones de los botones. Los textos están en el idioma del juego.
+- El botón del juego que restaura el valor predeterminado regresa la fila seleccionada, y el que restaura todo regresa todas: los filtros en 10 (el del juego) y la búsqueda de actualizaciones activada. Los ajustes del juego no se tocan.
+- Las elecciones se guardan al momento en `hexabyss-update.ini`, que explica cada una en comentarios por si prefieres editarlo a mano.
+- Cuando no se puede usar la pantalla del juego (por ejemplo, con un extensor de scripts cargado que tiene filas de pausa propias), Vice Patch dibuja una página propia con el mismo estilo y los mismos ajustes. En ella, los botones superiores o Q y E cambian de mod, el botón o la tecla X regresa la fila a su valor predeterminado, y Atrás cierra la página.
 
 Detalles: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.es-MX.md).
 
@@ -60,7 +60,7 @@ Detalles: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 
 Cuando juegas con un control, las pantallas propias de Vice Patch responden con un pulso corto de sus motores.
 
-- Página Mods: un pulso al abrirse, en cada movimiento entre filas, en cada cambio de valor y al regresar. L1 (LB) se siente en el lado izquierdo del control y R1 (RB) en el derecho.
+- Página Mods, cuando la dibuja el propio mod: un pulso al abrirse, en cada movimiento entre filas, en cada cambio de valor y al regresar. L1 (LB) se siente en el lado izquierdo del control y R1 (RB) en el derecho.
 - Salir del juego: un pulso cuando se abre la pantalla de salida y en cada elección, y otro si el guardado no se confirma.
 - Página de actualización: un pulso doble cuando aparece, un pulso en cada elección y uno al final que indica si la actualización funcionó.
 - El teclado y el mouse nunca hacen vibrar el control, y no hay ningún ajuste para desactivar la vibración.

@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -76,6 +77,7 @@ Per aggiungere una correzione, crea `src/features/<name>/`, scrivi una `Feature`
 | `ui.cpp` | il font dei titoli del gioco, i comandi della barra in basso e i tasti e pulsanti che rispondono |
 | `question.cpp` | il pannello di domanda nello stile del gioco, con le risposte, usato da Esci dal gioco e dall'aggiornamento |
 | `nativealert.cpp` | l'avviso a tutto schermo del gioco con testi e pulsanti nostri, usato da Esci dal gioco |
+| `nativesettings.cpp` | la schermata Impostazioni del gioco con una pagina nostra: righe create dal costruttore di righe del gioco, senza toccare le impostazioni del gioco |
 | `effect.cpp` | che cos'è una vibrazione, a prescindere dal controller: la forza di ogni motore nel tempo, scritta in una riga, come `Effect().ms(35).right(9)` |
 | `rumble.cpp` | riproduce le vibrazioni sul controller in uso, da un thread proprio (XInput per Xbox, report HID di output per i controller Sony), e contiene la tabella degli effetti della mod, che una schermata chiede per nome, come in `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.it-IT.md) li prova senza il gioco |
 | `layered.h` | posizionare una finestra trasparente sul layout 1080p del gioco e disegnarci dentro |

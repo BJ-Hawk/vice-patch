@@ -41,12 +41,12 @@ Einzelheiten: [src/features/pad-cursor/README.md](../../../src/features/pad-curs
 
 ## Mods-Seite
 
-Eine Zeile „Mods“ steht über „Spiel beenden“ am Ende des Pausenmenüs. Bestätigen (oder Klicken) öffnet eine Seite wie die Einstellungsseite des Spiels: Die Mods sind die Reiter oben, die Einstellungen des gewählten Mods die Zeilen links, und rechts steht eine Notiz zur gewählten Zeile.
+Eine Zeile „Mods“ steht über „Spiel beenden“ am Ende des Pausenmenüs. Bestätigen (oder Klicken) öffnet den Einstellungsbildschirm des Spiels mit einem einzigen Reiter, Vice Patch: die Bildschirmfilter und darunter „Beim Start prüfen“ (Updates).
 
-- Hoch und runter wechseln die Zeile, links und rechts ändern einen Wert (gehalten wiederholen sie), die Schultertasten oder Q und E wechseln den Mod, die Taste X setzt die Zeile auf den Standard, und Zurück schließt die Seite.
-- Alles ist auch anklickbar. Die Seite hat Schieberegler, Schalter, Auswahlen und Optionsfelder im Stil des Spiels.
-- Der Reiter von Vice Patch hat die Bildschirmfilter und darunter „Beim Start prüfen“ (Updates). Die Auswahl steht in `hexabyss-update.ini`, die jede Einstellung in Kommentaren erklärt, falls du sie lieber von Hand bearbeitest.
-- Die Seite ist in der Sprache des Spiels und verdeckt das Pausenmenü, solange sie offen ist; das Spiel bekommt währenddessen keine Eingaben.
+- Das Spiel zeichnet und steuert diesen Bildschirm wie die übrigen Einstellungen, mit der Notiz zur gewählten Zeile und den Tastenhinweisen. Die Texte sind in der Sprache des Spiels.
+- Die Taste des Spiels für den Standard setzt die gewählte Zeile zurück, die für alles setzt jede Zeile zurück: die Filter auf 10 (den des Spiels) und die Update-Prüfung auf an. Die Einstellungen des Spiels bleiben unberührt.
+- Die Auswahl wird sofort in `hexabyss-update.ini` gespeichert, die jede Einstellung in Kommentaren erklärt, falls du sie lieber von Hand bearbeitest.
+- Wenn der Bildschirm des Spiels nicht genutzt werden kann (zum Beispiel, wenn ein Skript-Extender mit eigenen Pausenzeilen geladen ist), zeichnet Vice Patch eine eigene Seite im selben Stil mit denselben Einstellungen. Dort wechseln die Schultertasten oder Q und E den Mod, die Taste X setzt die Zeile auf den Standard, und Zurück schließt die Seite.
 
 Einzelheiten: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.de-DE.md).
 
@@ -60,7 +60,7 @@ Einzelheiten: [src/features/filters/README.md](../../../src/features/filters/doc
 
 Wenn du mit einem Controller spielst, antworten die eigenen Bildschirme von Vice Patch mit einem kurzen Impuls der Motoren.
 
-- Mods-Seite: ein Impuls beim Öffnen, bei jedem Wechsel der Zeile, bei jeder Änderung eines Werts und beim Zurückgehen. L1 (LB) spürt man links am Controller, R1 (RB) rechts.
+- Mods-Seite, wenn der Mod sie selbst zeichnet: ein Impuls beim Öffnen, bei jedem Wechsel der Zeile, bei jeder Änderung eines Werts und beim Zurückgehen. L1 (LB) spürt man links am Controller, R1 (RB) rechts.
 - Spiel beenden: ein Impuls, wenn der Beenden-Bildschirm erscheint und bei jeder Wahl, und ein weiterer, wenn das Speichern nicht bestätigt wird.
 - Update-Seite: ein doppelter Impuls, wenn sie erscheint, ein Impuls bei jeder Auswahl und einer am Ende, der sagt, ob das Update geklappt hat.
 - Tastatur und Maus lassen den Controller nie vibrieren, und es gibt keine Einstellung, um die Vibration abzuschalten.

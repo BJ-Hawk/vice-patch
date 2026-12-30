@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -76,6 +77,7 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `ui.cpp` | czcionka nagłówków gry, podpowiedzi dolnego paska oraz klawisze i przyciski, które na nie odpowiadają |
 | `question.cpp` | panel pytania w stylu gry z odpowiedziami, używany przez Wyjdź z gry i aktualizator |
 | `nativealert.cpp` | pełnoekranowy komunikat samej gry z naszymi tekstami i przyciskami, używany przez Wyjdź z gry |
+| `nativesettings.cpp` | ekran Ustawień samej gry z naszą stroną: wiersze tworzone przez kreator wierszy gry, bez ruszania ustawień gry |
 | `effect.cpp` | czym jest wibracja, niezależnie od pada: siła każdego silnika w czasie, zapisana w jednej linii, np. `Effect().ms(35).right(9)` |
 | `rumble.cpp` | odtwarza te wibracje na używanym padzie, we własnym wątku (XInput dla Xboksa, wyjściowe raporty HID dla padów Sony), i zawiera tabelę efektów moda, o które ekran prosi po nazwie, jak w `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.pl-PL.md) pozwala je sprawdzić bez gry |
 | `layered.h` | umieszczanie przezroczystego okna nad układem 1080p gry i rysowanie w nim |

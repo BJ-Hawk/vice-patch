@@ -41,12 +41,12 @@ Detalhes: [src/features/pad-cursor/README.md](../../../src/features/pad-cursor/d
 
 ## Página Mods
 
-Uma linha "Mods" fica por cima de "Sair do jogo" no fim do menu de pausa. Confirmá-la (ou clicar) abre uma página feita como a página de Configurações do jogo: os mods são os separadores no topo, as definições do mod selecionado são as linhas à esquerda e uma nota sobre a linha selecionada fica à direita.
+Uma linha "Mods" fica por cima de "Sair do jogo" no fim do menu de pausa. Confirmá-la (ou clicar) abre o próprio ecrã de Configurações do jogo com um único separador, Vice Patch: os filtros de ecrã e, por baixo, "Verificar ao iniciar" (Atualizações).
 
-- Cima e baixo movem entre as linhas, esquerda e direita mudam um valor (mantendo premido, repetem), os botões superiores ou Q e E mudam de mod, o botão ou a tecla X repõe a linha na predefinição, e Voltar fecha a página.
-- Tudo é também clicável. A página tem controlos deslizantes, interruptores, escolhas e botões de opção, ao estilo do jogo.
-- O separador do Vice Patch tem os filtros de ecrã e, por baixo, "Verificar ao iniciar" (Atualizações). As escolhas ficam no `hexabyss-update.ini`, que explica cada uma em comentários, caso prefira editá-lo à mão.
-- A página está no idioma do jogo e tapa o menu de pausa enquanto está aberta; o jogo não recebe entrada entretanto.
+- O jogo desenha e controla este ecrã como o resto das Configurações, com a nota da linha selecionada e os comandos dos botões. Os textos estão no idioma do jogo.
+- O botão do jogo que repõe a predefinição repõe a linha selecionada, e o que repõe tudo repõe todas: os filtros em 10 (o do próprio jogo) e a verificação de atualizações ligada. As definições do jogo não são alteradas.
+- As escolhas são guardadas na hora no `hexabyss-update.ini`, que explica cada uma em comentários, caso prefira editá-lo à mão.
+- Quando o ecrã do jogo não pode ser usado (por exemplo, com um extensor de scripts carregado que tem linhas de pausa próprias), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas definições. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X repõe a linha na predefinição, e Voltar fecha a página.
 
 Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pt-PT.md).
 
@@ -60,7 +60,7 @@ Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 
 Quando joga com um comando, os ecrãs do próprio Vice Patch respondem com um impulso curto dos motores.
 
-- Página Mods: um impulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) sente-se no lado esquerdo do comando e R1 (RB) no direito.
+- Página Mods, quando é o mod que a desenha: um impulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) sente-se no lado esquerdo do comando e R1 (RB) no direito.
 - Sair do jogo: um impulso quando o ecrã de saída abre e em cada escolha, e outro se a gravação não for confirmada.
 - Página de atualização: um impulso duplo quando aparece, um impulso a cada escolha, e um no fim que diz se a atualização correu bem.
 - O teclado e o rato nunca fazem o comando vibrar, e não há opção para desligar a vibração.

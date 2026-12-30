@@ -12,6 +12,7 @@
 #include "shared/inputblock.h"
 #include "shared/log.h"
 #include "shared/pad.h"
+#include "shared/extenderrows.h"
 #include "shared/pausehook.h"
 #include "shared/pausemenu.h"
 #include "shared/question.h"
@@ -72,6 +73,9 @@ bool acceptOnOurRow() {
     int row = pausehook::ownRow(pausemenu::selectedRow());
     if (row < 0) return false;
     if (quit_screen::isOpen()) return false;   // the press belongs to the screen
+    // Our Mods row is a copy of Settings: left to the game, the press opens Settings, with our page in it. A script extender's rows
+    // never reach the game, so with them the mod's own page is used.
+    if (row == 0 && !mods_menu::isOpen() && !extenderrows::taken() && mods_menu::openNative()) return false;
     if (row == 1 && !mods_menu::isOpen() && quit_screen::open()) return true;   // else the question drawn by the mod
     g_activate = row;
     return true;

@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -76,6 +77,7 @@ Um eine Behebung hinzuzufügen, lege `src/features/<name>/` an, schreibe eine `F
 | `ui.cpp` | die Überschriftenschrift des Spiels, die Aufforderungen der unteren Leiste und die Tasten, die sie beantworten |
 | `question.cpp` | das Fragefeld im Stil des Spiels mit seinen Antworten, genutzt von Spiel beenden und dem Updater |
 | `nativealert.cpp` | der bildschirmfüllende Hinweis des Spiels mit unseren Texten und Tasten, genutzt von Spiel beenden |
+| `nativesettings.cpp` | der Einstellungsbildschirm des Spiels mit einer Seite von uns: Zeilen aus dem Zeilenbauer des Spiels, ohne die Einstellungen des Spiels anzufassen |
 | `effect.cpp` | was eine Vibration ist, unabhängig vom Controller: die Stärke jedes Motors über die Zeit, in einer Zeile geschrieben, etwa `Effect().ms(35).right(9)` |
 | `rumble.cpp` | spielt diese auf dem benutzten Controller ab, in einem eigenen Thread (XInput für Xbox, HID-Ausgabeberichte für die Controller von Sony), und enthält die Tabelle der Effekte des Mods, die ein Bildschirm beim Namen anfordert, wie in `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.de-DE.md) probiert sie ohne das Spiel aus |
 | `layered.h` | ein transparentes Fenster über das 1080p-Layout des Spiels legen und hineinzeichnen |

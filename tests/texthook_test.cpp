@@ -42,7 +42,7 @@ int main() {
     set(0, nullptr);
     set(-1, L"x");
     set(kSlots, L"x");
-    set(0, std::wstring(400, L'x').c_str());
+    set(0, std::wstring(2000, L'x').c_str());
     CHECK(std::string(text(0)) == "Modos");                                                 // nothing bad gets in
 
     CHECK(says(detour(&table, 0x2226fb22, 0, &found)) == "Settings");                       // the game's word for Settings is noted

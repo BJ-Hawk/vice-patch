@@ -19,7 +19,7 @@ Las versiones posteriores pueden actualizarse solas: la DLL busca una versión n
 ## Qué hace
 
 - **Salir del juego:** una fila "Salir del juego" al final del menú de pausa, en el idioma del juego, que abre la pantalla del propio juego para guardar y salir, cancelar o salir sin guardar (manteniendo pulsado).
-- **Página Mods:** una fila "Mods" encima de "Salir del juego" abre una página como la de Ajustes del propio juego, con una pestaña por cada mod. La pestaña de Vice Patch quita los filtros de pantalla del juego y tiene el interruptor de la búsqueda de actualizaciones.
+- **Página Mods:** una fila "Mods" encima de "Salir del juego" abre la propia pantalla de Ajustes del juego con una pestaña de Vice Patch, que quita los filtros de pantalla del juego y tiene el interruptor de la búsqueda de actualizaciones.
 - **Filtros de pantalla:** la viñeta oscura, el tono amarillo verdoso, el grano de película, los efectos de lente y el espejismo de calor, cada uno reducido o desactivado desde la página Mods.
 - **Saltar el inicio:** pasa sola la pantalla de título oscura.
 - **Cursor con mando:** cuando juegas con un mando, el puntero del ratón deja de aparecer en el juego. Vuelve al primer uso del teclado o del ratón.

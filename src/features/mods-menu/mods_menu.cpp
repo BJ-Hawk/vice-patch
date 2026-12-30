@@ -1,11 +1,13 @@
 #include "mods_menu.h"
 #include <algorithm>
+#include <atomic>
 #include <functional>
 #include "features/filters/filters.h"
 #include "page.h"
 #include "shared/gamelang.h"
 #include "shared/inputblock.h"
 #include "shared/log.h"
+#include "shared/nativesettings.h"
 #include "shared/pad.h"
 #include "shared/rumble.h"
 #include "shared/settings.h"
@@ -46,6 +48,16 @@ struct Demo { int slider = 4, toggle = 0, choice = 1, radio = 0, extra = 0; } g_
 // kept here after that, because the page is built again on every tick.
 int g_updates = 1;
 
+std::atomic<const strings::Text*> g_text{nullptr};   // the language of now, for openNative()
+
+// What the player changes on the game's Settings screen is saved here, on the mod's own thread.
+void takeNative() {
+    int v;
+    for (int i = 0; i < filters::Count; i++)
+        if (nativesettings::take(i, v)) filters::setKept((filters::Id)i, v * 10);
+    if (nativesettings::take(filters::Count, v)) settings::setInt(kSection, settings::kUpdatesKey, v);
+}
+
 bool previewOn() {
     static int on = -1;
     if (on < 0) on = GetFileAttributesW((logDirectory() + kPreviewSwitch).c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -61,13 +73,15 @@ Row slider(const std::wstring& name, const std::wstring& note, int value, int de
 
 Row heading(const std::wstring& name) { Row r; r.item.kind = Kind::Heading; r.item.name = name; return r; }
 
+std::wstring filterNote(const strings::Text& t, int i) { return std::wstring(t.notes[i]) + L"\n\n" + t.scale; }
+
 std::vector<Tab> build(const strings::Text& t) {
     std::vector<Tab> tabs;
     Tab filtersTab{L"Vice Patch", {}};
     filtersTab.rows.push_back(heading(t.section));
     for (int i = 0; i < filters::Count; i++) {
         filters::Id id = (filters::Id)i;
-        filtersTab.rows.push_back(slider(t.names[i], std::wstring(t.notes[i]) + L"\n\n" + t.scale, filters::kept(id) / 10, kSteps,
+        filtersTab.rows.push_back(slider(t.names[i], filterNote(t, i), filters::kept(id) / 10, kSteps,
                                          [id](int v) { filters::setKept(id, v * 10); }));
     }
     filtersTab.rows.push_back(heading(t.updates));
@@ -151,9 +165,12 @@ void close() {
 bool init() { return page::init(); }
 
 void tick(const Context& c) {
+    const strings::Text& t = strings::get(gamelang::detected() ? gamelang::detected() : c.locale.c_str());
+    g_text = &t;
+    if (c.pauseMenuOpen) nativesettings::install();
+    takeNative();
     if (!g_open) return;
     if (!c.pauseMenuOpen || !c.focused) { close(); return; }
-    const strings::Text& t = strings::get(gamelang::detected() ? gamelang::detected() : c.locale.c_str());
     std::vector<Tab> tabs = build(t);
     g_tab = std::clamp(g_tab, 0, (int)tabs.size() - 1);
     Tab* tab = &tabs[g_tab];
@@ -251,6 +268,21 @@ void open() {
 }
 
 bool isOpen() { return g_open; }
+
+bool openNative() {
+    const strings::Text* t = g_text;
+    if (!t) return false;
+    static_assert(filters::Count < nativesettings::kRows);
+    nativesettings::Page page{L"Vice Patch", {}, filters::Count + 1};
+    std::wstring notes[filters::Count];
+    for (int i = 0; i < filters::Count; i++) {
+        notes[i] = filterNote(*t, i);
+        page.rows[i] = {t->names[i], notes[i].c_str(), filters::kept((filters::Id)i) / 10, kSteps, kSteps};
+    }
+    page.rows[0].heading = t->section;
+    page.rows[filters::Count] = {t->updatesName, t->updatesNote, settings::getInt(kSection, settings::kUpdatesKey, 1, 0, 1), 1, 1, t->updates};
+    return nativesettings::arm(page);
+}
 
 const Feature feature = {"mods-menu", init, tick};
 }  // namespace vp::mods_menu
