@@ -8,9 +8,9 @@
 static uintptr_t g_gameBase;
 static int g_row = -1, g_closed, g_modsOpened, g_questions, g_released, g_refreshed, g_addedRows;
 static bool g_dialogUp, g_menuAlive = true;
-static bool g_screen, g_screenUp;   // the game's screen: whether it can be shown, and whether it is up
+static bool g_extender, g_native, g_screen, g_screenUp;   // the game's screen: whether it can be shown, and whether it is up
 static vp::question::Answer g_answer = vp::question::Answer::None;
-static bool (*g_accept)();
+static vp::pausehook::Press (*g_accept)();
 static std::wstring g_words[2], g_title, g_yes;
 static const wchar_t* g_detected;
 
@@ -38,9 +38,10 @@ bool installed() { return true; }
 bool addRows(const Row* rows, int count) { g_addedRows = count; return rows[0].label == 700 && rows[0].icon == 1 && rows[1].label == 701 && rows[1].icon == 2; }
 void refreshLabels() { g_refreshed++; }
 int ownRow(int place) { return place >= 6 ? place - 6 : -1; }
-void onAccept(bool (*fn)()) { g_accept = fn; }
+void onAccept(Press (*fn)()) { g_accept = fn; }
 uintptr_t list() { return 0; }
 }
+namespace extenderrows { bool taken() { return g_extender; } }
 namespace texthook {
 bool install() { return true; }
 void set(int slot, const wchar_t* text) { if (slot < 2) g_words[slot] = text; }
@@ -58,7 +59,7 @@ void search() {}
 }
 namespace inputblock { void install(bool) {} void release() { g_released++; } void set(bool) {} void maskMove(bool, bool) {} void report() {} }
 namespace gamelang { void start() {} void fromText(const char*) {} const wchar_t* detected() { return g_detected; } bool failed() { return false; } }
-namespace mods_menu { bool isOpen() { return false; } void open() { g_modsOpened++; } }
+namespace mods_menu { bool isOpen() { return false; } void open() { g_modsOpened++; } bool openNative() { return g_native; } }
 namespace pad { int direction() { return 0; } bool down(Button) { return false; } bool playStation() { return false; } std::string describe() { return ""; } }
 void closeGame(HWND, ULONGLONG) { g_closed++; }
 }
@@ -69,7 +70,7 @@ int main() {
     const std::wstring locale = L"en-US";
     Context c{{}, false, reinterpret_cast<HWND>(1), true, Device::KeyboardMouse, locale, 1000};
     auto tick = [&] { exit_game::feature.tick(c); c.now += 16; };
-    auto accept = [&](int row) { g_row = row; bool taken = g_accept(); tick(); return taken; };
+    auto accept = [&](int row) { g_row = row; auto press = g_accept(); tick(); return press == pausehook::Press::Mine; };
 
     CHECK(exit_game::feature.init());
     tick();
@@ -128,6 +129,23 @@ int main() {
     CHECK(g_screenUp && g_questions == asked && !g_dialogUp);
     CHECK(!accept(7));                        // while it is up the press is the screen's
     g_screen = g_screenUp = false;
+    c.pauseMenuOpen = false;
+    tick();
+
+    // With the game's Settings screen ready for our page, the press on Mods is left to the game and the mod's page stays shut.
+    g_native = true;
+    c.pauseMenuOpen = true;
+    tick();
+    const int opened = g_modsOpened;
+    CHECK(!accept(6) && g_modsOpened == opened);
+    // A script extender's row: its hook would keep the press, so it is sent to the game past it.
+    g_extender = true;
+    g_row = 6;
+    CHECK(g_accept() == pausehook::Press::Game && g_modsOpened == opened);
+    g_extender = false;
+    CHECK(g_accept() == pausehook::Press::Others);
+    g_native = false;
+    CHECK(accept(6) && g_modsOpened == opened + 1);
     c.pauseMenuOpen = false;
     tick();
 

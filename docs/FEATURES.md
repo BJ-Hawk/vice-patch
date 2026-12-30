@@ -41,12 +41,12 @@ Details: [src/features/pad-cursor/README.md](../src/features/pad-cursor/README.m
 
 ## Mods page
 
-A "Mods" row sits above "Exit game" at the end of the pause menu. Confirming it (or clicking it) opens a page made like the game's Settings page: the mods are the tabs on top, the selected mod's settings are the rows on the left, and a note on the selected row is on the right.
+A "Mods" row sits above "Exit game" at the end of the pause menu. Confirming it (or clicking it) opens the game's own Settings screen with one tab, Vice Patch: the screen filters and, under them, "Check at startup" (Updates).
 
-- Up and down move between rows, left and right change a value (held, they repeat), the shoulder buttons or Q and E change mod, the X button or key puts the row back to its default, and Back closes the page.
-- Everything is also clickable. The page has sliders, switches, choices and radios, in the game's style.
-- Vice Patch's tab has the screen filters and, under them, "Check at startup" (Updates). The choices are kept in `hexabyss-update.ini`, which explains each one in comments if you prefer to edit it by hand.
-- The page is in the game's language and covers the pause menu while it is open; the game gets no input meanwhile.
+- The game draws and drives it like the rest of Settings, with the note on the selected row and the button prompts. The words are in the game's language.
+- Restore Default puts the selected row back to its default and Restore All puts back every row: the filters at 10 (the game's own) and the update check on. The game's own settings are not touched.
+- The choices are saved as you make them in `hexabyss-update.ini`, which explains each one in comments if you prefer to edit it by hand.
+- When the game's screen cannot be used (for example, after a game update), Vice Patch draws a page of its own in the same style, with the same settings. There the shoulder buttons or Q and E change mod, the X button or key puts the row back to its default, and Back closes the page.
 
 Details: [src/features/mods-menu/README.md](../src/features/mods-menu/README.md).
 
@@ -60,7 +60,7 @@ Details: [src/features/filters/README.md](../src/features/filters/README.md).
 
 When you play with a pad, Vice Patch's own screens answer with a short pulse of its motors.
 
-- Mods page: a pulse when it opens, on each move between rows, on each change of a value and on going back. L1 (LB) is felt on the left side of the pad and R1 (RB) on the right.
+- Mods page, when the mod draws it itself: a pulse when it opens, on each move between rows, on each change of a value and on going back. L1 (LB) is felt on the left side of the pad and R1 (RB) on the right.
 - Exit game: a pulse when the exit screen opens and on each choice, and another if the save is not confirmed.
 - Update page: a double pulse when it appears, a pulse on each choice, and one at the end that tells whether the update worked.
 - Keyboard and mouse never make the pad vibrate, and there is no setting to turn vibration off.

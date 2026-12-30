@@ -12,6 +12,7 @@
 #include "shared/inputblock.h"
 #include "shared/log.h"
 #include "shared/pad.h"
+#include "shared/extenderrows.h"
 #include "shared/pausehook.h"
 #include "shared/pausemenu.h"
 #include "shared/question.h"
@@ -68,13 +69,17 @@ bool g_native, g_nativeTried;
 std::atomic<int> g_activate{-1};   // 0 Mods, 1 Exit: the row Accept was pressed on, read by the loop
 
 // Runs on the game's thread for each press of Accept. On one of our rows it is ours, and the game never sees it.
-bool acceptOnOurRow() {
+pausehook::Press acceptOnOurRow() {
+    using pausehook::Press;
     int row = pausehook::ownRow(pausemenu::selectedRow());
-    if (row < 0) return false;
-    if (quit_screen::isOpen()) return false;   // the press belongs to the screen
-    if (row == 1 && !mods_menu::isOpen() && quit_screen::open()) return true;   // else the question drawn by the mod
+    if (row < 0) return Press::Others;
+    if (quit_screen::isOpen()) return Press::Others;   // the press belongs to the screen
+    // Our Mods row is a copy of Settings: left to the game, the press opens Settings, with our page in it. A script extender's row is a
+    // copy too, but the extender's hook keeps the press for a page of its own, so there it goes to the game past that hook.
+    if (row == 0 && !mods_menu::isOpen() && mods_menu::openNative()) return extenderrows::taken() ? Press::Game : Press::Others;
+    if (row == 1 && !mods_menu::isOpen() && quit_screen::open()) return Press::Mine;   // else the question drawn by the mod
     g_activate = row;
-    return true;
+    return Press::Mine;
 }
 
 // Sets the rows' words for the game's language; the labels read them when the pause menu is built.

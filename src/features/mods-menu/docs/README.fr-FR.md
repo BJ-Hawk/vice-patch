@@ -2,7 +2,16 @@
 
 [English](../README.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Español (España)](README.es-ES.md) · [Español (México)](README.es-MX.md) · **Français** · [Deutsch](README.de-DE.md) · [Italiano](README.it-IT.md) · [Polski](README.pl-PL.md) · [Русский](README.ru-RU.md) · [한국어](README.ko-KR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-La page Mods, ouverte depuis la ligne « Mods » que `exit-game` dessine au-dessus de « Quitter le jeu ». Elle est dessinée comme la page Paramètres du jeu (la disposition, les couleurs et les commandes y ont été mesurées en 1080p) : le titre en haut à gauche, les mods en onglets inclinés en dessous, les réglages du mod sélectionné en lignes à gauche, une note sur la ligne sélectionnée à droite, la position dans la liste (« 2 / 5 ») en bas à gauche et les invites en bas à droite.
+La page Mods, ouverte depuis la ligne « Mods » que `exit-game` dessine au-dessus de « Quitter le jeu ». En temps normal, c'est l'écran Paramètres du jeu qui affiche les réglages de Vice Patch (`shared/nativesettings.cpp`).
+
+- La ligne « Mods » est une copie de Paramètres, la validation dessus est donc laissée au jeu, qui ouvre les Paramètres. Le mod pose un hook sur les deux fonctions qui remplissent cet écran, et celui-ci montre un seul onglet, Vice Patch, avec les filtres d'écran sous un titre et la vérification des mises à jour sous un autre. La ligne « Mods » d'un extendeur de scripts est aussi une copie de Paramètres, mais l'extendeur garde l'appui pour une page à lui, le mod l'envoie donc au jeu en contournant le hook de l'extendeur (`hook::pastHooks`).
+- Les lignes sont créées par le constructeur de lignes du jeu, avec des nombres du mod pour valeurs et les textes de `strings.cpp`. Le jeu dessine les lignes, la note de la ligne sélectionnée et les invites des boutons, et les déplace et les modifie comme les siennes.
+- Rien de ce qui s'y fait n'atteint les réglages du jeu : l'avis de valeur modifiée et les deux boutons de rétablissement ont un hook, et ces deux boutons remettent les valeurs par défaut du mod (10 pour chaque filtre, la vérification des mises à jour activée).
+- Un changement est enregistré aussitôt dans `hexabyss-update.ini`, sur le thread du mod.
+
+## La page du mod
+
+Elle sert quand l'écran du jeu ne le peut pas : quand les fonctions du jeu ne sont pas celles attendues ou quand les lignes de pause sont dessinées par-dessus le jeu. Elle est dessinée comme la page Paramètres du jeu (la disposition, les couleurs et les commandes y ont été mesurées en 1080p) : le titre en haut à gauche, les mods en onglets inclinés en dessous, les réglages du mod sélectionné en lignes à gauche, une note sur la ligne sélectionnée à droite, la position dans la liste (« 2 / 5 ») en bas à gauche et les invites en bas à droite.
 
 - C'est une seule fenêtre transparente sur toute la fenêtre du jeu, qui ne prend jamais le focus (`page.cpp`). Tant qu'elle est ouverte, `inputblock::hold` tient la manette et le clavier à l'écart du jeu. La touche qui l'a ouverte ne compte pas tant qu'elle n'est pas relâchée.
 - Lignes : un intertitre ouvre un groupe ; un réglage est un curseur (de 0 à un maximum, avec le nombre), un interrupteur (le mot et une pastille), un choix (l'option, « n / total » et des flèches) ou un bouton radio (un cercle avec un point). Une ligne désactivée est pâle et sautée. Une longue liste défile, avec une barre fine à droite.
@@ -10,6 +19,6 @@ La page Mods, ouverte depuis la ligne « Mods » que `exit-game` dessine au-dess
 - Les onglets et leurs lignes sont construits à chaque tick dans `mods_menu.cpp` à partir de l'état des mods, une valeur changée n'importe où s'affiche donc aussitôt. L'onglet de Vice Patch contient les filtres d'écran (`features/filters`), chacun un curseur de 0 (désactivé) à 10 (celui du jeu), et en dessous un intertitre Mises à jour avec un interrupteur, « Vérifier au démarrage ». C'est `updates=` dans la section `[Vice Patch]` de `hexabyss-update.ini`, à côté des filtres (1 activé, 0 désactivé), lu au démarrage du jeu, le changement compte donc à partir du lancement suivant. Le fichier explique chaque réglage en commentaires (`src/settings_layout.cpp`), et une valeur changée ici garde son explication.
 - Les mots viennent de `strings.cpp`, dans la langue du jeu comme la ligne de sortie. Les traductions sont celles de ce projet.
 
-Pour essayer les commandes : placez un fichier vide nommé `vicepatch-preview.on` dans le dossier mods et relancez le jeu. Un second onglet, « Preview », montre alors tous les types de lignes avec un état propre qui n'est pas enregistré.
+Pour essayer les commandes : placez un fichier vide nommé `vicepatch-preview.on` dans le dossier mods et relancez le jeu. Un second onglet, « Preview », montre alors tous les types de lignes avec un état propre qui n'est pas enregistré. L'aperçu n'apparaît que sur la page du mod.
 
 Plus tard : d'autres mods pourront avoir leur propre onglet. Aujourd'hui, seul Vice Patch en a un.

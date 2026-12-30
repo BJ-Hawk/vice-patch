@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace vp::texthook {
-constexpr int kSlots = 8;
+constexpr int kSlots = 33;   // pause rows 0-1, the alert 2-5, the Settings page 8-32
 bool install();                    // hooks the game's text lookup; false when the game build differs or the hook fails (nothing is changed then)
 uint32_t hash(int slot);           // the label hash that shows slot's text, 0 <= slot < kSlots
 const char* settingsText();       // the game's own text for its Settings entry (UTF-8), as the last lookup gave it; null before the first

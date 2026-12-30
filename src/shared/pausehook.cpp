@@ -61,9 +61,10 @@ AttrFn g_findAttr;
 CopyFn g_copy;
 InsertFn g_insert;
 RouteFn g_route;
+RouteFn g_gameRoute;   // the game's router without any mod's hook; null when it could not be made
 Row g_rows[4];
 int g_rowCount;
-bool (*g_accept)();
+Press (*g_accept)();
 std::atomic<bool> g_rowsOn{false};
 void* g_done[4];   // the sources that got their rows: the parser reads each twice (a sizing pass and a fill pass)
 int g_doneAt;
@@ -361,7 +362,11 @@ int routeDetour(void* router, void* event) {
     if (g_accept && g_ok) {
         bool accept = false;
         __try { accept = event && rd<uintptr_t>(event, 0) == g_base + kAcceptEventVt; } __except (EXCEPTION_EXECUTE_HANDLER) {}
-        if (accept && g_accept()) return 1;
+        if (accept) {
+            const Press press = g_accept();
+            if (press == Press::Mine) return 1;
+            if (press == Press::Game && g_gameRoute) return g_gameRoute(router, event);
+        }
     }
     return g_route(router, event);
 }
@@ -419,6 +424,7 @@ bool addRows(const Row* rows, int count) {
         } else {
             g_copy = reinterpret_cast<CopyFn>(g_base + kCopy);
             g_insert = reinterpret_cast<InsertFn>(g_base + kInsert);
+            g_gameRoute = reinterpret_cast<RouteFn>(hook::pastHooks(g_base + kRoute, kRouteBytes, sizeof kRouteBytes));
             ready = hook::installOrChain(g_base + kRoute, kRouteBytes, 7, reinterpret_cast<void*>(&routeDetour), reinterpret_cast<void**>(&g_route));
         }
     }
@@ -457,7 +463,7 @@ int ownRow(int place) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
     return -1;
 }
-void onAccept(bool (*fn)()) { g_accept = fn; }
+void onAccept(Press (*fn)()) { g_accept = fn; }
 
 uintptr_t list() { return g_list; }
 }  // namespace vp::pausehook

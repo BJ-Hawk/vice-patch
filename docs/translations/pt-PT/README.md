@@ -19,7 +19,7 @@ As versões seguintes podem atualizar-se sozinhas: a DLL procura uma versão nov
 ## O que faz
 
 - **Sair do jogo:** uma linha "Sair do jogo" no fim do menu de pausa, no idioma do jogo, que abre o ecrã do próprio jogo para guardar e sair, cancelar ou sair sem guardar (mantendo premido).
-- **Página Mods:** uma linha "Mods" acima de "Sair do jogo" abre uma página semelhante à das Configurações do próprio jogo, com um separador para cada mod. O separador do Vice Patch desliga os filtros de ecrã do jogo e tem o interruptor da verificação de atualizações.
+- **Página Mods:** uma linha "Mods" acima de "Sair do jogo" abre o próprio ecrã de Configurações do jogo com um separador do Vice Patch, que desliga os filtros de ecrã do jogo e tem o interruptor da verificação de atualizações.
 - **Filtros de ecrã:** a vinheta escura, o tom amarelo-esverdeado, o grão, os efeitos de lente e a miragem de calor, cada um reduzido ou desligado na página Mods.
 - **Saltar o ecrã inicial:** passa sozinho o ecrã de título escuro.
 - **Cursor com comando:** quando joga com um comando, o ponteiro do rato deixa de aparecer no jogo. Volta ao primeiro toque no teclado ou no rato.

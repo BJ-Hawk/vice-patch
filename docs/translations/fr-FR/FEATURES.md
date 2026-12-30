@@ -41,12 +41,12 @@ Détails : [src/features/pad-cursor/README.md](../../../src/features/pad-cursor/
 
 ## Page Mods
 
-Une ligne « Mods » se trouve au-dessus de « Quitter le jeu » à la fin du menu pause. La valider (ou cliquer dessus) ouvre une page faite comme la page Paramètres du jeu : les mods sont les onglets en haut, les réglages du mod sélectionné sont les lignes à gauche et une note sur la ligne sélectionnée est à droite.
+Une ligne « Mods » se trouve au-dessus de « Quitter le jeu » à la fin du menu pause. La valider (ou cliquer dessus) ouvre l'écran Paramètres du jeu avec un seul onglet, Vice Patch : les filtres d'écran et, en dessous, « Vérifier au démarrage » (Mises à jour).
 
-- Haut et bas changent de ligne, gauche et droite changent une valeur (maintenus, ils se répètent), les boutons de tranche ou Q et E changent de mod, le bouton ou la touche X remet la ligne à sa valeur par défaut, et Retour ferme la page.
-- Tout est aussi cliquable. La page a des curseurs, des interrupteurs, des choix et des boutons radio, dans le style du jeu.
-- L'onglet de Vice Patch contient les filtres d'écran et, en dessous, « Vérifier au démarrage » (Mises à jour). Les choix sont conservés dans `hexabyss-update.ini`, qui explique chacun en commentaires si vous préférez le modifier à la main.
-- La page est dans la langue du jeu et recouvre le menu pause tant qu'elle est ouverte ; le jeu ne reçoit aucune commande pendant ce temps.
+- Le jeu dessine et pilote cet écran comme le reste des Paramètres, avec la note de la ligne sélectionnée et les invites des boutons. Les textes sont dans la langue du jeu.
+- Le bouton du jeu qui rétablit la valeur par défaut remet la ligne sélectionnée, et celui qui rétablit tout remet toutes les lignes : les filtres à 10 (ceux du jeu) et la vérification des mises à jour activée. Les réglages du jeu ne sont pas touchés.
+- Les choix sont enregistrés aussitôt dans `hexabyss-update.ini`, qui explique chacun en commentaires si vous préférez le modifier à la main.
+- Quand l'écran du jeu ne peut pas servir (par exemple, après une mise à jour du jeu), Vice Patch dessine sa propre page dans le même style, avec les mêmes réglages. Les boutons de tranche ou Q et E y changent de mod, le bouton ou la touche X remet la ligne à sa valeur par défaut, et Retour ferme la page.
 
 Détails : [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.fr-FR.md).
 
@@ -60,7 +60,7 @@ Détails : [src/features/filters/README.md](../../../src/features/filters/docs/R
 
 Quand vous jouez à la manette, les écrans propres à Vice Patch répondent par une brève impulsion de ses moteurs.
 
-- Page Mods : une impulsion à l'ouverture, à chaque changement de ligne, à chaque changement de valeur et au retour. L1 (LB) se sent du côté gauche de la manette, R1 (RB) du côté droit.
+- Page Mods, quand c'est le mod qui la dessine : une impulsion à l'ouverture, à chaque changement de ligne, à chaque changement de valeur et au retour. L1 (LB) se sent du côté gauche de la manette, R1 (RB) du côté droit.
 - Quitter le jeu : une impulsion quand l'écran de sortie s'ouvre et à chaque choix, et une autre si la sauvegarde n'est pas confirmée.
 - Page de mise à jour : une double impulsion quand elle apparaît, une impulsion à chaque choix, et une à la fin qui indique si la mise à jour a réussi.
 - Le clavier et la souris ne font jamais vibrer la manette, et aucun réglage ne permet de couper les vibrations.

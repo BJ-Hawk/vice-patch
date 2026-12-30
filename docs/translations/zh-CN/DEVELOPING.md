@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -76,6 +77,7 @@ tools                 开发模组用的程序，均不包含在 DLL 中 (tools/
 | `ui.cpp` | 游戏的标题字体、底栏的提示以及响应它们的按键和按钮 |
 | `question.cpp` | 游戏风格的提问面板及其答案，由退出游戏和更新器使用 |
 | `nativealert.cpp` | 游戏自带的全屏提示，换上我们的文字和按钮，由退出游戏使用 |
+| `nativesettings.cpp` | 装有我们页面的游戏自带设置画面：行由游戏的行生成函数创建，不触碰游戏设置 |
 | `effect.cpp` | 与具体手柄无关的振动描述：每个马达随时间变化的强度，用一行写成，例如 `Effect().ms(35).right(9)` |
 | `rumble.cpp` | 在当前使用的手柄上播放这些振动，使用独立线程（Xbox 用 XInput，索尼手柄用 HID 输出报告），并保存模组的效果表，界面按名称调用，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-CN.md)可以不开游戏测试它们 |
 | `layered.h` | 在游戏的 1080p 布局上放置透明窗口并在其中绘制 |

@@ -17,11 +17,12 @@ constexpr uintptr_t kLookup = 0x37580D0;
 const uint8_t kLookupBytes[] = {0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x78};
 constexpr uint32_t kFirst = 0x56504D00;   // our hashes: kFirst + slot
 constexpr uint64_t kAnyTable = 0xFFFFFFFEA5B67FD4ull;   // the table id the game's own code stores for a text that was found
-constexpr size_t kMaxBytes = 256;
+constexpr size_t kMaxBytes = 1024;   // a row's description in the longest language
 
 struct Entry {
+    Entry();
     const void* const* vtable;
-    std::atomic<const char*> text;
+    std::atomic<const char*> text{nullptr};
 };
 
 bool getText(void* self, int, void* record) {
@@ -34,10 +35,11 @@ bool other(void*, int, void*) { return false; }
 const void* const kVtable[6] = {reinterpret_cast<const void*>(&other), reinterpret_cast<const void*>(&getText), reinterpret_cast<const void*>(&other),
                                 reinterpret_cast<const void*>(&other), reinterpret_cast<const void*>(&other), reinterpret_cast<const void*>(&other)};
 
+Entry::Entry() : vtable(kVtable) {}
+
 // A slot is an entry and the address of its text. A new text is a new string, published with one store; the string it replaces is kept (a
 // reader may still hold its address), and a slot changes only when the language does.
-Entry g_slots[kSlots] = {{kVtable, nullptr}, {kVtable, nullptr}, {kVtable, nullptr}, {kVtable, nullptr},
-                         {kVtable, nullptr}, {kVtable, nullptr}, {kVtable, nullptr}, {kVtable, nullptr}};
+Entry g_slots[kSlots];
 
 constexpr uint32_t kSettingsLabel = 0x2226fb22;   // the hash of the Settings entry's label in the pause list
 char g_settings[96];
