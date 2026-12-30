@@ -13,7 +13,7 @@ Tutto quello che fa Vice Patch, una sezione per funzione. Ogni funzione ha anche
 | [Puntatore col controller](#puntatore-col-controller) | nasconde il puntatore del mouse mentre si usa un controller |
 | [Vibrazione](#vibrazione) | il controller risponde a ciò che fai nelle schermate di Vice Patch |
 
-La lingua del gioco viene letta dal testo del suo menu di pausa, quindi la riga Esci dal gioco e la sua schermata di uscita seguono la lingua impostata nel gioco.
+La mod legge la lingua impostata nel gioco, quindi la riga Esci dal gioco e la sua schermata di uscita la seguono. Se l'impostazione non si può leggere, la lingua viene dedotta dalle parole del menu di pausa.
 
 ## Esci dal gioco
 
@@ -41,12 +41,12 @@ Dettagli: [src/features/pad-cursor/README.md](../../../src/features/pad-cursor/d
 
 ## Pagina Mods
 
-Una riga "Mods" sta sopra "Esci dal gioco" in fondo al menu di pausa. Confermandola (o cliccandola) si apre una pagina fatta come la pagina Impostazioni del gioco: i mod sono le schede in alto, le impostazioni del mod selezionato sono le righe a sinistra e a destra c'è una nota sulla riga selezionata.
+Una riga "Mods" sta sopra "Esci dal gioco" in fondo al menu di pausa. Confermandola (o cliccandola) si apre la schermata Impostazioni del gioco con una sola scheda, Vice Patch: i filtri dello schermo e, sotto, "Controlla all'avvio" (Aggiornamenti).
 
-- Su e giù cambiano riga, sinistra e destra cambiano un valore (tenendo premuto si ripetono), i dorsali o Q ed E cambiano mod, il pulsante o il tasto X riporta la riga al predefinito e Indietro chiude la pagina.
-- Tutto è anche cliccabile. La pagina ha cursori, interruttori, scelte e pulsanti di opzione, nello stile del gioco.
-- La scheda di Vice Patch ha i filtri dello schermo e, sotto, "Controlla all'avvio" (Aggiornamenti). Le scelte sono conservate in `hexabyss-update.ini`, che spiega ognuna nei commenti se preferisci modificarlo a mano.
-- La pagina è nella lingua del gioco e copre il menu di pausa mentre è aperta; intanto il gioco non riceve input.
+- Il gioco disegna e gestisce questa schermata come il resto delle Impostazioni, con la nota sulla riga selezionata e le indicazioni dei pulsanti. I testi sono nella lingua del gioco.
+- Il pulsante del gioco che ripristina il predefinito riporta la riga selezionata, e quello che ripristina tutto riporta ogni riga: i filtri a 10 (quello del gioco) e il controllo degli aggiornamenti attivo. Le impostazioni del gioco non vengono toccate.
+- Le scelte vengono salvate subito in `hexabyss-update.ini`, che spiega ognuna nei commenti se preferisci modificarlo a mano.
+- Quando la schermata del gioco non si può usare (per esempio, dopo un aggiornamento del gioco), Vice Patch disegna una pagina propria nello stesso stile, con le stesse impostazioni. Lì i dorsali o Q ed E cambiano mod, il pulsante o il tasto X riporta la riga al predefinito e Indietro chiude la pagina.
 
 Dettagli: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.it-IT.md).
 
@@ -60,7 +60,7 @@ Dettagli: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 
 Quando giochi con un controller, le schermate di Vice Patch rispondono con un breve impulso dei motori.
 
-- Pagina Mods: un impulso all'apertura, a ogni spostamento tra le righe, a ogni cambio di valore e quando torni indietro. L1 (LB) si sente sul lato sinistro del controller, R1 (RB) su quello destro.
+- Pagina Mods, quando è il mod a disegnarla: un impulso all'apertura, a ogni spostamento tra le righe, a ogni cambio di valore e quando torni indietro. L1 (LB) si sente sul lato sinistro del controller, R1 (RB) su quello destro.
 - Esci dal gioco: un impulso quando si apre la schermata di uscita e a ogni scelta, e un altro se il salvataggio non è confermato.
 - Pagina di aggiornamento: un doppio impulso quando compare, un impulso a ogni scelta e uno alla fine che dice se l'aggiornamento è riuscito.
 - Tastiera e mouse non fanno mai vibrare il controller, e non c'è un'impostazione per disattivare la vibrazione.

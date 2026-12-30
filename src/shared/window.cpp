@@ -13,6 +13,8 @@ BOOL CALLBACK pick(HWND w, LPARAM p) {
     DWORD pid = 0, thread = GetWindowThreadProcessId(w, &pid);
     RECT r;
     if (pid != f->pid || thread == f->thread || !IsWindowVisible(w) || !GetClientRect(w, &r)) return TRUE;
+    // A window that lets clicks through is an overlay over the game, such as a script extender's, however large it is.
+    if (GetWindowLongPtrW(w, GWL_EXSTYLE) & WS_EX_TRANSPARENT) return TRUE;
     long area = (r.right - r.left) * (r.bottom - r.top);
     if (area > f->area) f->best = w, f->area = area;
     return TRUE;

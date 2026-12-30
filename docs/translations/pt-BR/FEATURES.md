@@ -13,7 +13,7 @@ Tudo o que o Vice Patch faz, uma seção por recurso. Cada recurso também tem u
 | [Cursor com controle](#cursor-com-controle) | esconde o ponteiro do mouse enquanto um controle está em uso |
 | [Vibração](#vibração) | o controle responde ao que você faz nas telas do Vice Patch |
 
-O idioma do jogo é lido do texto do próprio menu de pausa, então a linha Sair do jogo e a tela de saída dela seguem o idioma definido no jogo.
+O mod lê o idioma configurado no jogo, então a linha Sair do jogo e a tela de saída dela seguem esse idioma. Quando essa configuração não pode ser lida, o idioma é reconhecido pelas palavras do menu de pausa.
 
 ## Sair do jogo
 
@@ -41,12 +41,12 @@ Detalhes: [src/features/pad-cursor/README.md](../../../src/features/pad-cursor/d
 
 ## Página Mods
 
-Uma linha "Mods" fica acima de "Sair do jogo" no fim do menu de pausa. Confirmar (ou clicar) abre uma página feita como a página de Configurações do jogo: os mods são as abas no topo, as configurações do mod selecionado são as linhas à esquerda e uma nota sobre a linha selecionada fica à direita.
+Uma linha "Mods" fica acima de "Sair do jogo" no fim do menu de pausa. Confirmar (ou clicar) abre a própria tela de Configurações do jogo com uma única aba, Vice Patch: os filtros de tela e, abaixo deles, "Verificar ao iniciar" (Atualizações).
 
-- Cima e baixo movem entre as linhas, esquerda e direita mudam um valor (segurando, repetem), os botões superiores ou Q e E mudam de mod, o botão ou a tecla X volta a linha ao padrão, e Voltar fecha a página.
-- Tudo também é clicável. A página tem controles deslizantes, chaves, escolhas e botões de opção, no estilo do jogo.
-- A aba do Vice Patch tem os filtros de tela e, abaixo deles, "Verificar ao iniciar" (Atualizações). As escolhas ficam no `hexabyss-update.ini`, que explica cada uma em comentários caso você prefira editar à mão.
-- A página está no idioma do jogo e cobre o menu de pausa enquanto está aberta; o jogo não recebe entrada nesse tempo.
+- O jogo desenha e controla essa tela como o resto das Configurações, com a nota da linha selecionada e os comandos dos botões. Os textos estão no idioma do jogo.
+- O botão do jogo que restaura o padrão volta a linha selecionada, e o que restaura tudo volta todas: os filtros em 10 (o do próprio jogo) e a verificação de atualizações ligada. As configurações do jogo não são alteradas.
+- As escolhas são salvas na hora no `hexabyss-update.ini`, que explica cada uma em comentários caso você prefira editar à mão.
+- Quando a tela do jogo não pode ser usada (por exemplo, depois de uma atualização do jogo), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas configurações. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X volta a linha ao padrão, e Voltar fecha a página.
 
 Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pt-BR.md).
 
@@ -60,7 +60,7 @@ Detalhes: [src/features/filters/README.md](../../../src/features/filters/docs/RE
 
 Quando você joga com um controle, as telas do próprio Vice Patch respondem com um pulso curto dos motores.
 
-- Página Mods: um pulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) é sentido no lado esquerdo do controle e R1 (RB) no direito.
+- Página Mods, quando é o mod que a desenha: um pulso ao abrir, a cada movimento entre as linhas, a cada mudança de valor e ao voltar. L1 (LB) é sentido no lado esquerdo do controle e R1 (RB) no direito.
 - Sair do jogo: um pulso quando a tela de saída abre e a cada escolha, e outro se o salvamento não for confirmado.
 - Página de atualização: um pulso duplo quando ela aparece, um pulso a cada escolha, e um no fim que diz se a atualização deu certo.
 - Teclado e mouse nunca fazem o controle vibrar, e não há opção para desligar a vibração.

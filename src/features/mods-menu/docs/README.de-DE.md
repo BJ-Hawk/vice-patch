@@ -2,7 +2,16 @@
 
 [English](../README.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Español (España)](README.es-ES.md) · [Español (México)](README.es-MX.md) · [Français](README.fr-FR.md) · **Deutsch** · [Italiano](README.it-IT.md) · [Polski](README.pl-PL.md) · [Русский](README.ru-RU.md) · [한국어](README.ko-KR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Die Mods-Seite, geöffnet über die Zeile „Mods“, die `exit-game` über „Spiel beenden“ zeichnet. Sie ist wie die Einstellungsseite des Spiels gezeichnet (Aufteilung, Farben und Bedienelemente wurden dort bei 1080p vermessen): der Titel oben links, die Mods darunter als schräge Reiter, die Einstellungen des gewählten Mods links als Zeilen, rechts eine Notiz zur gewählten Zeile, unten links die Position in der Liste („2 / 5“) und unten rechts die Aufforderungen.
+Die Mods-Seite, geöffnet über die Zeile „Mods“, die `exit-game` über „Spiel beenden“ zeichnet. Normalerweise ist sie der Einstellungsbildschirm des Spiels mit den Einstellungen von Vice Patch (`shared/nativesettings.cpp`).
+
+- Die Zeile „Mods“ ist eine Kopie von Einstellungen, deshalb bleibt das Bestätigen darauf dem Spiel überlassen, das die Einstellungen öffnet. Der Mod hakt sich in die zwei Funktionen ein, die diesen Bildschirm füllen, und er zeigt einen einzigen Reiter, Vice Patch, mit den Bildschirmfiltern unter einer Überschrift und der Update-Prüfung unter einer anderen. Die Zeile „Mods“ eines Skript-Extenders ist ebenfalls eine Kopie von Einstellungen, aber der Extender behält den Druck für eine eigene Seite, deshalb schickt der Mod ihn am Hook des Extenders vorbei an das Spiel (`hook::pastHooks`).
+- Die Zeilen erzeugt der Zeilenbauer des Spiels, mit Zahlen des Mods als Werten und den Texten aus `strings.cpp`. Das Spiel zeichnet die Zeilen, die Notiz zur gewählten Zeile und die Tastenhinweise und bewegt und ändert sie wie seine eigenen.
+- Nichts davon erreicht die Einstellungen des Spiels: Die Meldung eines geänderten Werts und die beiden Tasten zum Zurücksetzen sind eingehakt, und beide setzen die Standards des Mods zurück (10 für jeden Filter, die Update-Prüfung an).
+- Eine Änderung wird sofort in `hexabyss-update.ini` gespeichert, auf dem Thread des Mods.
+
+## Die eigene Seite des Mods
+
+Sie wird genutzt, wenn der Bildschirm des Spiels nicht genutzt werden kann: wenn die Funktionen des Spiels nicht die erwarteten sind oder wenn die Pausenzeilen über das Spiel gezeichnet werden. Sie ist wie die Einstellungsseite des Spiels gezeichnet (Aufteilung, Farben und Bedienelemente wurden dort bei 1080p vermessen): der Titel oben links, die Mods darunter als schräge Reiter, die Einstellungen des gewählten Mods links als Zeilen, rechts eine Notiz zur gewählten Zeile, unten links die Position in der Liste („2 / 5“) und unten rechts die Aufforderungen.
 
 - Es ist ein einziges transparentes Fenster über dem ganzen Spielfenster, das nie den Fokus nimmt (`page.cpp`). Solange es offen ist, hält `inputblock::hold` Controller- und Tastatureingaben vom Spiel fern. Die Taste, die es geöffnet hat, zählt erst, wenn sie losgelassen wurde.
 - Zeilen: Eine Überschrift eröffnet eine Gruppe; eine Einstellung ist ein Schieberegler (0 bis zu einem Höchstwert, mit Zahl), ein Schalter (das Wort und eine Pille), eine Auswahl (die Option, „n / Anzahl“ und Pfeile) oder ein Optionsfeld (ein Kreis mit Punkt). Eine deaktivierte Zeile ist blass und wird übersprungen. Eine lange Liste scrollt, mit einem dünnen Balken rechts.
@@ -10,6 +19,6 @@ Die Mods-Seite, geöffnet über die Zeile „Mods“, die `exit-game` über „S
 - Die Reiter und ihre Zeilen werden in jedem Tick in `mods_menu.cpp` aus dem Zustand der Mods selbst aufgebaut, ein irgendwo geänderter Wert erscheint also sofort. Der Reiter von Vice Patch hat die Bildschirmfilter (`features/filters`), jeweils ein Schieberegler von 0 (aus) bis 10 (der des Spiels), und darunter eine Überschrift Updates mit einem Schalter, „Beim Start prüfen“. Er ist `updates=` im Abschnitt `[Vice Patch]` von `hexabyss-update.ini`, neben den Filtern (1 an, 0 aus), und wird beim Spielstart gelesen, eine Änderung gilt also ab dem nächsten Start. Die Datei erklärt jede Einstellung in Kommentaren (`src/settings_layout.cpp`), und ein hier geänderter Wert behält seine Erklärung.
 - Die Wörter kommen aus `strings.cpp`, in der Spielsprache wie die Zeile zum Beenden. Die Übersetzungen stammen von diesem Projekt.
 
-Zum Ausprobieren der Bedienelemente: eine leere Datei namens `vicepatch-preview.on` in den Ordner mods legen und das Spiel neu starten. Ein zweiter Reiter, „Preview“, zeigt dann jede Zeilenart mit eigenem, nicht gespeichertem Zustand.
+Zum Ausprobieren der Bedienelemente: eine leere Datei namens `vicepatch-preview.on` in den Ordner mods legen und das Spiel neu starten. Ein zweiter Reiter, „Preview“, zeigt dann jede Zeilenart mit eigenem, nicht gespeichertem Zustand. Die Vorschau erscheint nur auf der eigenen Seite des Mods.
 
 Später: Andere Mods können eigene Reiter auflisten. Heute hat nur Vice Patch einen.

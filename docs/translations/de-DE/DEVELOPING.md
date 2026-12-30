@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ Um eine Behebung hinzuzufügen, lege `src/features/<name>/` an, schreibe eine `F
 | `extenderrows.cpp` | die zwei Pausenzeilen bei einem Script-Extender anfragen, wenn einer mit eigenen Zeilen geladen ist |
 | `texthook.cpp` | eigene Texte für die Beschriftungen des Spiels |
 | `pausemenu.cpp` | welche Pausenzeile ausgewählt ist und (für die Ersatzlösung) eine Zeile mit dem Code des Spiels als nicht ausgewählt zeichnen |
-| `gamelang.cpp` | die im Spiel eingestellte Sprache, aus dem Text des Pausenmenüs gelesen |
+| `gamelang.cpp` | die im Spiel eingestellte Sprache, aus seiner Einstellung gelesen, sonst an den Wörtern des Pausenmenüs erkannt |
 | `lastinput.cpp` | das Byte, das sagt, welche Art Gerät zuletzt benutzt wurde: wird nur geschrieben, damit die Tastenhinweise des Spiels dem von `devices.cpp` gefundenen Gerät folgen |
 | `gamestart.cpp` | wann das Spiel gestartet ist (die HUD-Komponente des Startbildschirms ist sichtbar, aus dem Speicher des Spiels gelesen), was die Startblöcke beginnt, und ob der Startbildschirm läuft |
 | `settings.cpp` | was der Spieler gewählt hat, in `hexabyss-update.ini` im Ordner mods: die Sprache, das Stern-Angebot und die Zahlen jedes Mods |
@@ -76,6 +77,7 @@ Um eine Behebung hinzuzufügen, lege `src/features/<name>/` an, schreibe eine `F
 | `ui.cpp` | die Überschriftenschrift des Spiels, die Aufforderungen der unteren Leiste und die Tasten, die sie beantworten |
 | `question.cpp` | das Fragefeld im Stil des Spiels mit seinen Antworten, genutzt von Spiel beenden und dem Updater |
 | `nativealert.cpp` | der bildschirmfüllende Hinweis des Spiels mit unseren Texten und Tasten, genutzt von Spiel beenden |
+| `nativesettings.cpp` | der Einstellungsbildschirm des Spiels mit einer Seite von uns: Zeilen aus dem Zeilenbauer des Spiels, ohne die Einstellungen des Spiels anzufassen |
 | `effect.cpp` | was eine Vibration ist, unabhängig vom Controller: die Stärke jedes Motors über die Zeit, in einer Zeile geschrieben, etwa `Effect().ms(35).right(9)` |
 | `rumble.cpp` | spielt diese auf dem benutzten Controller ab, in einem eigenen Thread (XInput für Xbox, HID-Ausgabeberichte für die Controller von Sony), und enthält die Tabelle der Effekte des Mods, die ein Bildschirm beim Namen anfordert, wie in `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.de-DE.md) probiert sie ohne das Spiel aus |
 | `layered.h` | ein transparentes Fenster über das 1080p-Layout des Spiels legen und hineinzeichnen |

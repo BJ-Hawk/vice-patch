@@ -2,7 +2,16 @@
 
 [English](../README.md) · [Português (Brasil)](README.pt-BR.md) · [Português (Portugal)](README.pt-PT.md) · [Español (España)](README.es-ES.md) · **Español (México)** · [Français](README.fr-FR.md) · [Deutsch](README.de-DE.md) · [Italiano](README.it-IT.md) · [Polski](README.pl-PL.md) · [Русский](README.ru-RU.md) · [한국어](README.ko-KR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-La página Mods, que se abre desde la fila "Mods" que `exit-game` dibuja arriba de "Salir del juego". Está dibujada como la página de Ajustes del propio juego (la distribución, los colores y los controles se midieron en ella a 1080p): el título arriba a la izquierda, los mods como pestañas inclinadas debajo, los ajustes del mod seleccionado como filas a la izquierda, una nota sobre la fila seleccionada a la derecha, la posición en la lista ("2 / 5") abajo a la izquierda y las indicaciones abajo a la derecha.
+La página Mods, que se abre desde la fila "Mods" que `exit-game` dibuja arriba de "Salir del juego". Normalmente es la propia pantalla de Ajustes del juego mostrando los ajustes de Vice Patch (`shared/nativesettings.cpp`).
+
+- La fila "Mods" es una copia de Ajustes, así que el Aceptar sobre ella se deja al juego, que abre los Ajustes. El mod engancha las dos funciones que llenan esa pantalla, y esta muestra una sola pestaña, Vice Patch, con los filtros de pantalla bajo un encabezado y la búsqueda de actualizaciones bajo otro. La fila "Mods" de un extensor de scripts también es una copia de Ajustes, pero el extensor se queda la pulsación para una página suya, así que el mod la manda al juego por fuera del hook del extensor (`hook::pastHooks`).
+- Las filas las crea el constructor de filas del propio juego, con números del mod como valores y los textos de `strings.cpp`. El juego dibuja las filas, la nota de la fila seleccionada y las indicaciones de los botones, y las mueve y cambia como las suyas.
+- Nada de lo que se hace ahí llega a los ajustes del juego: el aviso de valor cambiado y los dos botones de restaurar están enganchados, y los dos regresan los valores predeterminados del mod (10 en cada filtro, la búsqueda de actualizaciones activada).
+- Un cambio se guarda al momento en `hexabyss-update.ini`, en el hilo del propio mod.
+
+## La página propia del mod
+
+Se usa cuando no se puede usar la pantalla del juego: cuando las funciones del juego no son las esperadas o cuando las filas de pausa se dibujan encima del juego. Está dibujada como la página de Ajustes del propio juego (la distribución, los colores y los controles se midieron en ella a 1080p): el título arriba a la izquierda, los mods como pestañas inclinadas debajo, los ajustes del mod seleccionado como filas a la izquierda, una nota sobre la fila seleccionada a la derecha, la posición en la lista ("2 / 5") abajo a la izquierda y las indicaciones abajo a la derecha.
 
 - Es una sola ventana transparente sobre toda la ventana del juego que nunca toma el foco (`page.cpp`). Mientras está abierta, `inputblock::hold` aparta del juego la entrada de control y teclado. La tecla que la abrió no cuenta hasta que se suelta.
 - Filas: un encabezado abre un grupo; un ajuste es un deslizador (de 0 a un máximo, con el número), un interruptor (la palabra y una píldora), una elección (la opción, "n / total" y flechas) o un botón de opción (un círculo con un punto). Una fila desactivada se ve tenue y se salta. Una lista larga se desplaza, con una barra delgada a la derecha.
@@ -10,6 +19,6 @@ La página Mods, que se abre desde la fila "Mods" que `exit-game` dibuja arriba 
 - Las pestañas y sus filas se construyen en cada tick en `mods_menu.cpp` a partir del estado de los propios mods, así que un valor cambiado en cualquier lado se ve al momento. La pestaña de Vice Patch tiene los filtros de pantalla (`features/filters`), cada uno un deslizador de 0 (apagado) a 10 (el del propio juego), y debajo un encabezado Actualizaciones con un interruptor, "Buscar al iniciar". Es `updates=` en la sección `[Vice Patch]` de `hexabyss-update.ini`, junto a los filtros (1 encendido, 0 apagado), y se lee al iniciar el juego, así que el cambio cuenta desde el siguiente inicio. El archivo explica cada ajuste en comentarios (`src/settings_layout.cpp`), y un valor cambiado aquí conserva su explicación.
 - Las palabras vienen de `strings.cpp`, en el idioma del juego, igual que la fila de salida. Las traducciones son de este proyecto.
 
-Para probar los controles: pon un archivo vacío llamado `vicepatch-preview.on` en la carpeta mods y reinicia el juego. Una segunda pestaña, "Preview", muestra entonces todos los tipos de fila con un estado propio que no se guarda.
+Para probar los controles: pon un archivo vacío llamado `vicepatch-preview.on` en la carpeta mods y reinicia el juego. Una segunda pestaña, "Preview", muestra entonces todos los tipos de fila con un estado propio que no se guarda. La vista previa solo aparece en la página propia del mod.
 
 Más adelante: otros mods podrán listar su propia pestaña. Hoy solo Vice Patch tiene una.

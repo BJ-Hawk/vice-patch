@@ -19,7 +19,7 @@ Le versioni successive possono aggiornarsi da sole: la DLL cerca una nuova versi
 ## Cosa fa
 
 - **Esci dal gioco:** una riga "Esci dal gioco" in fondo al menu di pausa, nella lingua del gioco, che apre la schermata del gioco per salvare ed uscire, annullare o uscire senza salvare (tenendo premuto).
-- **Pagina Mods:** una riga "Mods" sopra "Esci dal gioco" apre una pagina simile a quella delle Impostazioni del gioco, con una scheda per ogni mod. La scheda di Vice Patch toglie i filtri dello schermo del gioco e ha l'interruttore per il controllo degli aggiornamenti.
+- **Pagina Mods:** una riga "Mods" sopra "Esci dal gioco" apre la schermata Impostazioni del gioco con una scheda di Vice Patch, che toglie i filtri dello schermo del gioco e ha l'interruttore per il controllo degli aggiornamenti.
 - **Filtri dello schermo:** la vignettatura scura, la tinta giallo-verde, la grana della pellicola, gli effetti lente e la foschia da calore, ognuno ridotto o spento dalla pagina Mods.
 - **Salta l'avvio:** supera da solo la schermata del titolo scura.
 - **Puntatore con il controller:** quando giochi con un controller, il puntatore del mouse non compare più nel gioco. Torna al primo uso di tastiera o mouse.

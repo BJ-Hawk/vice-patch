@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ Para agregar una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `extenderrows.cpp` | pedir las dos filas de pausa a un extensor de scripts cuando hay uno cargado con filas propias |
 | `texthook.cpp` | textos propios para las etiquetas del juego |
 | `pausemenu.cpp` | qué fila de pausa está seleccionada y (en la vía alterna) dibujar una fila como no seleccionada con el código del propio juego |
-| `gamelang.cpp` | el idioma elegido en el juego, leído del texto del menú de pausa |
+| `gamelang.cpp` | el idioma elegido en el juego, leído de su ajuste o, si no, deducido de las palabras del menú de pausa |
 | `lastinput.cpp` | el byte que dice qué tipo de dispositivo se usó al último: solo se escribe, para que las indicaciones del juego sigan el dispositivo que encuentra `devices.cpp` |
 | `gamestart.cpp` | cuándo arrancó el juego (se muestra el componente de HUD de la apertura, leído de la memoria del juego), lo que inicia los bloques de arranque, y si la apertura está en pantalla |
 | `settings.cpp` | lo que eligió el jugador, en `hexabyss-update.ini` de la carpeta mods: el idioma, la oferta de la estrella y los números de cada mod |
@@ -76,6 +77,7 @@ Para agregar una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `ui.cpp` | la fuente de títulos del juego, las indicaciones de la barra inferior y las teclas y botones que las contestan |
 | `question.cpp` | el panel de pregunta al estilo del juego, con sus respuestas, que usan Salir del juego y el actualizador |
 | `nativealert.cpp` | el aviso a pantalla completa del propio juego con textos y botones nuestros, que usa Salir del juego |
+| `nativesettings.cpp` | la propia pantalla de Ajustes del juego con una página nuestra: filas creadas por el constructor de filas del juego, sin tocar los ajustes del juego |
 | `effect.cpp` | qué es una vibración, sin depender de ningún control: la fuerza de cada motor a lo largo del tiempo, escrita en una línea, como `Effect().ms(35).right(9)` |
 | `rumble.cpp` | reproduce esas vibraciones en el control en uso, desde un hilo propio (XInput para Xbox, reportes HID de salida para los controles de Sony), y guarda la tabla de efectos del mod, que una pantalla pide por su nombre, como en `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.es-MX.md) los prueba sin el juego |
 | `layered.h` | colocar una ventana transparente sobre la distribución 1080p del juego y dibujar en ella |

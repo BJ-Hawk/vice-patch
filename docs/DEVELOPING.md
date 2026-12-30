@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `extenderrows.cpp` | asking a script extender for the two pause rows, when one with rows of its own is loaded |
 | `texthook.cpp` | texts of our own for the game's labels |
 | `pausemenu.cpp` | which pause row is selected, and (for the fallback) drawing a row as unselected with the game's own code |
-| `gamelang.cpp` | the language set in the game, read from its pause-menu text |
+| `gamelang.cpp` | the language set in the game, read from its setting, else told from the pause menu's words |
 | `lastinput.cpp` | the byte that says which kind of device was used last: only written, so the game's prompts follow the device found by `devices.cpp` |
 | `gamestart.cpp` | when the game has started (the HUD component of its opening shows, read from the game's memory), which begins the startup blocks, and whether the opening is on |
 | `settings.cpp` | what the player chose, in `hexabyss-update.ini` in the mods folder: the language, the star offer and each mod's own numbers |
@@ -76,6 +77,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `ui.cpp` | the game's heading font, the bottom bar's prompts and the keys and buttons that answer them |
 | `question.cpp` | the question panel in the game's style, with its answers, used by Exit game and the updater |
 | `nativealert.cpp` | the game's own full-screen alert with words and buttons of ours, used by Exit game |
+| `nativesettings.cpp` | the game's own Settings screen with a page of ours in it: rows made by the game's row maker, kept away from the game's settings |
 | `effect.cpp` | what a vibration is, apart from any pad: the strength of each motor over time, written in one line such as `Effect().ms(35).right(9)` |
 | `rumble.cpp` | playing those on the pad in use, from a thread of its own (XInput for Xbox, HID output reports for Sony's pads), and the table of the mod's effects, which a screen asks for by name, as in `rumble::play(rumble::Pulse::Move)`; [Voltz](../tools/voltz/README.md) tries them without the game |
 | `layered.h` | placing a transparent window over the game's 1080p layout, and drawing into it |

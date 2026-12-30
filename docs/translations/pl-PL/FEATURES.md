@@ -13,7 +13,7 @@ Wszystko, co robi Vice Patch, po jednej sekcji na funkcję. Każda funkcja ma te
 | [Wskaźnik przy padzie](#wskaźnik-przy-padzie) | ukrywa wskaźnik myszy, gdy używany jest pad |
 | [Wibracje](#wibracje) | pad odpowiada na to, co robisz na ekranach Vice Patch |
 
-Język gry jest czytany z tekstu jej menu pauzy, więc wiersz Wyjdź z gry i jego ekran wyjścia podążają za językiem ustawionym w grze.
+Mod odczytuje język ustawiony w grze, więc wiersz Wyjdź z gry i jego ekran wyjścia są w tym języku. Jeśli tego ustawienia nie da się odczytać, język rozpoznawany jest po słowach z menu pauzy.
 
 ## Wyjdź z gry
 
@@ -41,12 +41,12 @@ Szczegóły: [src/features/pad-cursor/README.md](../../../src/features/pad-curso
 
 ## Strona Mods
 
-Wiersz „Mods” znajduje się nad „Wyjdź z gry” na końcu menu pauzy. Zatwierdzenie (lub kliknięcie) otwiera stronę zrobioną jak strona Ustawień gry: mody to karty u góry, ustawienia wybranego moda to wiersze po lewej, a po prawej jest uwaga o zaznaczonym wierszu.
+Wiersz „Mods” znajduje się nad „Wyjdź z gry” na końcu menu pauzy. Zatwierdzenie (lub kliknięcie) otwiera ekran Ustawień samej gry z jedną kartą, Vice Patch: filtry ekranu, a pod nimi „Sprawdzaj przy starcie” (Aktualizacje).
 
-- Góra i dół zmieniają wiersz, lewo i prawo zmieniają wartość (przytrzymane powtarzają), bumpery albo Q i E zmieniają moda, przycisk lub klawisz X przywraca wierszowi wartość domyślną, a Wstecz zamyka stronę.
-- Wszystko można też klikać. Strona ma suwaki, przełączniki, wybory i przyciski opcji w stylu gry.
-- Karta Vice Patch ma filtry ekranu, a pod nimi „Sprawdzaj przy starcie” (Aktualizacje). Wybory są trzymane w `hexabyss-update.ini`, który objaśnia każdy w komentarzach, jeśli wolisz edytować go ręcznie.
-- Strona jest w języku gry i zakrywa menu pauzy, gdy jest otwarta; gra nie dostaje w tym czasie sygnałów.
+- Gra rysuje i obsługuje ten ekran tak jak resztę Ustawień, z uwagą o zaznaczonym wierszu i podpowiedziami przycisków. Teksty są w języku gry.
+- Przycisk gry przywracający wartość domyślną przywraca zaznaczony wiersz, a przywracający wszystko przywraca każdy wiersz: filtry na 10 (jak w grze) i włączone sprawdzanie aktualizacji. Ustawienia gry nie są ruszane.
+- Wybory są od razu zapisywane w `hexabyss-update.ini`, który objaśnia każdy w komentarzach, jeśli wolisz edytować go ręcznie.
+- Gdy ekranu gry nie da się użyć (na przykład po aktualizacji gry), Vice Patch rysuje własną stronę w tym samym stylu, z tymi samymi ustawieniami. Na niej bumpery albo Q i E zmieniają moda, przycisk lub klawisz X przywraca wierszowi wartość domyślną, a Wstecz zamyka stronę.
 
 Szczegóły: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pl-PL.md).
 
@@ -60,7 +60,7 @@ Szczegóły: [src/features/filters/README.md](../../../src/features/filters/docs
 
 Gdy grasz na padzie, własne ekrany Vice Patch odpowiadają krótkim impulsem silników.
 
-- Strona Mods: impuls przy otwarciu, przy każdym przejściu między wierszami, przy każdej zmianie wartości i przy cofaniu. L1 (LB) czuć po lewej stronie pada, R1 (RB) po prawej.
+- Strona Mods, gdy rysuje ją sam mod: impuls przy otwarciu, przy każdym przejściu między wierszami, przy każdej zmianie wartości i przy cofaniu. L1 (LB) czuć po lewej stronie pada, R1 (RB) po prawej.
 - Wyjdź z gry: impuls, gdy otwiera się ekran wyjścia i przy każdym wyborze, oraz drugi, jeśli zapis nie zostanie potwierdzony.
 - Strona aktualizacji: podwójny impuls, gdy się pojawia, impuls przy każdym wyborze i jeden na końcu, który mówi, czy aktualizacja się udała.
 - Klawiatura i mysz nigdy nie wprawiają pada w wibracje i nie ma ustawienia, które by je wyłączało.

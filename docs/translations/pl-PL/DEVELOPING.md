@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `extenderrows.cpp` | prośba o dwa wiersze pauzy do rozszerzacza skryptów, gdy załadowany jest taki z własnymi wierszami |
 | `texthook.cpp` | własne teksty dla etykiet gry |
 | `pausemenu.cpp` | który wiersz pauzy jest zaznaczony i (dla rozwiązania zapasowego) rysowanie wiersza jako niezaznaczonego kodem samej gry |
-| `gamelang.cpp` | język ustawiony w grze, czytany z tekstu menu pauzy |
+| `gamelang.cpp` | język ustawiony w grze, czytany z jej ustawienia, a w razie potrzeby rozpoznawany po słowach z menu pauzy |
 | `lastinput.cpp` | bajt mówiący, jakiego rodzaju urządzenia użyto ostatnio: jest tylko zapisywany, aby podpowiedzi gry podążały za urządzeniem znalezionym przez `devices.cpp` |
 | `gamestart.cpp` | kiedy gra wystartowała (widać komponent HUD z otwarcia, odczytany z pamięci gry), co rozpoczyna bloki startu, oraz czy ekran otwarcia jest widoczny |
 | `settings.cpp` | to, co wybrał gracz, w `hexabyss-update.ini` w folderze mods: język, propozycja gwiazdki i liczby poszczególnych modów |
@@ -76,6 +77,7 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `ui.cpp` | czcionka nagłówków gry, podpowiedzi dolnego paska oraz klawisze i przyciski, które na nie odpowiadają |
 | `question.cpp` | panel pytania w stylu gry z odpowiedziami, używany przez Wyjdź z gry i aktualizator |
 | `nativealert.cpp` | pełnoekranowy komunikat samej gry z naszymi tekstami i przyciskami, używany przez Wyjdź z gry |
+| `nativesettings.cpp` | ekran Ustawień samej gry z naszą stroną: wiersze tworzone przez kreator wierszy gry, bez ruszania ustawień gry |
 | `effect.cpp` | czym jest wibracja, niezależnie od pada: siła każdego silnika w czasie, zapisana w jednej linii, np. `Effect().ms(35).right(9)` |
 | `rumble.cpp` | odtwarza te wibracje na używanym padzie, we własnym wątku (XInput dla Xboksa, wyjściowe raporty HID dla padów Sony), i zawiera tabelę efektów moda, o które ekran prosi po nazwie, jak w `rumble::play(rumble::Pulse::Move)`; [Voltz](../../../tools/voltz/docs/README.pl-PL.md) pozwala je sprawdzić bez gry |
 | `layered.h` | umieszczanie przezroczystego okna nad układem 1080p gry i rysowanie w nim |

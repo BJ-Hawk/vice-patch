@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ tools                 모드 작업용 프로그램, DLL에는 들어가지 않�
 | `extenderrows.cpp` | 자체 줄이 있는 스크립트 확장기가 로드되어 있으면 일시정지 줄 두 개를 확장기에 요청 |
 | `texthook.cpp` | 게임 라벨에 쓰는 자체 글 |
 | `pausemenu.cpp` | 어떤 일시정지 줄이 선택되었는지, 그리고(대체 방식에서) 게임의 코드로 줄을 선택되지 않은 상태로 그리기 |
-| `gamelang.cpp` | 게임에서 설정한 언어를 일시정지 메뉴 글에서 읽음 |
+| `gamelang.cpp` | 게임에서 설정한 언어를 설정값에서 읽고, 안 되면 일시정지 메뉴의 단어로 알아냄 |
 | `lastinput.cpp` | 마지막에 쓴 장치 종류를 나타내는 바이트. 쓰기만 하며, 게임의 버튼 안내가 `devices.cpp`가 찾은 장치를 따르게 함 |
 | `gamestart.cpp` | 게임이 시작된 시점(게임 메모리에서 읽은 시작 화면의 HUD 요소가 보임)을 알아 시작 단계를 개시하고, 시작 화면이 떠 있는지 확인 |
 | `settings.cpp` | mods 폴더의 `hexabyss-update.ini`에 있는 플레이어의 선택: 언어, 별 제안, 모드별 숫자 |
@@ -76,6 +77,7 @@ tools                 모드 작업용 프로그램, DLL에는 들어가지 않�
 | `ui.cpp` | 게임의 제목 글꼴, 하단 바의 안내, 그에 답하는 키와 버튼 |
 | `question.cpp` | 게임 스타일의 질문 패널과 답. 게임 종료와 업데이터가 사용 |
 | `nativealert.cpp` | 우리 문구와 버튼을 넣은 게임 자체의 전체 화면 알림. 게임 종료가 사용 |
+| `nativesettings.cpp` | 우리 페이지를 넣은 게임 자체의 설정 화면. 줄은 게임의 줄 생성 함수로 만들며 게임 설정은 건드리지 않음 |
 | `effect.cpp` | 패드와 상관없이 진동이 무엇인지 정의: 시간에 따른 각 모터의 세기를 `Effect().ms(35).right(9)`처럼 한 줄로 작성 |
 | `rumble.cpp` | 이를 사용 중인 패드에서 전용 스레드로 재생(Xbox는 XInput, Sony 패드는 HID 출력 보고서)하고, 화면이 `rumble::play(rumble::Pulse::Move)`처럼 이름으로 요청하는 모드의 효과 표를 담음. [Voltz](../../../tools/voltz/docs/README.ko-KR.md)에서 게임 없이 시험 가능 |
 | `layered.h` | 게임의 1080p 배치 위에 투명한 창을 놓고 그리기 |

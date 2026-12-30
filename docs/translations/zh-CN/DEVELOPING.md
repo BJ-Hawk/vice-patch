@@ -26,6 +26,7 @@ src
 │   ├── layered.h
 │   ├── log.cpp
 │   ├── nativealert.cpp
+│   ├── nativesettings.cpp
 │   ├── pad.cpp
 │   ├── palms.cpp
 │   ├── palms_data.cpp
@@ -68,7 +69,7 @@ tools                 开发模组用的程序，均不包含在 DLL 中 (tools/
 | `extenderrows.cpp` | 当加载了自带暂停行的脚本扩展器时，向它申请两个暂停行 |
 | `texthook.cpp` | 游戏标签使用的自定义文字 |
 | `pausemenu.cpp` | 哪一行暂停项被选中，以及（备用方式中）用游戏自身代码把某行画成未选中 |
-| `gamelang.cpp` | 游戏中设置的语言，从暂停菜单文字读取 |
+| `gamelang.cpp` | 游戏中设置的语言：读取游戏设置，读不到时根据暂停菜单文字判断 |
 | `lastinput.cpp` | 表示最后使用哪类设备的字节：只写入，使游戏的按键提示跟随 `devices.cpp` 找到的设备 |
 | `gamestart.cpp` | 游戏何时已启动（从游戏内存读取到开场的 HUD 组件显示），由此开始启动阶段，以及开场是否正在显示 |
 | `settings.cpp` | 玩家的选择，保存在 mods 文件夹的 `hexabyss-update.ini` 中：语言、星标提议以及各模组的数值 |
@@ -76,6 +77,7 @@ tools                 开发模组用的程序，均不包含在 DLL 中 (tools/
 | `ui.cpp` | 游戏的标题字体、底栏的提示以及响应它们的按键和按钮 |
 | `question.cpp` | 游戏风格的提问面板及其答案，由退出游戏和更新器使用 |
 | `nativealert.cpp` | 游戏自带的全屏提示，换上我们的文字和按钮，由退出游戏使用 |
+| `nativesettings.cpp` | 装有我们页面的游戏自带设置画面：行由游戏的行生成函数创建，不触碰游戏设置 |
 | `effect.cpp` | 与具体手柄无关的振动描述：每个马达随时间变化的强度，用一行写成，例如 `Effect().ms(35).right(9)` |
 | `rumble.cpp` | 在当前使用的手柄上播放这些振动，使用独立线程（Xbox 用 XInput，索尼手柄用 HID 输出报告），并保存模组的效果表，界面按名称调用，如 `rumble::play(rumble::Pulse::Move)`；[Voltz](../../../tools/voltz/docs/README.zh-CN.md)可以不开游戏测试它们 |
 | `layered.h` | 在游戏的 1080p 布局上放置透明窗口并在其中绘制 |

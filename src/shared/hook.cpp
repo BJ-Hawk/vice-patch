@@ -97,6 +97,18 @@ bool installChained(uintptr_t target, const uint8_t* seen, void* detour, void* c
     VirtualFree(mem, 0, MEM_RELEASE);   // nothing points here: the write did not land
     return false;
 }
+
+void* pastHooks(uintptr_t target, const uint8_t* expected, size_t n) {
+    constexpr size_t kLongestJump = 14;   // jmp[rip+0] and its address
+    if (n < kLongestJump || n > 48 || memcmp(reinterpret_cast<const void*>(target + kLongestJump), expected + kLongestJump, n - kLongestJump) != 0)
+        return nullptr;
+    auto* mem = static_cast<uint8_t*>(VirtualAlloc(nullptr, 64, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE));
+    if (!mem) return nullptr;
+    memcpy(mem, expected, n);
+    absoluteJump(mem + n, target + n);
+    FlushInstructionCache(GetCurrentProcess(), mem, 64);
+    return mem;
+}
 }  // namespace vp::hook
 
 namespace {

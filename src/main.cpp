@@ -8,6 +8,7 @@
 #include "shared/diagnostic.h"
 #include "shared/feature.h"
 #include "shared/game.h"
+#include "shared/gamelang.h"
 #include "settings_layout.h"
 #include "shared/gamestart.h"
 #include "shared/inputblock.h"
@@ -91,6 +92,7 @@ DWORD WINAPI run(LPVOID) {
             last = s;
         }
 
+        vp::gamelang::readGame(locale);
         HWND gw = vp::gameWindow();
         HWND front = GetForegroundWindow();
         // Our own windows (a feature's overlay) are on this thread, and count as the game being in front.
