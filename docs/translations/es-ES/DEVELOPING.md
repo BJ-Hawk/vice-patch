@@ -69,7 +69,7 @@ Para añadir una corrección, crea `src/features/<name>/`, escribe una `Feature`
 | `extenderrows.cpp` | pedir las dos filas de pausa a un extensor de scripts cuando hay uno cargado con filas propias |
 | `texthook.cpp` | textos propios para las etiquetas del juego |
 | `pausemenu.cpp` | qué fila de pausa está seleccionada y (en la vía alternativa) dibujar una fila como no seleccionada con el código del propio juego |
-| `gamelang.cpp` | el idioma elegido en el juego, leído del texto del menú de pausa |
+| `gamelang.cpp` | el idioma elegido en el juego, leído de su ajuste o, si no, deducido de las palabras del menú de pausa |
 | `lastinput.cpp` | el byte que dice qué tipo de dispositivo se usó por última vez: solo se escribe, para que las indicaciones del juego sigan el dispositivo que encuentra `devices.cpp` |
 | `gamestart.cpp` | cuándo ha arrancado el juego (se muestra el componente de HUD de la apertura, leído de la memoria del juego), lo que inicia los bloques de arranque, y si la apertura está en pantalla |
 | `settings.cpp` | lo que eligió el jugador, en `hexabyss-update.ini` de la carpeta mods: el idioma, la oferta de la estrella y los números de cada mod |

@@ -13,7 +13,7 @@ Tudo o que o Vice Patch faz, uma seção por recurso. Cada recurso também tem u
 | [Cursor com controle](#cursor-com-controle) | esconde o ponteiro do mouse enquanto um controle está em uso |
 | [Vibração](#vibração) | o controle responde ao que você faz nas telas do Vice Patch |
 
-O idioma do jogo é lido do texto do próprio menu de pausa, então a linha Sair do jogo e a tela de saída dela seguem o idioma definido no jogo.
+O mod lê o idioma configurado no jogo, então a linha Sair do jogo e a tela de saída dela seguem esse idioma. Quando essa configuração não pode ser lida, o idioma é reconhecido pelas palavras do menu de pausa.
 
 ## Sair do jogo
 

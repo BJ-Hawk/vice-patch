@@ -13,7 +13,7 @@ Tout ce que fait Vice Patch, une section par fonction. Chaque fonction a aussi u
 | [Pointeur à la manette](#pointeur-à-la-manette) | masque le pointeur de la souris pendant qu'une manette est utilisée |
 | [Vibrations](#vibrations) | la manette répond à ce que vous faites sur les écrans de Vice Patch |
 
-La langue du jeu est lue dans le texte de son menu pause, la ligne Quitter le jeu et son écran de sortie suivent donc la langue réglée dans le jeu.
+Le mod lit la langue réglée dans le jeu, la ligne Quitter le jeu et son écran de sortie la suivent donc. Si ce réglage ne peut pas être lu, la langue est déduite des mots du menu pause.
 
 ## Quitter le jeu
 

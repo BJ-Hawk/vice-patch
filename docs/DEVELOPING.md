@@ -69,7 +69,7 @@ To add a fix, make `src/features/<name>/`, write a `Feature` and add it to `src/
 | `extenderrows.cpp` | asking a script extender for the two pause rows, when one with rows of its own is loaded |
 | `texthook.cpp` | texts of our own for the game's labels |
 | `pausemenu.cpp` | which pause row is selected, and (for the fallback) drawing a row as unselected with the game's own code |
-| `gamelang.cpp` | the language set in the game, read from its pause-menu text |
+| `gamelang.cpp` | the language set in the game, read from its setting, else told from the pause menu's words |
 | `lastinput.cpp` | the byte that says which kind of device was used last: only written, so the game's prompts follow the device found by `devices.cpp` |
 | `gamestart.cpp` | when the game has started (the HUD component of its opening shows, read from the game's memory), which begins the startup blocks, and whether the opening is on |
 | `settings.cpp` | what the player chose, in `hexabyss-update.ini` in the mods folder: the language, the star offer and each mod's own numbers |

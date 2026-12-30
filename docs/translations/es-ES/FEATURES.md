@@ -13,7 +13,7 @@ Todo lo que hace Vice Patch, una sección por función. Cada función tiene adem
 | [Puntero con mando](#puntero-con-mando) | oculta el puntero del ratón mientras se usa un mando |
 | [Vibración](#vibración) | el mando responde a lo que haces en las pantallas de Vice Patch |
 
-El idioma del juego se lee del texto de su propio menú de pausa, así que la fila Salir del juego y su pantalla de salida siguen el idioma elegido en el juego.
+El mod lee el idioma configurado en el juego, así que la fila Salir del juego y su pantalla de salida lo siguen. Si ese ajuste no se puede leer, el idioma se deduce de las palabras del menú de pausa.
 
 ## Salir del juego
 
