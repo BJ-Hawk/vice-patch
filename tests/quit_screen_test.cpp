@@ -136,6 +136,8 @@ int main() {
     c.focused = false;
     press(0);
     run(3000);
-    CHECK(g_keys.empty());
+    CHECK(g_keys.empty() && g_shown != t.failedTitle);
+    run(20000);                               // it does not wait for ever: the screen says so and takes an answer
+    CHECK(g_keys.empty() && g_shown == t.failedTitle && !g_closedGame && !g_requests);
     return report("quit_screen_test");
 }

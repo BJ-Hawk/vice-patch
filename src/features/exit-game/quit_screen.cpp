@@ -14,6 +14,7 @@ namespace {
 constexpr ULONGLONG kTapMs = 70;       // how long Escape stays down
 constexpr ULONGLONG kRetryMs = 1200;   // between two presses, while the menu is still up
 constexpr ULONGLONG kReadMs = 1500;    // the saving screen stays at least this long, so it can be read
+constexpr ULONGLONG kLeaveMs = 15000;  // the pause menu must be closed by then, or the screen says the game was not saved
 constexpr unsigned char kHoldThird = 4;
 
 enum class Stage { Idle, Asking, Leaving, Saving, Failed, Quitting };
@@ -21,7 +22,7 @@ std::atomic<Stage> g_stage{Stage::Idle};
 std::atomic<const strings::Text*> g_text{nullptr};
 bool g_buzzed, g_saved;
 int g_tries;
-ULONGLONG g_nextTry, g_releaseAt, g_savingAt;
+ULONGLONG g_nextTry, g_releaseAt, g_savingAt, g_leaveBy;
 
 nativealert::Page ask(const strings::Text& t) { return {t.title, t.askBody, {t.save, t.cancel, t.quit}, kHoldThird}; }
 nativealert::Page saving(const strings::Text& t) { return {t.savingTitle, t.savingBody}; }
@@ -64,6 +65,7 @@ void leave(const Context& c) {
         if (!autosave::request()) fail();
         return;
     }
+    if (c.now >= g_leaveBy) { log("exit-game: the pause menu was not closed in time (game in front: %d)", c.focused); fail(); return; }
     if (g_releaseAt) {
         if (c.now >= g_releaseAt) letGo();
         return;
@@ -113,6 +115,7 @@ void tick(const Context& c) {
         rumble::play(rumble::Pulse::Confirm);
         g_tries = 0;
         g_nextTry = c.now + 250;
+        g_leaveBy = c.now + kLeaveMs;
         g_stage = Stage::Leaving;
     }
     switch (g_stage.load()) {
