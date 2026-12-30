@@ -46,7 +46,7 @@ A "Mods" row sits above "Exit game" at the end of the pause menu. Confirming it 
 - The game draws and drives it like the rest of Settings, with the note on the selected row and the button prompts. The words are in the game's language.
 - Restore Default puts the selected row back to its default and Restore All puts back every row: the filters at 10 (the game's own) and the update check on. The game's own settings are not touched.
 - The choices are saved as you make them in `hexabyss-update.ini`, which explains each one in comments if you prefer to edit it by hand.
-- When the game's screen cannot be used (for example, with a script extender loaded that has pause rows of its own), Vice Patch draws a page of its own in the same style, with the same settings. There the shoulder buttons or Q and E change mod, the X button or key puts the row back to its default, and Back closes the page.
+- When the game's screen cannot be used (for example, after a game update), Vice Patch draws a page of its own in the same style, with the same settings. There the shoulder buttons or Q and E change mod, the X button or key puts the row back to its default, and Back closes the page.
 
 Details: [src/features/mods-menu/README.md](../src/features/mods-menu/README.md).
 

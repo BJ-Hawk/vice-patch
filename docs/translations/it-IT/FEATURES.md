@@ -46,7 +46,7 @@ Una riga "Mods" sta sopra "Esci dal gioco" in fondo al menu di pausa. Confermand
 - Il gioco disegna e gestisce questa schermata come il resto delle Impostazioni, con la nota sulla riga selezionata e le indicazioni dei pulsanti. I testi sono nella lingua del gioco.
 - Il pulsante del gioco che ripristina il predefinito riporta la riga selezionata, e quello che ripristina tutto riporta ogni riga: i filtri a 10 (quello del gioco) e il controllo degli aggiornamenti attivo. Le impostazioni del gioco non vengono toccate.
 - Le scelte vengono salvate subito in `hexabyss-update.ini`, che spiega ognuna nei commenti se preferisci modificarlo a mano.
-- Quando la schermata del gioco non si può usare (per esempio, con un estensore di script caricato che ha righe di pausa proprie), Vice Patch disegna una pagina propria nello stesso stile, con le stesse impostazioni. Lì i dorsali o Q ed E cambiano mod, il pulsante o il tasto X riporta la riga al predefinito e Indietro chiude la pagina.
+- Quando la schermata del gioco non si può usare (per esempio, dopo un aggiornamento del gioco), Vice Patch disegna una pagina propria nello stesso stile, con le stesse impostazioni. Lì i dorsali o Q ed E cambiano mod, il pulsante o il tasto X riporta la riga al predefinito e Indietro chiude la pagina.
 
 Dettagli: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.it-IT.md).
 

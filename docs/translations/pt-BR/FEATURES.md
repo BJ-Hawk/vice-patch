@@ -46,7 +46,7 @@ Uma linha "Mods" fica acima de "Sair do jogo" no fim do menu de pausa. Confirmar
 - O jogo desenha e controla essa tela como o resto das Configurações, com a nota da linha selecionada e os comandos dos botões. Os textos estão no idioma do jogo.
 - O botão do jogo que restaura o padrão volta a linha selecionada, e o que restaura tudo volta todas: os filtros em 10 (o do próprio jogo) e a verificação de atualizações ligada. As configurações do jogo não são alteradas.
 - As escolhas são salvas na hora no `hexabyss-update.ini`, que explica cada uma em comentários caso você prefira editar à mão.
-- Quando a tela do jogo não pode ser usada (por exemplo, com um extensor de scripts carregado que tem linhas de pausa próprias), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas configurações. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X volta a linha ao padrão, e Voltar fecha a página.
+- Quando a tela do jogo não pode ser usada (por exemplo, depois de uma atualização do jogo), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas configurações. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X volta a linha ao padrão, e Voltar fecha a página.
 
 Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pt-BR.md).
 

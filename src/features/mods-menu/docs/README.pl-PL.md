@@ -4,14 +4,14 @@
 
 Strona Mods, otwierana z wiersza „Mods”, który `exit-game` rysuje nad „Wyjdź z gry”. Zwykle jest to ekran Ustawień samej gry pokazujący ustawienia Vice Patch (`shared/nativesettings.cpp`).
 
-- Wiersz „Mods” jest kopią Ustawień, więc zatwierdzenie na nim zostaje dla gry, która otwiera Ustawienia. Mod zakłada hooki na dwie funkcje wypełniające ten ekran, a ten pokazuje jedną kartę, Vice Patch, z filtrami ekranu pod jednym nagłówkiem i sprawdzaniem aktualizacji pod drugim.
+- Wiersz „Mods” jest kopią Ustawień, więc zatwierdzenie na nim zostaje dla gry, która otwiera Ustawienia. Mod zakłada hooki na dwie funkcje wypełniające ten ekran, a ten pokazuje jedną kartę, Vice Patch, z filtrami ekranu pod jednym nagłówkiem i sprawdzaniem aktualizacji pod drugim. Wiersz „Mods” rozszerzenia skryptów też jest kopią Ustawień, ale rozszerzenie zatrzymuje naciśnięcie dla własnej strony, więc mod wysyła je do gry z pominięciem hooka rozszerzenia (`hook::pastHooks`).
 - Wiersze tworzy kreator wierszy samej gry, z liczbami moda jako wartościami i tekstami z `strings.cpp`. Gra rysuje wiersze, uwagę o zaznaczonym wierszu i podpowiedzi przycisków, a porusza się po nich i zmienia je jak własne.
 - Nic z tego nie trafia do ustawień gry: powiadomienie o zmienionej wartości i oba przyciski przywracania mają hooki, a oba przywracają domyślne wartości moda (10 dla każdego filtra, sprawdzanie aktualizacji włączone).
 - Zmiana jest od razu zapisywana w `hexabyss-update.ini`, na własnym wątku moda.
 
 ## Własna strona moda
 
-Używana, gdy ekranu gry nie da się użyć: z wierszami pauzy rozszerzenia skryptów, gdy funkcje gry nie są tymi oczekiwanymi albo gdy wiersze pauzy są rysowane na wierzchu gry. Jest narysowana jak strona Ustawień samej gry (układ, kolory i kontrolki zmierzono na niej w 1080p): tytuł u góry po lewej, pod nim mody jako pochylone karty, ustawienia wybranego moda jako wiersze po lewej, uwaga o zaznaczonym wierszu po prawej, pozycja na liście („2 / 5”) u dołu po lewej i podpowiedzi u dołu po prawej.
+Używana, gdy ekranu gry nie da się użyć: gdy funkcje gry nie są tymi oczekiwanymi albo gdy wiersze pauzy są rysowane na wierzchu gry. Jest narysowana jak strona Ustawień samej gry (układ, kolory i kontrolki zmierzono na niej w 1080p): tytuł u góry po lewej, pod nim mody jako pochylone karty, ustawienia wybranego moda jako wiersze po lewej, uwaga o zaznaczonym wierszu po prawej, pozycja na liście („2 / 5”) u dołu po lewej i podpowiedzi u dołu po prawej.
 
 - To jedno przezroczyste okno nad całym oknem gry, które nigdy nie przejmuje fokusu (`page.cpp`). Gdy jest otwarte, `inputblock::hold` nie dopuszcza do gry sygnałów z pada i klawiatury. Klawisz, który je otworzył, nie liczy się, dopóki nie zostanie puszczony.
 - Wiersze: nagłówek otwiera grupę; ustawienie to suwak (od 0 do maksimum, z liczbą), przełącznik (słowo i pigułka), wybór (opcja, „n / liczba” i strzałki) albo przycisk opcji (kółko z kropką). Wyłączony wiersz jest blady i pomijany. Długa lista przewija się, z cienkim paskiem po prawej.

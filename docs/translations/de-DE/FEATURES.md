@@ -46,7 +46,7 @@ Eine Zeile „Mods“ steht über „Spiel beenden“ am Ende des Pausenmenüs. 
 - Das Spiel zeichnet und steuert diesen Bildschirm wie die übrigen Einstellungen, mit der Notiz zur gewählten Zeile und den Tastenhinweisen. Die Texte sind in der Sprache des Spiels.
 - Die Taste des Spiels für den Standard setzt die gewählte Zeile zurück, die für alles setzt jede Zeile zurück: die Filter auf 10 (den des Spiels) und die Update-Prüfung auf an. Die Einstellungen des Spiels bleiben unberührt.
 - Die Auswahl wird sofort in `hexabyss-update.ini` gespeichert, die jede Einstellung in Kommentaren erklärt, falls du sie lieber von Hand bearbeitest.
-- Wenn der Bildschirm des Spiels nicht genutzt werden kann (zum Beispiel, wenn ein Skript-Extender mit eigenen Pausenzeilen geladen ist), zeichnet Vice Patch eine eigene Seite im selben Stil mit denselben Einstellungen. Dort wechseln die Schultertasten oder Q und E den Mod, die Taste X setzt die Zeile auf den Standard, und Zurück schließt die Seite.
+- Wenn der Bildschirm des Spiels nicht genutzt werden kann (zum Beispiel nach einem Update des Spiels), zeichnet Vice Patch eine eigene Seite im selben Stil mit denselben Einstellungen. Dort wechseln die Schultertasten oder Q und E den Mod, die Taste X setzt die Zeile auf den Standard, und Zurück schließt die Seite.
 
 Einzelheiten: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.de-DE.md).
 

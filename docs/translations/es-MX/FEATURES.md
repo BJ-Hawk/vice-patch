@@ -46,7 +46,7 @@ Una fila "Mods" queda arriba de "Salir del juego" al final del menú de pausa. C
 - El juego dibuja y maneja esta pantalla como el resto de los Ajustes, con la nota de la fila seleccionada y las indicaciones de los botones. Los textos están en el idioma del juego.
 - El botón del juego que restaura el valor predeterminado regresa la fila seleccionada, y el que restaura todo regresa todas: los filtros en 10 (el del juego) y la búsqueda de actualizaciones activada. Los ajustes del juego no se tocan.
 - Las elecciones se guardan al momento en `hexabyss-update.ini`, que explica cada una en comentarios por si prefieres editarlo a mano.
-- Cuando no se puede usar la pantalla del juego (por ejemplo, con un extensor de scripts cargado que tiene filas de pausa propias), Vice Patch dibuja una página propia con el mismo estilo y los mismos ajustes. En ella, los botones superiores o Q y E cambian de mod, el botón o la tecla X regresa la fila a su valor predeterminado, y Atrás cierra la página.
+- Cuando no se puede usar la pantalla del juego (por ejemplo, después de una actualización del juego), Vice Patch dibuja una página propia con el mismo estilo y los mismos ajustes. En ella, los botones superiores o Q y E cambian de mod, el botón o la tecla X regresa la fila a su valor predeterminado, y Atrás cierra la página.
 
 Detalles: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.es-MX.md).
 

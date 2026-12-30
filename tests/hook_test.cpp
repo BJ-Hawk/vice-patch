@@ -90,6 +90,32 @@ int main() {
         }
         VirtualFree(target, 0, MEM_RELEASE);
     }
+    // The way past other mods' hooks: the game's own function runs, whatever jump was put at its start.
+    uint8_t whole[20];
+    memset(whole, 0x90, sizeof whole);
+    memcpy(whole, code, 5);   // mov eax, 42
+    whole[19] = 0xC3;
+    for (int shape = 0; shape < 2; shape++) {
+        auto* target = static_cast<uint8_t*>(VirtualAlloc(nullptr, 4096, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
+        memcpy(target, whole, sizeof whole);
+        if (shape == 1) {   // already patched with the longest jump when the way is made
+            void* entry = reinterpret_cast<void*>(&foreign);
+            target[0] = 0xff; target[1] = 0x25;
+            memset(target + 2, 0, 4);
+            memcpy(target + 6, &entry, 8);
+        }
+        void* past = vp::hook::pastHooks(reinterpret_cast<uintptr_t>(target), whole, 16);
+        g_a = g_foreign = 0;
+        bool ok = past && vp::hook::installOrChain(reinterpret_cast<uintptr_t>(target), whole, 5, reinterpret_cast<void*>(&detourA), reinterpret_cast<void**>(&g_origA));
+        int result = ok ? reinterpret_cast<Fn>(past)() : -1;
+        if (!ok || result != 42 || g_a != 0 || g_foreign != 0) {
+            printf("past hooks shape %d: ready %d, result %d, detours ran %d and foreign %d\n", shape, ok, result, g_a, g_foreign);
+            failed++;
+        }
+        target[15] = 0xCC;   // not the expected code after the longest jump
+        if (vp::hook::pastHooks(reinterpret_cast<uintptr_t>(target), whole, 16)) { printf("a way past hooks into unknown code\n"); failed++; }
+        VirtualFree(target, 0, MEM_RELEASE);
+    }
     if (failed) { printf("%d hook checks failed\n", failed); return 1; }
     printf("hook checks passed\n");
     return 0;

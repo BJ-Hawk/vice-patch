@@ -8,9 +8,9 @@
 static uintptr_t g_gameBase;
 static int g_row = -1, g_closed, g_modsOpened, g_questions, g_released, g_refreshed, g_addedRows;
 static bool g_dialogUp, g_menuAlive = true;
-static bool g_native, g_screen, g_screenUp;   // the game's screen: whether it can be shown, and whether it is up
+static bool g_extender, g_native, g_screen, g_screenUp;   // the game's screen: whether it can be shown, and whether it is up
 static vp::question::Answer g_answer = vp::question::Answer::None;
-static bool (*g_accept)();
+static vp::pausehook::Press (*g_accept)();
 static std::wstring g_words[2], g_title, g_yes;
 static const wchar_t* g_detected;
 
@@ -38,9 +38,10 @@ bool installed() { return true; }
 bool addRows(const Row* rows, int count) { g_addedRows = count; return rows[0].label == 700 && rows[0].icon == 1 && rows[1].label == 701 && rows[1].icon == 2; }
 void refreshLabels() { g_refreshed++; }
 int ownRow(int place) { return place >= 6 ? place - 6 : -1; }
-void onAccept(bool (*fn)()) { g_accept = fn; }
+void onAccept(Press (*fn)()) { g_accept = fn; }
 uintptr_t list() { return 0; }
 }
+namespace extenderrows { bool taken() { return g_extender; } }
 namespace texthook {
 bool install() { return true; }
 void set(int slot, const wchar_t* text) { if (slot < 2) g_words[slot] = text; }
@@ -69,7 +70,7 @@ int main() {
     const std::wstring locale = L"en-US";
     Context c{{}, false, reinterpret_cast<HWND>(1), true, Device::KeyboardMouse, locale, 1000};
     auto tick = [&] { exit_game::feature.tick(c); c.now += 16; };
-    auto accept = [&](int row) { g_row = row; bool taken = g_accept(); tick(); return taken; };
+    auto accept = [&](int row) { g_row = row; auto press = g_accept(); tick(); return press == pausehook::Press::Mine; };
 
     CHECK(exit_game::feature.init());
     tick();
@@ -137,6 +138,12 @@ int main() {
     tick();
     const int opened = g_modsOpened;
     CHECK(!accept(6) && g_modsOpened == opened);
+    // A script extender's row: its hook would keep the press, so it is sent to the game past it.
+    g_extender = true;
+    g_row = 6;
+    CHECK(g_accept() == pausehook::Press::Game && g_modsOpened == opened);
+    g_extender = false;
+    CHECK(g_accept() == pausehook::Press::Others);
     g_native = false;
     CHECK(accept(6) && g_modsOpened == opened + 1);
     c.pauseMenuOpen = false;

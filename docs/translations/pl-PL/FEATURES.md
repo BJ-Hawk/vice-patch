@@ -46,7 +46,7 @@ Wiersz „Mods” znajduje się nad „Wyjdź z gry” na końcu menu pauzy. Zat
 - Gra rysuje i obsługuje ten ekran tak jak resztę Ustawień, z uwagą o zaznaczonym wierszu i podpowiedziami przycisków. Teksty są w języku gry.
 - Przycisk gry przywracający wartość domyślną przywraca zaznaczony wiersz, a przywracający wszystko przywraca każdy wiersz: filtry na 10 (jak w grze) i włączone sprawdzanie aktualizacji. Ustawienia gry nie są ruszane.
 - Wybory są od razu zapisywane w `hexabyss-update.ini`, który objaśnia każdy w komentarzach, jeśli wolisz edytować go ręcznie.
-- Gdy ekranu gry nie da się użyć (na przykład z wczytanym rozszerzeniem skryptów, które ma własne wiersze pauzy), Vice Patch rysuje własną stronę w tym samym stylu, z tymi samymi ustawieniami. Na niej bumpery albo Q i E zmieniają moda, przycisk lub klawisz X przywraca wierszowi wartość domyślną, a Wstecz zamyka stronę.
+- Gdy ekranu gry nie da się użyć (na przykład po aktualizacji gry), Vice Patch rysuje własną stronę w tym samym stylu, z tymi samymi ustawieniami. Na niej bumpery albo Q i E zmieniają moda, przycisk lub klawisz X przywraca wierszowi wartość domyślną, a Wstecz zamyka stronę.
 
 Szczegóły: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pl-PL.md).
 

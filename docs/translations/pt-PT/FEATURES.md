@@ -46,7 +46,7 @@ Uma linha "Mods" fica por cima de "Sair do jogo" no fim do menu de pausa. Confir
 - O jogo desenha e controla este ecrã como o resto das Configurações, com a nota da linha selecionada e os comandos dos botões. Os textos estão no idioma do jogo.
 - O botão do jogo que repõe a predefinição repõe a linha selecionada, e o que repõe tudo repõe todas: os filtros em 10 (o do próprio jogo) e a verificação de atualizações ligada. As definições do jogo não são alteradas.
 - As escolhas são guardadas na hora no `hexabyss-update.ini`, que explica cada uma em comentários, caso prefira editá-lo à mão.
-- Quando o ecrã do jogo não pode ser usado (por exemplo, com um extensor de scripts carregado que tem linhas de pausa próprias), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas definições. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X repõe a linha na predefinição, e Voltar fecha a página.
+- Quando o ecrã do jogo não pode ser usado (por exemplo, depois de uma atualização do jogo), o Vice Patch desenha uma página própria no mesmo estilo, com as mesmas definições. Nela, os botões superiores ou Q e E mudam de mod, o botão ou a tecla X repõe a linha na predefinição, e Voltar fecha a página.
 
 Detalhes: [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.pt-PT.md).
 

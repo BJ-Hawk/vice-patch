@@ -46,7 +46,7 @@ Une ligne « Mods » se trouve au-dessus de « Quitter le jeu » à la fin du me
 - Le jeu dessine et pilote cet écran comme le reste des Paramètres, avec la note de la ligne sélectionnée et les invites des boutons. Les textes sont dans la langue du jeu.
 - Le bouton du jeu qui rétablit la valeur par défaut remet la ligne sélectionnée, et celui qui rétablit tout remet toutes les lignes : les filtres à 10 (ceux du jeu) et la vérification des mises à jour activée. Les réglages du jeu ne sont pas touchés.
 - Les choix sont enregistrés aussitôt dans `hexabyss-update.ini`, qui explique chacun en commentaires si vous préférez le modifier à la main.
-- Quand l'écran du jeu ne peut pas servir (par exemple, avec un extendeur de scripts chargé qui a ses propres lignes de pause), Vice Patch dessine sa propre page dans le même style, avec les mêmes réglages. Les boutons de tranche ou Q et E y changent de mod, le bouton ou la touche X remet la ligne à sa valeur par défaut, et Retour ferme la page.
+- Quand l'écran du jeu ne peut pas servir (par exemple, après une mise à jour du jeu), Vice Patch dessine sa propre page dans le même style, avec les mêmes réglages. Les boutons de tranche ou Q et E y changent de mod, le bouton ou la touche X remet la ligne à sa valeur par défaut, et Retour ferme la page.
 
 Détails : [src/features/mods-menu/README.md](../../../src/features/mods-menu/docs/README.fr-FR.md).
 

@@ -17,4 +17,8 @@ bool installChained(uintptr_t target, const uint8_t* seen, void* detour, void* c
 // install() when the target still has the build's bytes, installChained() when another mod's jump is there, and again from what is there
 // if another mod hooks it while this one does: mods start together and hook the same functions. False when neither fits.
 bool installOrChain(uintptr_t target, const uint8_t* expected, size_t stolen, void* detour, void** original);
+// A function that runs `target` as the game wrote it, past a jump other mods put at its start: a copy of its first `n` bytes (14 to 48, whole
+// instructions with nothing that depends on its own address) and a jump to what follows them. Null when the bytes after the longest
+// such jump are not the expected ones.
+void* pastHooks(uintptr_t target, const uint8_t* expected, size_t n);
 }

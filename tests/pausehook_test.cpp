@@ -512,24 +512,33 @@ void extenderIcons() {
 
 void acceptTests() {
     reset();
-    static bool answer;
-    answer = true;
+    static Press answer;
+    answer = Press::Mine;
     onAccept([] { return answer; });
     void* event = mk();
     at<uintptr_t>(event, 0) = g_base + kAcceptEventVt;
     g_routed = 0;
     CHECK(routeDetour(nullptr, event) == 1 && g_routed == 0);   // taken: the game never sees it
-    answer = false;
+    answer = Press::Others;
     routeDetour(nullptr, event);
     CHECK(g_routed == 1);                                       // not ours: the game gets it
+    static int past;
+    past = 0;
+    g_gameRoute = [](void*, void*) { past++; return 0; };
+    answer = Press::Game;
+    routeDetour(nullptr, event);
+    CHECK(past == 1 && g_routed == 1);                          // to the game alone: the hooks before this one do not see it
+    g_gameRoute = nullptr;
+    routeDetour(nullptr, event);
+    CHECK(g_routed == 2);                                       // without that way, down the chain as usual
     void* other = mk();
     at<uintptr_t>(other, 0) = g_base + 0x99;
-    answer = true;
+    answer = Press::Mine;
     routeDetour(nullptr, other);
-    CHECK(g_routed == 2);                                       // not an Accept: always the game's
+    CHECK(g_routed == 3);                                       // not an Accept: always the game's
     g_ok = false;
     routeDetour(nullptr, event);
-    CHECK(g_routed == 3);                                       // after a fault the hook only forwards
+    CHECK(g_routed == 4);                                       // after a fault the hook only forwards
 }
 }  // namespace
 
