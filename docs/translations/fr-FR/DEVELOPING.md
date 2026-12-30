@@ -69,7 +69,7 @@ Pour ajouter un correctif, créez `src/features/<name>/`, écrivez une `Feature`
 | `extenderrows.cpp` | demander les deux lignes de pause à un extenseur de scripts quand un extenseur avec ses propres lignes est chargé |
 | `texthook.cpp` | nos propres textes pour les libellés du jeu |
 | `pausemenu.cpp` | quelle ligne de pause est sélectionnée et (pour la solution de repli) dessiner une ligne comme non sélectionnée avec le code du jeu |
-| `gamelang.cpp` | la langue réglée dans le jeu, lue dans le texte du menu pause |
+| `gamelang.cpp` | la langue réglée dans le jeu, lue dans son réglage, sinon déduite des mots du menu pause |
 | `lastinput.cpp` | l'octet qui dit quel type de périphérique a servi en dernier : seulement écrit, pour que les invites du jeu suivent le périphérique trouvé par `devices.cpp` |
 | `gamestart.cpp` | quand le jeu a démarré (le composant de HUD de l'ouverture s'affiche, lu dans la mémoire du jeu), ce qui lance les blocs de démarrage, et si l'ouverture est affichée |
 | `settings.cpp` | ce que le joueur a choisi, dans `hexabyss-update.ini` du dossier mods : la langue, la proposition d'étoile et les nombres propres à chaque mod |

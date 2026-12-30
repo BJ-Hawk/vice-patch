@@ -13,7 +13,7 @@ Everything Vice Patch does, one section per feature. Each feature also has a REA
 | [Pad cursor](#pad-cursor) | hides the mouse pointer while a pad is in use |
 | [Vibration](#vibration) | the pad answers what you do on Vice Patch's screens |
 
-The game's language is read from its own pause-menu text, so the Exit game row and its exit screen follow the language set in the game.
+The mod reads the language the game is set to, so the Exit game row and its exit screen follow it. Where that setting cannot be read, the language is told from the pause menu's words.
 
 ## Exit game
 

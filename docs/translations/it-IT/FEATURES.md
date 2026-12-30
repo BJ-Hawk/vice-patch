@@ -13,7 +13,7 @@ Tutto quello che fa Vice Patch, una sezione per funzione. Ogni funzione ha anche
 | [Puntatore col controller](#puntatore-col-controller) | nasconde il puntatore del mouse mentre si usa un controller |
 | [Vibrazione](#vibrazione) | il controller risponde a ciò che fai nelle schermate di Vice Patch |
 
-La lingua del gioco viene letta dal testo del suo menu di pausa, quindi la riga Esci dal gioco e la sua schermata di uscita seguono la lingua impostata nel gioco.
+La mod legge la lingua impostata nel gioco, quindi la riga Esci dal gioco e la sua schermata di uscita la seguono. Se l'impostazione non si può leggere, la lingua viene dedotta dalle parole del menu di pausa.
 
 ## Esci dal gioco
 

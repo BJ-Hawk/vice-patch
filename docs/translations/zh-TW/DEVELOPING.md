@@ -69,7 +69,7 @@ tools                 開發模組用的程式，均不包含在 DLL 中 (tools/
 | `extenderrows.cpp` | 當載入了自帶暫停列的指令碼擴充器時，向它要求兩個暫停列 |
 | `texthook.cpp` | 遊戲標籤使用的自訂文字 |
 | `pausemenu.cpp` | 哪一列暫停項目被選取，以及（備用方式中）用遊戲自身的程式碼把某列畫成未選取 |
-| `gamelang.cpp` | 遊戲中設定的語言，從暫停選單文字讀取 |
+| `gamelang.cpp` | 遊戲中設定的語言：讀取遊戲設定，讀不到時依暫停選單文字判斷 |
 | `lastinput.cpp` | 表示最後使用哪類裝置的位元組：只寫入，讓遊戲的按鍵提示跟隨 `devices.cpp` 找到的裝置 |
 | `gamestart.cpp` | 遊戲何時已啟動（從遊戲記憶體讀到開場的 HUD 元件顯示），由此開始啟動階段，以及開場是否正在顯示 |
 | `settings.cpp` | 玩家的選擇，保存在 mods 資料夾的 `hexabyss-update.ini` 中：語言、星號提議以及各模組的數值 |

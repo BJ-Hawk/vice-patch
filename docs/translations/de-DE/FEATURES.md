@@ -13,7 +13,7 @@ Alles, was Vice Patch macht, ein Abschnitt je Funktion. Jede Funktion hat außer
 | [Zeiger mit Controller](#zeiger-mit-controller) | blendet den Mauszeiger aus, während ein Controller benutzt wird |
 | [Vibration](#vibration) | der Controller antwortet auf das, was du in den Bildschirmen von Vice Patch tust |
 
-Die Sprache des Spiels wird aus dem Text seines Pausenmenüs gelesen, die Zeile Spiel beenden und ihr Beenden-Bildschirm folgen also der im Spiel eingestellten Sprache.
+Der Mod liest die im Spiel eingestellte Sprache, die Zeile Spiel beenden und ihr Beenden-Bildschirm folgen ihr also. Lässt sich diese Einstellung nicht lesen, wird die Sprache an den Wörtern des Pausenmenüs erkannt.
 
 ## Spiel beenden
 

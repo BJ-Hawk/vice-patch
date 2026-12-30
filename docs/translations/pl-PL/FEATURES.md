@@ -13,7 +13,7 @@ Wszystko, co robi Vice Patch, po jednej sekcji na funkcję. Każda funkcja ma te
 | [Wskaźnik przy padzie](#wskaźnik-przy-padzie) | ukrywa wskaźnik myszy, gdy używany jest pad |
 | [Wibracje](#wibracje) | pad odpowiada na to, co robisz na ekranach Vice Patch |
 
-Język gry jest czytany z tekstu jej menu pauzy, więc wiersz Wyjdź z gry i jego ekran wyjścia podążają za językiem ustawionym w grze.
+Mod odczytuje język ustawiony w grze, więc wiersz Wyjdź z gry i jego ekran wyjścia są w tym języku. Jeśli tego ustawienia nie da się odczytać, język rozpoznawany jest po słowach z menu pauzy.
 
 ## Wyjdź z gry
 

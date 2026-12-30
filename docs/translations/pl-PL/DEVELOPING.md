@@ -69,7 +69,7 @@ Aby dodać poprawkę, utwórz `src/features/<name>/`, napisz `Feature` i dodaj j
 | `extenderrows.cpp` | prośba o dwa wiersze pauzy do rozszerzacza skryptów, gdy załadowany jest taki z własnymi wierszami |
 | `texthook.cpp` | własne teksty dla etykiet gry |
 | `pausemenu.cpp` | który wiersz pauzy jest zaznaczony i (dla rozwiązania zapasowego) rysowanie wiersza jako niezaznaczonego kodem samej gry |
-| `gamelang.cpp` | język ustawiony w grze, czytany z tekstu menu pauzy |
+| `gamelang.cpp` | język ustawiony w grze, czytany z jej ustawienia, a w razie potrzeby rozpoznawany po słowach z menu pauzy |
 | `lastinput.cpp` | bajt mówiący, jakiego rodzaju urządzenia użyto ostatnio: jest tylko zapisywany, aby podpowiedzi gry podążały za urządzeniem znalezionym przez `devices.cpp` |
 | `gamestart.cpp` | kiedy gra wystartowała (widać komponent HUD z otwarcia, odczytany z pamięci gry), co rozpoczyna bloki startu, oraz czy ekran otwarcia jest widoczny |
 | `settings.cpp` | to, co wybrał gracz, w `hexabyss-update.ini` w folderze mods: język, propozycja gwiazdki i liczby poszczególnych modów |
