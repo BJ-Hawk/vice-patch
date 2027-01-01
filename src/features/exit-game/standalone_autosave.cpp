@@ -117,13 +117,13 @@ std::vector<fs::path> saveRoots;
 bool hasLauncherRoot = false;
 void discoverRoots() {
     saveRoots.clear();
-    // The native runner can live in the cache while the launcher keeps player data on another drive.
+    // A native runner can live in the cache while the launcher keeps player data on another drive.
     // Only this title's save folder may confirm the request, even if the first save creates it.
     const auto data = environmentPath(L"LARP_DATA_DIR");
     hasLauncherRoot = data.is_absolute();
     if (hasLauncherRoot) {
         saveRoots.push_back(data / L"7952987A" / L"saves");
-        log("autosave: using the title's save folder under LARP_DATA_DIR");
+        log("autosave: using the title's save folder in the launcher's data folder");
         return;
     }
 

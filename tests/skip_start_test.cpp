@@ -63,7 +63,7 @@ int main() {
     tick(11000);
     CHECK(g_hidden && g_sent == 2);                     // Shift, down and up
     checkPair(0, VK_LSHIFT);
-    g_trueKeys = true;                                 // the ASI can be present but dormant on Legacy
+    g_trueKeys = true;                                 // the ASI can be present but dormant when not native
     tick(11499);
     CHECK(g_sent == 2);                                 // not before the game had time to take it
     tick(11500);
@@ -85,12 +85,12 @@ int main() {
     CHECK(g_sent == 6 && g_pressed.size() == 2);
     checkPair(4, VK_LSHIFT);
     g_trueKeys = true;
-    tick(13150);                                       // Native with TrueKeys and no reading table
+    tick(13150);                                       // native with TrueKeys and no reading table
     checkPair(6, VK_RETURN);
     g_pad = false;
     tick(13649);
     CHECK(g_sent == 8);
-    tick(13650);                                       // Native with TrueKeys, keyboard only
+    tick(13650);                                       // native with TrueKeys, keyboard only
     checkPair(8, VK_RETURN);
     g_window = reinterpret_cast<HWND>(2);              // focus changed after the title check
     tick(14150);

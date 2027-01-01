@@ -6,7 +6,7 @@ The game opens on a dark screen with two prompts at the bottom (the account pick
 
 This feature starts after the updater page closes. It uses `shared/gamestart.cpp` to check the title HUD, window focus and pause state. The game ignores the first few seconds of input, so it retries every half second while the title is up, up to 120 attempts. The pointer stays hidden on that screen.
 
-When the launcher's input table is available and a pad is connected, `inputblock::press` adds A to the pad reading so the game starts in pad mode. Otherwise the feature uses `SendInput` to press Shift. On VODKA Native with TrueKeys (`hustler_game.dll` and `truekeys.asi` loaded), it presses Enter instead. The standard TrueKeys menu bindings map Enter and a left click to Space, which accepts the profile. A custom binding for Enter can change that behaviour.
+When the launcher's input table is available and a pad is connected, `inputblock::press` adds A to the pad reading so the game starts in pad mode. Otherwise the feature uses `SendInput` to press Shift. On native launchers with TrueKeys loaded, it presses Enter instead. The standard TrueKeys menu bindings map Enter and a left click to Space, which accepts the profile. A custom binding for Enter can change that behaviour.
 
 The keyboard path checks that the game window is still in front before sending a key. Enter waits for the user to release Enter, Alt, Ctrl, Shift and the Windows keys to avoid triggering a shortcut.
 

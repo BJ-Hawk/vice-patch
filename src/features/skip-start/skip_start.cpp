@@ -17,8 +17,8 @@ constexpr unsigned kPadA = 0x4;                // A in the bits of the launcher'
 ULONGLONG g_upSince, g_lastTry, g_padUntil;
 int g_tries;
 
-// TrueKeys on VODKA Native maps menu Enter to the same accept action as a click.
-// The ASI can also be loaded but inactive on Legacy.
+// On native launchers, TrueKeys maps menu Enter to the same accept action as a click.
+// The ASI can also be loaded but inactive on a launcher that is not native.
 bool trueKeysNative() {
     return GetModuleHandleW(L"hustler_game.dll") && GetModuleHandleW(L"truekeys.asi");
 }
@@ -73,7 +73,7 @@ void tick(const Context& c) {
         // The pad lookup can take time. Send only to the game, never to an overlay or another app.
         if (!c.window || GetForegroundWindow() != c.window) return;
         bool sent = pressKey(enter ? 0x1C : 0x2A);
-        log("skip-start: %s %s (try %d)", sent ? "pressed" : "could not send", enter ? "Enter (TrueKeys Native)" : "Shift", ++g_tries);
+        log("skip-start: %s %s (try %d)", sent ? "pressed" : "could not send", enter ? "Enter (TrueKeys)" : "Shift", ++g_tries);
     }
 }
 }  // namespace
